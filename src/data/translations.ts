@@ -128,7 +128,7 @@ export const UI_COPY: Record<
   }
 > = {
   en: {
-    brand: 'AOC Photo Hub',
+    brand: 'NGO Photography and Media Guide',
     navProjects: 'Projects',
     navLibrary: 'Library',
     navGuide: 'Guide',
