@@ -1,0 +1,313 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Edit3,
+  Heart,
+  ShieldAlert,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { Language } from '../types/hub';
+import { PROJECT_MAP } from '../data/projects';
+import { SHOT_CATEGORY_LABELS, UI_COPY } from '../data/translations';
+import { EffectivePhotoReference } from '../utils/catalogueLogic';
+import { CompositionFrame } from './CompositionFrame';
+
+interface LightboxModalProps {
+  card: EffectivePhotoReference;
+  language: Language;
+  isCovered: boolean;
+  isFavorite: boolean;
+  checkedKeys: Set<string>;
+  canPrev: boolean;
+  canNext: boolean;
+  canEdit: boolean;
+  onClose: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onToggleCovered: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
+  onToggleChecklistItem: (key: string) => void;
+  onEdit: (card: EffectivePhotoReference) => void;
+}
+
+export const LightboxModal: React.FC<LightboxModalProps> = ({
+  card,
+  language,
+  isCovered,
+  isFavorite,
+  checkedKeys,
+  canPrev,
+  canNext,
+  canEdit,
+  onClose,
+  onPrev,
+  onNext,
+  onToggleCovered,
+  onToggleFavorite,
+  onToggleChecklistItem,
+  onEdit,
+}) => {
+  const [zoomed, setZoomed] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+  const copy = UI_COPY[language];
+  const project = PROJECT_MAP[card.projectId];
+
+  useEffect(() => {
+    setZoomed(false);
+    setImgFailed(false);
+  }, [card.id]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'ArrowLeft' && canPrev) {
+        onPrev();
+      } else if (e.key === 'ArrowRight' && canNext) {
+        onNext();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose, onPrev, onNext, canPrev, canNext]);
+
+  const hasImage = Boolean(card.resolvedImage && !imgFailed);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={card.title[language]}
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 lg:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div className="bg-white rounded-xl overflow-hidden w-full max-w-6xl max-h-[94vh] flex flex-col lg:flex-row shadow-2xl">
+        {/* Visual Preview Area (~65-70% desktop width) */}
+        <div className="relative bg-[#141413] flex-1 min-h-[260px] lg:min-h-[540px] flex items-center justify-center overflow-auto">
+          {hasImage ? (
+            <img
+              src={card.resolvedImage}
+              alt={card.title[language]}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className={`transition-transform duration-200 ${
+                zoomed
+                  ? 'max-w-none w-[150%] cursor-zoom-out'
+                  : 'max-w-full max-h-[78vh] object-contain cursor-zoom-in'
+              }`}
+              onClick={() => setZoomed((z) => !z)}
+            />
+          ) : (
+            <div className="w-full h-full max-w-3xl aspect-[4/3] p-4 sm:p-8 flex items-center justify-center">
+              <CompositionFrame
+                projectId={card.projectId}
+                motif={card.motif}
+                orientation={card.orientation}
+                shotCategory={card.shotCategory}
+                order={card.order}
+                variant={card.variant}
+                className="rounded-lg shadow-lg"
+              />
+            </div>
+          )}
+
+          {/* Subtle source disclosure label */}
+          <div className="absolute top-4 left-4 text-xs font-medium text-white bg-black/65 px-2.5 py-1 rounded">
+            {hasImage
+              ? card.imageSource === 'uploaded'
+                ? copy.uploadedPhotoBadge
+                : copy.referencePhotoBadge
+              : copy.blueprintBadge}
+          </div>
+
+          {/* Zoom toggle for real images */}
+          {hasImage && (
+            <button
+              type="button"
+              onClick={() => setZoomed((z) => !z)}
+              aria-label={zoomed ? copy.zoomOut : copy.zoomIn}
+              className="absolute bottom-4 right-4 px-3 py-1.5 text-xs font-medium text-white bg-black/65 hover:bg-black/85 rounded-md inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {zoomed ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
+              <span>{zoomed ? copy.zoomOut : copy.zoomIn}</span>
+            </button>
+          )}
+
+          {/* Previous / Next arrows */}
+          {canPrev && (
+            <button
+              type="button"
+              onClick={onPrev}
+              aria-label={copy.previous}
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
+          {canNext && (
+            <button
+              type="button"
+              onClick={onNext}
+              aria-label={copy.next}
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+
+        {/* Field Guidance Panel */}
+        <div className="w-full lg:w-[390px] xl:w-[420px] flex flex-col max-h-[52vh] lg:max-h-[94vh] bg-white border-t lg:border-t-0 lg:border-l border-[#E4E2DC]">
+          {/* Panel header */}
+          <div className="px-5 py-4 border-b border-[#E4E2DC] flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-xs text-[#5A5851] font-mono tabular-nums">
+                {project.shortName} {String(card.order).padStart(2, '0')} ·{' '}
+                {SHOT_CATEGORY_LABELS[card.shotCategory][language]}
+              </p>
+              <h2 className="font-display text-xl font-semibold text-[#141413] leading-snug">
+                {card.title[language]}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={copy.close}
+              className="p-2 -mr-2 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-md cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Scrollable guidance body */}
+          <div className="px-5 py-4 overflow-y-auto space-y-5 flex-1 text-sm">
+            <div className="space-y-1">
+              <h3 className="text-xs font-semibold text-[#0F5C5C]">{copy.whatToCapture}</h3>
+              <p className="text-[#141413] leading-relaxed">{card.whatToCapture[language]}</p>
+            </div>
+
+            <div className="space-y-1">
+              <h3 className="text-xs font-semibold text-[#5A5851]">{copy.whyItMatters}</h3>
+              <p className="text-[#5A5851] leading-relaxed">{card.whyItMatters[language]}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 py-3 border-y border-[#E4E2DC]">
+              <div>
+                <p className="text-xs font-semibold text-[#5A5851]">{copy.cameraAngle}</p>
+                <p className="text-xs text-[#141413] mt-1">{card.cameraAngle[language]}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-[#5A5851]">{copy.orientationLabel}</p>
+                <p className="text-xs text-[#141413] mt-1">
+                  {card.orientation === 'portrait'
+                    ? copy.orientationPortrait
+                    : copy.orientationLandscape}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <h3 className="text-xs font-semibold text-[#5A5851]">{copy.practicalTips}</h3>
+              <p className="text-[#141413] leading-relaxed">{card.tips[language]}</p>
+            </div>
+
+            {/* Shot Checklist (interactive) */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-semibold text-[#5A5851]">{copy.shotChecklist}</h3>
+              <ul className="space-y-1.5">
+                {card.checklist.map((item, idx) => {
+                  const key = `${card.id}::${idx}`;
+                  const checked = checkedKeys.has(key);
+                  return (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        onClick={() => onToggleChecklistItem(key)}
+                        aria-pressed={checked}
+                        className="w-full text-left flex items-start gap-2.5 py-1 text-xs text-[#141413] hover:text-[#0F5C5C] cursor-pointer"
+                      >
+                        <span
+                          className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
+                            checked
+                              ? 'bg-[#0F5C5C] border-[#0F5C5C] text-white'
+                              : 'bg-white border-[#C8C5BC]'
+                          }`}
+                        >
+                          {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
+                        </span>
+                        <span className={checked ? 'line-through text-[#5A5851]' : ''}>
+                          {item[language]}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* Consent guidance */}
+            <div className="bg-[#FBF6F0] border border-[#EADBC8] rounded-lg p-3.5 flex items-start gap-2.5">
+              <ShieldAlert className="w-4 h-4 text-[#9C5918] shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-[#9C5918]">{copy.consentGuidance}</p>
+                <p className="text-xs text-[#5E4730] leading-relaxed">
+                  {card.consentGuidance[language]}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Sticky footer actions */}
+          <div className="px-5 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onToggleCovered(card.id)}
+                className={`px-3.5 py-2 text-xs font-medium rounded-md inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  isCovered
+                    ? 'bg-[#0F5C5C] text-white hover:bg-[#0A4646]'
+                    : 'bg-white text-[#141413] border border-[#E4E2DC] hover:bg-[#F2F1EC]'
+                }`}
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{isCovered ? copy.covered : copy.markCovered}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onToggleFavorite(card.id)}
+                aria-label={isFavorite ? copy.favorited : copy.favorite}
+                className={`p-2 rounded-md border transition-colors cursor-pointer ${
+                  isFavorite
+                    ? 'bg-[#F7EFEA] border-[#E4CFC4] text-[#9A4A2E]'
+                    : 'bg-white border-[#E4E2DC] text-[#5A5851] hover:text-[#141413]'
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+              </button>
+            </div>
+
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(card)}
+                className="px-3 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>{copy.editCard}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

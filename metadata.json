@@ -1,0 +1,6 @@
+{
+  "name": "AOC Visual Photography Hub",
+  "description": "Internal visual photography training library and documentary reference hub for Asian Outreach Cambodia staff.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,858 @@
+import React, { useRef, useState } from 'react';
+import {
+  Download,
+  Plus,
+  RotateCcw,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import {
+  FepLessonConfig,
+  HubPersistedState,
+  Language,
+  Orientation,
+  PhotoOverride,
+  PhotoReference,
+  ProjectId,
+  ShotCategory,
+} from '../types/hub';
+import { PROJECTS } from '../data/projects';
+import { SHOT_CATEGORY_LABELS, UI_COPY } from '../data/translations';
+import {
+  EffectivePhotoReference,
+  getNextOrderForProject,
+  parseImportedState,
+} from '../utils/catalogueLogic';
+import { compressImageFile } from '../utils/imageStore';
+
+export type AdminTab = 'edit' | 'lessons' | 'add' | 'backup';
+
+interface AdminStudioModalProps {
+  language: Language;
+  initialTab: AdminTab;
+  initialCardId?: string;
+  catalogue: EffectivePhotoReference[];
+  fepLessons: Record<number, FepLessonConfig>;
+  uploadedImages: Record<string, string>;
+  fullState: HubPersistedState;
+  onClose: () => void;
+  onSaveOverride: (cardId: string, override: PhotoOverride) => void;
+  onUploadImage: (key: string, dataUrl: string) => Promise<void>;
+  onRemoveImage: (key: string, cardId?: string, lessonNumber?: number) => Promise<void>;
+  onSaveFepLesson: (lesson: FepLessonConfig) => void;
+  onAddCard: (card: PhotoReference) => void;
+  onImportState: (state: HubPersistedState) => void;
+  onResetAll: () => Promise<void>;
+}
+
+const CATEGORIES: ShotCategory[] = [
+  'Context',
+  'Activity',
+  'Action',
+  'Participation',
+  'Detail',
+  'Result',
+  'Impact',
+  'Portrait',
+];
+
+export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
+  language,
+  initialTab,
+  initialCardId,
+  catalogue,
+  fepLessons,
+  uploadedImages,
+  fullState,
+  onClose,
+  onSaveOverride,
+  onUploadImage,
+  onRemoveImage,
+  onSaveFepLesson,
+  onAddCard,
+  onImportState,
+  onResetAll,
+}) => {
+  const copy = UI_COPY[language];
+  const [tab, setTab] = useState<AdminTab>(initialTab);
+  const [selectedId, setSelectedId] = useState<string>(initialCardId ?? catalogue[0]?.id ?? 'wap-01');
+  const [feedback, setFeedback] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string>('');
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const activeCard = catalogue.find((c) => c.id === selectedId) ?? catalogue[0];
+
+  // Controlled edit fields synced when card selection changes
+  const [editTitleEn, setEditTitleEn] = useState(activeCard.title.en);
+  const [editTitleKm, setEditTitleKm] = useState(activeCard.title.km);
+  const [editWhatEn, setEditWhatEn] = useState(activeCard.whatToCapture.en);
+  const [editWhatKm, setEditWhatKm] = useState(activeCard.whatToCapture.km);
+  const [editWhyEn, setEditWhyEn] = useState(activeCard.whyItMatters.en);
+  const [editWhyKm, setEditWhyKm] = useState(activeCard.whyItMatters.km);
+  const [editAngleEn, setEditAngleEn] = useState(activeCard.cameraAngle.en);
+  const [editAngleKm, setEditAngleKm] = useState(activeCard.cameraAngle.km);
+  const [editTipsEn, setEditTipsEn] = useState(activeCard.tips.en);
+  const [editTipsKm, setEditTipsKm] = useState(activeCard.tips.km);
+  const [editConsentEn, setEditConsentEn] = useState(activeCard.consentGuidance.en);
+  const [editConsentKm, setEditConsentKm] = useState(activeCard.consentGuidance.km);
+  const [editOrientation, setEditOrientation] = useState<Orientation>(activeCard.orientation);
+  const [editCategory, setEditCategory] = useState<ShotCategory>(activeCard.shotCategory);
+  const [editChecklistText, setEditChecklistText] = useState(
+    activeCard.checklist.map((item) => item.en).join('\n')
+  );
+
+  const syncFormToCard = (card: EffectivePhotoReference) => {
+    setSelectedId(card.id);
+    setEditTitleEn(card.title.en);
+    setEditTitleKm(card.title.km);
+    setEditWhatEn(card.whatToCapture.en);
+    setEditWhatKm(card.whatToCapture.km);
+    setEditWhyEn(card.whyItMatters.en);
+    setEditWhyKm(card.whyItMatters.km);
+    setEditAngleEn(card.cameraAngle.en);
+    setEditAngleKm(card.cameraAngle.km);
+    setEditTipsEn(card.tips.en);
+    setEditTipsKm(card.tips.km);
+    setEditConsentEn(card.consentGuidance.en);
+    setEditConsentKm(card.consentGuidance.km);
+    setEditOrientation(card.orientation);
+    setEditCategory(card.shotCategory);
+    setEditChecklistText(card.checklist.map((i) => i.en).join('\n'));
+    setFeedback('');
+    setErrorMsg('');
+  };
+
+  // Add new card form state
+  const [newProject, setNewProject] = useState<ProjectId>('WAP');
+  const [newTitleEn, setNewTitleEn] = useState('');
+  const [newTitleKm, setNewTitleKm] = useState('');
+  const [newWhatEn, setNewWhatEn] = useState('');
+  const [newWhatKm, setNewWhatKm] = useState('');
+  const [newCategory, setNewCategory] = useState<ShotCategory>('Activity');
+  const [newOrientation, setNewOrientation] = useState<Orientation>('landscape');
+
+  const notify = (msg: string) => {
+    setFeedback(msg);
+    setErrorMsg('');
+    window.setTimeout(() => setFeedback(''), 2600);
+  };
+
+  const handleSaveCard = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editTitleEn.trim()) {
+      setErrorMsg('Please enter an English activity title.');
+      return;
+    }
+    const existingOv = fullState.overrides[activeCard.id] ?? {};
+    const checklistLines = editChecklistText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((enLine, idx) => ({
+        en: enLine,
+        km: activeCard.checklist[idx]?.km ?? enLine,
+      }));
+
+    onSaveOverride(activeCard.id, {
+      ...existingOv,
+      title: { en: editTitleEn.trim(), km: editTitleKm.trim() || editTitleEn.trim() },
+      whatToCapture: { en: editWhatEn.trim(), km: editWhatKm.trim() || editWhatEn.trim() },
+      whyItMatters: { en: editWhyEn.trim(), km: editWhyKm.trim() || editWhyEn.trim() },
+      cameraAngle: { en: editAngleEn.trim(), km: editAngleKm.trim() || editAngleEn.trim() },
+      tips: { en: editTipsEn.trim(), km: editTipsKm.trim() || editTipsEn.trim() },
+      consentGuidance: {
+        en: editConsentEn.trim(),
+        km: editConsentKm.trim() || editConsentEn.trim(),
+      },
+      orientation: editOrientation,
+      shotCategory: editCategory,
+      checklist: checklistLines.length > 0 ? checklistLines : activeCard.checklist,
+    });
+    notify(copy.adminSavedToast);
+  };
+
+  const handleCardImageUpload = async (file?: File) => {
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file);
+      const key = `card-${activeCard.id}`;
+      await onUploadImage(key, dataUrl);
+      const existingOv = fullState.overrides[activeCard.id] ?? {};
+      onSaveOverride(activeCard.id, { ...existingOv, customImageKey: key });
+      notify(copy.adminSavedToast);
+    } catch {
+      setErrorMsg('Could not process image file. Please choose a valid JPG, PNG, or WebP.');
+    }
+  };
+
+  const handleLessonImageUpload = async (lessonNumber: number, file?: File) => {
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file);
+      const key = `fep-lesson-${lessonNumber}`;
+      await onUploadImage(key, dataUrl);
+      const existing = fepLessons[lessonNumber];
+      onSaveFepLesson({
+        lessonNumber,
+        title: existing?.title ?? {
+          en: `Lesson ${lessonNumber} reference`,
+          km: `រូបភាពគំរូមេរៀនទី ${lessonNumber}`,
+        },
+        focusNote: existing?.focusNote ?? {
+          en: '',
+          km: '',
+        },
+        customImageKey: key,
+      });
+      notify(copy.adminSavedToast);
+    } catch {
+      setErrorMsg('Could not process image file.');
+    }
+  };
+
+  const handleCreateCard = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitleEn.trim() || !newWhatEn.trim()) {
+      setErrorMsg('Please enter both an activity title and what to capture.');
+      return;
+    }
+    const order = getNextOrderForProject(catalogue, newProject);
+    const id = `${newProject.toLowerCase()}-custom-${Date.now()}`;
+    const card: PhotoReference = {
+      id,
+      projectId: newProject,
+      order,
+      title: { en: newTitleEn.trim(), km: newTitleKm.trim() || newTitleEn.trim() },
+      whatToCapture: { en: newWhatEn.trim(), km: newWhatKm.trim() || newWhatEn.trim() },
+      whyItMatters: {
+        en: 'Added by AOC administrator to expand the visual training catalogue.',
+        km: 'បន្ថែមដោយអ្នកគ្រប់គ្រង AOC ដើម្បីពង្រីកបណ្ណាល័យរូបភាពគំរូ។',
+      },
+      cameraAngle: { en: 'Eye-level medium shot', km: 'ប្លង់មធ្យមស្មើភ្នែក' },
+      orientation: newOrientation,
+      shotCategory: newCategory,
+      tips: {
+        en: 'Use natural daylight and keep framing calm and dignified.',
+        km: 'ប្រើពន្លឺធម្មជាតិ និងរក្សាប្លង់ឱ្យថ្លៃថ្នូរ។',
+      },
+      consentGuidance: {
+        en: 'Obtain informed consent before photographing participants.',
+        km: 'សុំការយល់ព្រមមុនថតអ្នកចូលរួម។',
+      },
+      checklist: [
+        { en: 'Natural interaction', km: 'ទំនាក់ទំនងធម្មជាតិ' },
+        { en: 'Clear subject', km: 'ប្រធានបទច្បាស់' },
+        { en: 'Consent obtained', km: 'បានទទួលការយល់ព្រម' },
+      ],
+      motif: newProject === 'WAP' ? 'water_pump' : newProject === 'ACTS' ? 'classroom_desk' : newProject === 'FEP' ? 'family_circle' : newProject === 'THC' ? 'building_exterior' : newProject === 'CLD' ? 'prayer_circle' : 'team_group',
+      variant: order + 5,
+      isCustom: true,
+    };
+    onAddCard(card);
+    setNewTitleEn('');
+    setNewTitleKm('');
+    setNewWhatEn('');
+    setNewWhatKm('');
+    notify(`Added ${card.title.en}`);
+  };
+
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(fullState, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `aoc-photo-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportFile = async (file?: File) => {
+    if (!file) return;
+    const text = await file.text();
+    const res = parseImportedState(text);
+    if (!res.ok) {
+      setErrorMsg(res.error);
+      return;
+    }
+    onImportState(res.state);
+    notify('Backup imported successfully.');
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={copy.adminTitle}
+      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+        {/* Top bar */}
+        <div className="px-6 py-4 border-b border-[#E4E2DC] flex items-center justify-between gap-4">
+          <h2 className="font-display text-xl font-semibold text-[#141413]">
+            {copy.adminTitle}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={copy.close}
+            className="p-2 -mr-2 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-md cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div className="px-6 pt-3 border-b border-[#E4E2DC] flex items-center gap-6 overflow-x-auto">
+          {(
+            [
+              ['edit', copy.adminTabEdit],
+              ['lessons', copy.adminTabLessons],
+              ['add', copy.adminTabAdd],
+              ['backup', copy.adminTabBackup],
+            ] as Array<[AdminTab, string]>
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setTab(id);
+                setErrorMsg('');
+                setFeedback('');
+              }}
+              className={`pb-3 text-sm font-medium border-b-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                tab === id
+                  ? 'border-[#0F5C5C] text-[#0F5C5C]'
+                  : 'border-transparent text-[#5A5851] hover:text-[#141413]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Feedback banners */}
+        {(feedback || errorMsg) && (
+          <div
+            className={`px-6 py-2.5 text-xs font-medium ${
+              errorMsg
+                ? 'bg-[#F8EFEA] text-[#9A4A2E]'
+                : 'bg-[#EEF5F4] text-[#0F5C5C]'
+            }`}
+          >
+            {errorMsg || feedback}
+          </div>
+        )}
+
+        {/* Content body */}
+        <div className="p-6 overflow-y-auto flex-1 space-y-6">
+          {tab === 'edit' && (
+            <form onSubmit={handleSaveCard} className="space-y-5">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#5A5851]">
+                  {copy.adminSelectCard}
+                </label>
+                <select
+                  value={selectedId}
+                  onChange={(e) => {
+                    const next = catalogue.find((c) => c.id === e.target.value);
+                    if (next) syncFormToCard(next);
+                  }}
+                  className="w-full px-3 py-2.5 text-sm bg-[#FAFAF8] border border-[#E4E2DC] rounded-md"
+                >
+                  {catalogue.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      [{c.projectId} {String(c.order).padStart(2, '0')}] {c.title.en}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Photo replacement box */}
+              <div className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-[#141413]">
+                    {activeCard.imageSource === 'uploaded'
+                      ? copy.uploadedPhotoBadge
+                      : activeCard.imageSource === 'bundled'
+                        ? copy.referencePhotoBadge
+                        : copy.blueprintBadge}
+                  </p>
+                  <p className="text-xs text-[#5A5851]">{copy.adminUploadHint}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="px-3.5 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{copy.adminUploadPhoto}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={(e) => handleCardImageUpload(e.target.files?.[0])}
+                    />
+                  </label>
+                  {fullState.overrides[activeCard.id]?.customImageKey && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const key = fullState.overrides[activeCard.id]?.customImageKey;
+                        if (key) {
+                          void onRemoveImage(key, activeCard.id);
+                        }
+                      }}
+                      className="px-3 py-2 text-xs font-medium bg-white border border-[#E4E2DC] text-[#9A4A2E] rounded-md hover:bg-[#F8EFEA] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{copy.adminRemovePhoto}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminTitleEn}</span>
+                  <input
+                    value={editTitleEn}
+                    onChange={(e) => setEditTitleEn(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminTitleKm}</span>
+                  <input
+                    value={editTitleKm}
+                    onChange={(e) => setEditTitleKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminCategory}</span>
+                  <select
+                    value={editCategory}
+                    onChange={(e) => setEditCategory(e.target.value as ShotCategory)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {SHOT_CATEGORY_LABELS[c][language]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.orientationLabel}</span>
+                  <select
+                    value={editOrientation}
+                    onChange={(e) => setEditOrientation(e.target.value as Orientation)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  >
+                    <option value="landscape">{copy.orientationLandscape}</option>
+                    <option value="portrait">{copy.orientationPortrait}</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminWhatEn}</span>
+                  <textarea
+                    rows={3}
+                    value={editWhatEn}
+                    onChange={(e) => setEditWhatEn(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminWhatKm}</span>
+                  <textarea
+                    rows={3}
+                    value={editWhatKm}
+                    onChange={(e) => setEditWhatKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminWhyEn}</span>
+                  <textarea
+                    rows={2}
+                    value={editWhyEn}
+                    onChange={(e) => setEditWhyEn(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminWhyKm}</span>
+                  <textarea
+                    rows={2}
+                    value={editWhyKm}
+                    onChange={(e) => setEditWhyKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminAngleEn}</span>
+                  <input
+                    value={editAngleEn}
+                    onChange={(e) => setEditAngleEn(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminAngleKm}</span>
+                  <input
+                    value={editAngleKm}
+                    onChange={(e) => setEditAngleKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminTipsEn}</span>
+                  <textarea
+                    rows={2}
+                    value={editTipsEn}
+                    onChange={(e) => setEditTipsEn(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminTipsKm}</span>
+                  <textarea
+                    rows={2}
+                    value={editTipsKm}
+                    onChange={(e) => setEditTipsKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminConsentEn}</span>
+                  <textarea
+                    rows={2}
+                    value={editConsentEn}
+                    onChange={(e) => setEditConsentEn(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminConsentKm}</span>
+                  <textarea
+                    rows={2}
+                    value={editConsentKm}
+                    onChange={(e) => setEditConsentKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+              </div>
+
+              <label className="block space-y-1 text-xs font-medium text-[#5A5851]">
+                <span>{copy.adminChecklistLabel}</span>
+                <textarea
+                  rows={3}
+                  value={editChecklistText}
+                  onChange={(e) => setEditChecklistText(e.target.value)}
+                  className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                />
+              </label>
+
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] cursor-pointer"
+                >
+                  {copy.adminSaveChanges}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {tab === 'lessons' && (
+            <div className="space-y-5">
+              <p className="text-sm text-[#5A5851] leading-relaxed">
+                {copy.adminLessonsNote}
+              </p>
+
+              <div className="space-y-4">
+                {Array.from({ length: 12 }, (_, idx) => idx + 1).map((num) => {
+                  const cfg = fepLessons[num];
+                  const hasPhoto = Boolean(
+                    cfg?.customImageKey && uploadedImages[cfg.customImageKey]
+                  );
+
+                  return (
+                    <div
+                      key={num}
+                      className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-lg p-4 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-medium text-[#3B6348]">
+                          FEP Lesson {String(num).padStart(2, '0')}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <label className="px-3 py-1.5 text-xs font-medium bg-white border border-[#E4E2DC] rounded hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>
+                              {hasPhoto ? 'Replace image' : copy.adminUploadPhoto}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="sr-only"
+                              onChange={(e) =>
+                                handleLessonImageUpload(num, e.target.files?.[0])
+                              }
+                            />
+                          </label>
+                          {hasPhoto && cfg?.customImageKey && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void onRemoveImage(cfg.customImageKey!, undefined, num)
+                              }
+                              className="px-2.5 py-1.5 text-xs text-[#9A4A2E] hover:bg-[#F8EFEA] rounded cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          placeholder={copy.adminLessonTitleEn}
+                          value={cfg?.title?.en ?? ''}
+                          onChange={(e) =>
+                            onSaveFepLesson({
+                              lessonNumber: num,
+                              title: {
+                                en: e.target.value,
+                                km: cfg?.title?.km ?? '',
+                              },
+                              focusNote: cfg?.focusNote ?? { en: '', km: '' },
+                              customImageKey: cfg?.customImageKey,
+                            })
+                          }
+                          className="w-full px-3 py-2 text-sm bg-white border border-[#E4E2DC] rounded-md"
+                        />
+                        <input
+                          type="text"
+                          placeholder={copy.adminLessonTitleKm}
+                          value={cfg?.title?.km ?? ''}
+                          onChange={(e) =>
+                            onSaveFepLesson({
+                              lessonNumber: num,
+                              title: {
+                                en: cfg?.title?.en ?? '',
+                                km: e.target.value,
+                              },
+                              focusNote: cfg?.focusNote ?? { en: '', km: '' },
+                              customImageKey: cfg?.customImageKey,
+                            })
+                          }
+                          className="w-full px-3 py-2 text-sm bg-white border border-[#E4E2DC] rounded-md"
+                        />
+                        <input
+                          type="text"
+                          placeholder={copy.adminLessonFocusEn}
+                          value={cfg?.focusNote?.en ?? ''}
+                          onChange={(e) =>
+                            onSaveFepLesson({
+                              lessonNumber: num,
+                              title: cfg?.title ?? {
+                                en: `Lesson ${num} reference`,
+                                km: `រូបភាពគំរូមេរៀនទី ${num}`,
+                              },
+                              focusNote: {
+                                en: e.target.value,
+                                km: cfg?.focusNote?.km ?? '',
+                              },
+                              customImageKey: cfg?.customImageKey,
+                            })
+                          }
+                          className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md"
+                        />
+                        <input
+                          type="text"
+                          placeholder={copy.adminLessonFocusKm}
+                          value={cfg?.focusNote?.km ?? ''}
+                          onChange={(e) =>
+                            onSaveFepLesson({
+                              lessonNumber: num,
+                              title: cfg?.title ?? {
+                                en: `Lesson ${num} reference`,
+                                km: `រូបភាពគំរូមេរៀនទី ${num}`,
+                              },
+                              focusNote: {
+                                en: cfg?.focusNote?.en ?? '',
+                                km: e.target.value,
+                              },
+                              customImageKey: cfg?.customImageKey,
+                            })
+                          }
+                          className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {tab === 'add' && (
+            <form onSubmit={handleCreateCard} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminProject}</span>
+                  <select
+                    value={newProject}
+                    onChange={(e) => setNewProject(e.target.value as ProjectId)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  >
+                    {PROJECTS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.shortName} — {p.name[language]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminCategory}</span>
+                  <select
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value as ShotCategory)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {SHOT_CATEGORY_LABELS[c][language]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.orientationLabel}</span>
+                  <select
+                    value={newOrientation}
+                    onChange={(e) => setNewOrientation(e.target.value as Orientation)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  >
+                    <option value="landscape">{copy.orientationLandscape}</option>
+                    <option value="portrait">{copy.orientationPortrait}</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminTitleEn}</span>
+                  <input
+                    required
+                    value={newTitleEn}
+                    onChange={(e) => setNewTitleEn(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminTitleKm}</span>
+                  <input
+                    value={newTitleKm}
+                    onChange={(e) => setNewTitleKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminWhatEn}</span>
+                  <textarea
+                    required
+                    rows={3}
+                    value={newWhatEn}
+                    onChange={(e) => setNewWhatEn(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>{copy.adminWhatKm}</span>
+                  <textarea
+                    rows={3}
+                    value={newWhatKm}
+                    onChange={(e) => setNewWhatKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+              </div>
+
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{copy.adminAddCardBtn}</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {tab === 'backup' && (
+            <div className="space-y-5">
+              <p className="text-sm text-[#5A5851] leading-relaxed">{copy.adminBackupNote}</p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleExport}
+                  className="px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{copy.adminExportBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  className="px-4 py-2.5 text-sm font-medium bg-white border border-[#E4E2DC] text-[#141413] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>{copy.adminImportBtn}</span>
+                </button>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json"
+                  className="sr-only"
+                  onChange={(e) => void handleImportFile(e.target.files?.[0])}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    void onResetAll();
+                    notify('Reset complete.');
+                  }}
+                  className="px-4 py-2.5 text-sm font-medium text-[#9A4A2E] bg-[#F8EFEA] border border-[#EBD5CC] rounded-md hover:bg-[#F2E3DC] inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>{copy.adminResetAllBtn}</span>
+                </button>
+              </div>
+
+              <div className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-lg p-4 text-xs text-[#5A5851] leading-relaxed">
+                {copy.adminIsolationNote}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
