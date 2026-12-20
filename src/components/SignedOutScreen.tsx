@@ -36,7 +36,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
       <header className="border-b border-[#E4E2DC] bg-[#FAFAF8]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <span className="font-display text-lg font-semibold tracking-tight text-[#141413]">
-            {isKm ? 'AOC រូបថត' : 'AOC Photo Hub'}
+            {isKm ? 'AOC រូបថត' : 'NGO Photography and Media Guide'}
           </span>
           <button
             type="button"
