@@ -108,7 +108,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     statusFilter !== 'all';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+    <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-8 sm:py-10 space-y-6">
       {/* Header + Workspace Action Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#E4E2DC]">
         <div className="space-y-1.5">
@@ -338,7 +338,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
         </div>
       ) : (
         <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5"
           data-testid="reference-grid"
         >
           {filtered.map((card) => (

@@ -252,7 +252,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ lang
     GOOD_POOR_COMPARISONS.find((c) => c.id === activeCompId) ?? GOOD_POOR_COMPARISONS[0];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-16">
+    <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-10 sm:py-12 space-y-16">
       {/* Intro */}
       <section className="max-w-3xl space-y-3">
         <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413]">

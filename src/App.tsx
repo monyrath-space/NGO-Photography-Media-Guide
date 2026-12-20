@@ -478,7 +478,7 @@ export default function App() {
 
       {/* Clean quiet footer */}
       <footer className="no-print border-t border-[#E4E2DC] bg-[#FAFAF8] mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#5A5851]">
+        <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#5A5851]">
           <p className="font-medium text-[#141413]">{copy.footerOrg}</p>
           <p>{copy.footerMessage}</p>
         </div>

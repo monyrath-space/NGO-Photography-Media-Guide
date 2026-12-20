@@ -30,7 +30,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const heroImage = PROJECTS[0].coverImage;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
+    <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-10 sm:py-14 space-y-16">
       {/* Split-Screen Editorial Hero */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-center space-y-6">

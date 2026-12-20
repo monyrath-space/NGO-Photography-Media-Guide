@@ -66,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="no-print sticky top-0 z-40 bg-[#FAFAF8]/95 backdrop-blur-sm border-b border-[#E4E2DC]">
       {/* Strict 3-zone Top Bar Contract */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+      <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 min-h-16 py-2 flex flex-wrap items-center justify-between gap-4">
         {/* Zone 1: Single text element wordmark */}
         <button
           type="button"

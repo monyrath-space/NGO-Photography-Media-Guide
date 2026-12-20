@@ -19,7 +19,7 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
   const allChecked = PRE_SHOOT_CHECKS.every((c) => consentChecks.has(c.id));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-14">
+    <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-10 sm:py-12 space-y-14">
       {/* Header */}
       <section className="max-w-3xl space-y-3">
         <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413]">
