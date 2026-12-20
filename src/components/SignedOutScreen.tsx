@@ -11,7 +11,7 @@ interface SignedOutScreenProps {
 }
 
 export const AuthLoadingScreen: React.FC<{ language: Language }> = ({ language }) => (
-  <div className="min-h-screen bg-[#FAFAF8] text-[#141413] flex items-center justify-center p-6">
+  <div className="min-h-[100dvh] w-full bg-[#FAFAF8] text-[#141413] flex items-center justify-center p-4 sm:p-6 lg:p-10">
     <div className="flex flex-col items-center gap-3 text-center">
       <Loader2 className="w-6 h-6 text-[#0F5C5C] animate-spin" />
       <p className="text-sm text-[#5A5851]">
@@ -31,10 +31,10 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
   const isKm = language === 'km';
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#141413] flex flex-col">
+    <div className="min-h-[100dvh] w-full bg-[#FAFAF8] text-[#141413] flex flex-col">
       {/* Quiet top bar with wordmark and language switcher */}
       <header className="border-b border-[#E4E2DC] bg-[#FAFAF8]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="w-full px-4 sm:px-6 lg:px-10 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
           <span className="font-display text-lg font-semibold tracking-tight text-[#141413]">
             {isKm ? 'AOC រូបថត' : 'NGO Photography and Media Guide'}
           </span>
@@ -48,15 +48,15 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-16">
-        <div className="w-full max-w-xl bg-white border border-[#E4E2DC] rounded-2xl p-8 sm:p-10 shadow-xs space-y-8">
+      <main className="flex-1 w-full flex items-center justify-center px-4 sm:px-6 lg:px-10 py-6 sm:py-10 lg:py-14">
+        <div className="w-full max-w-5xl min-w-0 bg-white border border-[#E4E2DC] rounded-2xl p-5 sm:p-8 lg:p-10 shadow-xs space-y-8">
           <div className="space-y-3 text-center">
             <p className="text-xs font-medium tracking-wide uppercase text-[#0F5C5C]">
               {isKm
                 ? 'Asian Outreach Cambodia · បណ្ណាល័យបណ្តុះបណ្តាលផ្ទៃក្នុង'
                 : 'Asian Outreach Cambodia · Visual Photography Hub'}
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413] leading-tight">
+            <h1 className="font-display break-words text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#141413] leading-tight">
               {isKm
                 ? 'ចូលគណនីដើម្បីមើល និងរក្សាទុករូបភាពគំរូ'
                 : 'Sign in to access the Photography Hub'}
