@@ -275,7 +275,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ lang
           </div>
 
           <div
-            className="inline-flex items-center gap-1 p-1 bg-[#F2F1EC] rounded-lg self-start"
+            className="flex w-full flex-wrap items-center gap-1 p-1 bg-[#F2F1EC] rounded-lg self-start sm:inline-flex sm:w-auto"
             role="tablist"
             aria-label="Comparison topics"
           >
@@ -348,7 +348,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ lang
           {copy.shotTypesHeading}
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-6">
           {COMPOSITION_GUIDE_ITEMS.map((item) => (
             <article
               key={item.id}

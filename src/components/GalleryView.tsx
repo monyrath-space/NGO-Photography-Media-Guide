@@ -159,10 +159,10 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
         </div>
       </div>
 
-      {/* Single-line horizontal project filter tabs */}
-      <div className="overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+      {/* Project filter tabs wrap on small screens and stay compact on wider screens */}
+      <div className="pb-1">
         <div
-          className="inline-flex items-center gap-1 p-1 bg-[#F2F1EC] rounded-lg"
+          className="flex w-full flex-wrap items-center gap-1 p-1 bg-[#F2F1EC] rounded-lg sm:inline-flex sm:w-auto"
           role="tablist"
           aria-label="Filter by project"
         >
@@ -338,7 +338,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
         </div>
       ) : (
         <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5"
           data-testid="reference-grid"
         >
           {filtered.map((card) => (
