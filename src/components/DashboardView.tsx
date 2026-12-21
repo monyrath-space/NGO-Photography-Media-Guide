@@ -14,6 +14,11 @@ interface DashboardViewProps {
   onOpenEthics: () => void;
 }
 
+function resolveProjectImageUrl(imageUrl: string): string {
+  if (!imageUrl.startsWith('/')) return imageUrl;
+  return `${import.meta.env.BASE_URL}${imageUrl.slice(1)}`;
+}
+
 export const DashboardView: React.FC<DashboardViewProps> = ({
   language,
   catalogue,
@@ -27,7 +32,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
   const overall = calculateProgress(catalogue, coveredIds);
 
-  const heroImage = PROJECTS[0].coverImage;
+  const heroImage = resolveProjectImageUrl(PROJECTS[0].coverImage);
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-10 sm:py-14 space-y-16">
@@ -168,7 +173,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E7E4DC]">
                   {!isFailed ? (
                     <img
-                      src={project.coverImage}
+                      src={resolveProjectImageUrl(project.coverImage)}
                       alt={project.coverAlt[language]}
                       loading="lazy"
                       referrerPolicy="no-referrer"

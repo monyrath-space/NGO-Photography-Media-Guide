@@ -301,7 +301,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ lang
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Good Example */}
           <div className="bg-white border border-[#D4E4E2] rounded-xl overflow-hidden flex flex-col">
-            <div className="aspect-[14/9] w-full">
+            <div className="h-72 sm:h-80 lg:h-96 2xl:h-[25rem] w-full">
               <ComparisonDiagram kind={selectedComparison.kind} mode="good" />
             </div>
             <div className="p-5 space-y-2">
@@ -320,7 +320,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ lang
 
           {/* Poor Example */}
           <div className="bg-white border border-[#EBD5CC] rounded-xl overflow-hidden flex flex-col">
-            <div className="aspect-[14/9] w-full">
+            <div className="h-72 sm:h-80 lg:h-96 2xl:h-[25rem] w-full">
               <ComparisonDiagram kind={selectedComparison.kind} mode="poor" />
             </div>
             <div className="p-5 space-y-2">
