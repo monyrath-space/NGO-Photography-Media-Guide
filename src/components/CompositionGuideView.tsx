@@ -1,11 +1,92 @@
-import React, { useState } from 'react';
-import { Check, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check, Maximize2, X } from 'lucide-react';
 import { CompositionGuideItem, GoodPoorComparison, Language } from '../types/hub';
-import { COMPOSITION_GUIDE_ITEMS, GOOD_POOR_COMPARISONS } from '../data/guides';
+import {
+  COMPOSITION_GUIDE_ITEMS,
+  COMPOSITION_REFERENCE_EXAMPLES,
+  GOOD_POOR_COMPARISONS,
+} from '../data/guides';
 import { UI_COPY } from '../data/translations';
 
 interface CompositionGuideViewProps {
   language: Language;
+}
+
+function resolveReferenceImageUrl(imageUrl: string): string {
+  return imageUrl.startsWith('/')
+    ? `${import.meta.env.BASE_URL}${imageUrl.slice(1)}`
+    : imageUrl;
+}
+
+function GuideReferenceModal({
+  item,
+  language,
+  onClose,
+}: {
+  item: CompositionGuideItem;
+  language: Language;
+  onClose: () => void;
+}) {
+  const examples = COMPOSITION_REFERENCE_EXAMPLES[item.id] ?? [];
+  const isKm = language === 'km';
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [onClose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.title[language]}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+    >
+      <div className="w-full max-w-6xl max-h-[94vh] overflow-y-auto bg-white rounded-xl shadow-2xl">
+        <div className="sticky top-0 z-10 bg-white border-b border-[#E4E2DC] px-5 py-4 flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold text-[#0F5C5C]">
+              {isKm ? 'រូបភាពគំរូ AI' : 'AI reference photo'}
+            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#141413] mt-1">
+              {item.title[language]}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isKm ? 'បិទ' : 'Close'}
+            className="p-2 -mr-2 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-md cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className={`grid gap-4 p-4 sm:p-6 ${examples.length > 1 ? 'md:grid-cols-2' : ''}`}>
+          {examples.map((example) => (
+            <figure key={example.image} className="min-w-0">
+              <div className="bg-[#141413] rounded-lg overflow-hidden min-h-64 flex items-center justify-center">
+                <img
+                  src={resolveReferenceImageUrl(example.image)}
+                  alt={example.title[language]}
+                  className="w-full max-h-[68vh] object-contain"
+                />
+              </div>
+              <figcaption className="mt-2 text-sm font-medium text-[#141413]">
+                {example.title[language]}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function FrameDiagram({ kind }: { kind: CompositionGuideItem['frameKind'] }) {
@@ -248,6 +329,7 @@ function ComparisonDiagram({
 export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ language }) => {
   const copy = UI_COPY[language];
   const [activeCompId, setActiveCompId] = useState<string>(GOOD_POOR_COMPARISONS[0].id);
+  const [activeGuideItem, setActiveGuideItem] = useState<CompositionGuideItem | null>(null);
   const selectedComparison =
     GOOD_POOR_COMPARISONS.find((c) => c.id === activeCompId) ?? GOOD_POOR_COMPARISONS[0];
 
@@ -354,9 +436,24 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ lang
               key={item.id}
               className="bg-white border border-[#E4E2DC] rounded-xl overflow-hidden flex flex-col"
             >
-              <div className="aspect-[16/10] w-full border-b border-[#E4E2DC]">
+              <button
+                type="button"
+                onClick={() => setActiveGuideItem(item)}
+                aria-label={
+                  language === 'km'
+                    ? `មើលរូបភាពគំរូ AI៖ ${item.title[language]}`
+                    : `View AI reference photo: ${item.title[language]}`
+                }
+                className="group relative aspect-[16/10] w-full border-b border-[#E4E2DC] overflow-hidden text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+              >
                 <FrameDiagram kind={item.frameKind} />
-              </div>
+                <span className="absolute inset-0 bg-[#0F5C5C]/0 group-hover:bg-[#0F5C5C]/20 group-focus-visible:bg-[#0F5C5C]/20 transition-colors flex items-center justify-center">
+                  <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity inline-flex items-center gap-2 px-3 py-2 rounded-md bg-black/70 text-white text-xs font-medium">
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    {language === 'km' ? 'មើលរូបភាពគំរូ AI' : 'View AI reference'}
+                  </span>
+                </span>
+              </button>
               <div className="p-5 space-y-3 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 className="font-display text-lg font-semibold text-[#141413]">
@@ -386,6 +483,14 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ lang
           ))}
         </div>
       </section>
+
+      {activeGuideItem && (
+        <GuideReferenceModal
+          item={activeGuideItem}
+          language={language}
+          onClose={() => setActiveGuideItem(null)}
+        />
+      )}
     </div>
   );
 };

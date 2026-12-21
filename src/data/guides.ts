@@ -219,6 +219,92 @@ export const COMPOSITION_GUIDE_ITEMS: CompositionGuideItem[] = [
   },
 ];
 
+export const COMPOSITION_REFERENCE_EXAMPLES: Record<
+  string,
+  Array<{ image: string; title: BilingualText }>
+> = {
+  'comp-wide': [
+    {
+      image: '/src/assets/images/wap_01_village_env_1797771542759.jpg',
+      title: { en: 'Wide village context', km: 'បរិបទភូមិប្លង់ទូលាយ' },
+    },
+  ],
+  'comp-medium': [
+    {
+      image: '/src/assets/images/fep_02_family_interviews.png',
+      title: { en: 'Respectful medium interview', km: 'ការសម្ភាសន៍ប្លង់មធ្យមដោយគោរព' },
+    },
+  ],
+  'comp-closeup': [
+    {
+      image: '/src/assets/images/wap_17_water_quality_sampling.png',
+      title: { en: 'Close detail of careful work', km: 'ព័ត៌មានលម្អិតជិតនៃការងារដោយប្រុងប្រយ័ត្ន' },
+    },
+  ],
+  'comp-env-portrait': [
+    {
+      image: '/src/assets/images/wap_30_water_access_impact.png',
+      title: { en: 'Environmental portrait at home', km: 'រូបថតបុគ្គលក្នុងបរិបទផ្ទះ' },
+    },
+  ],
+  'comp-candid': [
+    {
+      image: '/src/assets/images/fep_20_family_participation.png',
+      title: { en: 'Natural workshop conversation', km: 'ការសន្ទនាធម្មជាតិក្នុងសិក្ខាសាលា' },
+    },
+  ],
+  'comp-ots': [
+    {
+      image: '/src/assets/images/fep_04_family_goal_setting.png',
+      title: { en: 'Over-the-shoulder planning', km: 'ការរៀបចំផែនការពីក្រោយស្មា' },
+    },
+  ],
+  'comp-eye-level': [
+    {
+      image: '/src/assets/images/wap_05_household_interview_1797771543940.jpg',
+      title: { en: 'Eye-level household conversation', km: 'ការសន្ទនាតាមផ្ទះស្មើកម្រិតភ្នែក' },
+    },
+  ],
+  'comp-group': [
+    {
+      image: '/src/assets/images/team_01_group_photo_1797771864282.jpg',
+      title: { en: 'Balanced team group', km: 'ក្រុមការងារមានតុល្យភាព' },
+    },
+  ],
+  'comp-action': [
+    {
+      image: '/src/assets/images/wap_15_borehole_development.png',
+      title: { en: 'Active field work', km: 'សកម្មភាពការងារនៅទីលាន' },
+    },
+  ],
+  'comp-before-after': [
+    {
+      image: '/src/assets/images/wap_03_water_collection_1797771542923.jpg',
+      title: { en: 'Before: existing water access', km: 'មុន៖ ការទទួលបានទឹកដែលមានស្រាប់' },
+    },
+    {
+      image: '/src/assets/images/wap_21_completed_hand_pump.png',
+      title: { en: 'After: completed water point', km: 'ក្រោយ៖ កន្លែងផ្គត់ផ្គង់ទឹកបានបញ្ចប់' },
+    },
+  ],
+  'comp-impact': [
+    {
+      image: '/src/assets/images/aoc_wap_clean_water_1797770244879.jpg',
+      title: { en: 'Everyday clean-water benefit', km: 'អត្ថប្រយោជន៍ទឹកស្អាតប្រចាំថ្ងៃ' },
+    },
+  ],
+  'comp-orientations': [
+    {
+      image: '/src/assets/images/team_06_leadership_meeting.png',
+      title: { en: 'Horizontal reference', km: 'រូបភាពគំរូប្លង់ផ្តេក' },
+    },
+    {
+      image: '/src/assets/images/team_03_staff_portrait.png',
+      title: { en: 'Vertical reference', km: 'រូបភាពគំរូប្លង់បញ្ឈរ' },
+    },
+  ],
+};
+
 export const GOOD_POOR_COMPARISONS: GoodPoorComparison[] = [
   {
     id: 'cmp-framing',
