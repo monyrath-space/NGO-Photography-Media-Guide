@@ -1212,6 +1212,40 @@ const ACTS_RAW: RawActivity[] = [
   },
 ];
 
+const ACTS_GENERATED_IMAGES: Partial<Record<number, string>> = {
+  2: '/src/assets/images/acts_02_student_household_assessment.png',
+  3: '/src/assets/images/acts_03_staff_interviewing_parents.png',
+  4: '/src/assets/images/acts_04_student_registration.png',
+  5: '/src/assets/images/acts_05_school_supply_preparation.png',
+  6: '/src/assets/images/acts_06_backpack_contents.png',
+  8: '/src/assets/images/acts_08_students_receiving_uniforms.png',
+  9: '/src/assets/images/acts_09_study_materials.png',
+  10: '/src/assets/images/acts_10_students_walking_to_school.png',
+  12: '/src/assets/images/acts_12_individual_learning.png',
+  13: '/src/assets/images/acts_13_group_learning.png',
+  14: '/src/assets/images/acts_14_students_reading_books.png',
+  15: '/src/assets/images/acts_15_students_writing_lessons.png',
+  16: '/src/assets/images/acts_16_teacher_student_engagement.png',
+  17: '/src/assets/images/acts_17_attendance_monitoring.png',
+  18: '/src/assets/images/acts_18_meeting_with_teachers.png',
+  19: '/src/assets/images/acts_19_student_home_visits.png',
+  20: '/src/assets/images/acts_20_parent_workshop_preparation.png',
+  21: '/src/assets/images/acts_21_facilitator_teaching_parents.png',
+  22: '/src/assets/images/acts_22_parent_discussions.png',
+  23: '/src/assets/images/acts_23_parent_workshop_exercises.png',
+  24: '/src/assets/images/acts_24_parent_child_interaction.png',
+  25: '/src/assets/images/acts_25_homework_support.png',
+  26: '/src/assets/images/acts_26_student_progress_assessment.png',
+  27: '/src/assets/images/acts_27_student_encouragement.png',
+  28: '/src/assets/images/acts_28_student_achievement.png',
+  30: '/src/assets/images/acts_30_family_impact_story.png',
+};
+
+const ACTS_WITH_IMAGES: RawActivity[] = ACTS_RAW.map((activity) => ({
+  ...activity,
+  bundledImage: activity.bundledImage ?? ACTS_GENERATED_IMAGES[activity.order],
+}));
+
 // Build 12 configurable neutral FEP lessons (explicitly NOT inventing official curriculum content)
 function buildFepLesson(lessonNumber: number, order: number): RawActivity {
   return {
@@ -3389,7 +3423,7 @@ function hydrateProject(projectId: ProjectId, rows: RawActivity[]): PhotoReferen
 
 export const BASE_CATALOGUE: PhotoReference[] = [
   ...hydrateProject('WAP', WAP_RAW),
-  ...hydrateProject('ACTS', ACTS_RAW),
+  ...hydrateProject('ACTS', ACTS_WITH_IMAGES),
   ...hydrateProject('FEP', FEP_RAW),
   ...hydrateProject('THC', THC_RAW),
   ...hydrateProject('CLD', CLD_RAW),
