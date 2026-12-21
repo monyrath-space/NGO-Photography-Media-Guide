@@ -15,9 +15,9 @@ import {
   PhotoOverride,
   PhotoReference,
   ProjectId,
+  ProjectMeta,
   ShotCategory,
 } from '../types/hub';
-import { PROJECTS } from '../data/projects';
 import { SHOT_CATEGORY_LABELS, UI_COPY } from '../data/translations';
 import {
   EffectivePhotoReference,
@@ -26,10 +26,11 @@ import {
 } from '../utils/catalogueLogic';
 import { compressImageFile } from '../utils/imageStore';
 
-export type AdminTab = 'edit' | 'lessons' | 'add' | 'backup';
+export type AdminTab = 'edit' | 'lessons' | 'add' | 'projects' | 'backup';
 
 interface AdminStudioModalProps {
   language: Language;
+  projects: ProjectMeta[];
   initialTab: AdminTab;
   initialCardId?: string;
   catalogue: EffectivePhotoReference[];
@@ -42,6 +43,7 @@ interface AdminStudioModalProps {
   onRemoveImage: (key: string, cardId?: string, lessonNumber?: number) => Promise<void>;
   onSaveFepLesson: (lesson: FepLessonConfig) => void;
   onAddCard: (card: PhotoReference) => void;
+  onAddProject: (project: ProjectMeta) => void;
   onImportState: (state: HubPersistedState) => void;
   onResetAll: () => Promise<void>;
 }
@@ -59,6 +61,7 @@ const CATEGORIES: ShotCategory[] = [
 
 export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   language,
+  projects,
   initialTab,
   initialCardId,
   catalogue,
@@ -71,6 +74,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   onRemoveImage,
   onSaveFepLesson,
   onAddCard,
+  onAddProject,
   onImportState,
   onResetAll,
 }) => {
@@ -124,13 +128,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   };
 
   // Add new card form state
-  const [newProject, setNewProject] = useState<ProjectId>('WAP');
+  const [newProject, setNewProject] = useState<ProjectId>(projects[0]?.id ?? 'WAP');
   const [newTitleEn, setNewTitleEn] = useState('');
   const [newTitleKm, setNewTitleKm] = useState('');
   const [newWhatEn, setNewWhatEn] = useState('');
   const [newWhatKm, setNewWhatKm] = useState('');
   const [newCategory, setNewCategory] = useState<ShotCategory>('Activity');
   const [newOrientation, setNewOrientation] = useState<Orientation>('landscape');
+
+  // New project gallery form state
+  const [newProjectCode, setNewProjectCode] = useState('');
+  const [newProjectNameEn, setNewProjectNameEn] = useState('');
+  const [newProjectNameKm, setNewProjectNameKm] = useState('');
+  const [newProjectSummaryEn, setNewProjectSummaryEn] = useState('');
+  const [newProjectSummaryKm, setNewProjectSummaryKm] = useState('');
 
   const notify = (msg: string) => {
     setFeedback(msg);
@@ -257,6 +268,52 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     notify(`Added ${card.title.en}`);
   };
 
+  const handleCreateProject = (e: React.FormEvent) => {
+    e.preventDefault();
+    const id = newProjectCode.trim().toUpperCase().replace(/\s+/g, '-');
+    const nameEn = newProjectNameEn.trim();
+    if (!/^[A-Z0-9-]{2,16}$/.test(id)) {
+      setErrorMsg('Use a unique project code with 2–16 letters, numbers, or hyphens.');
+      return;
+    }
+    if (projects.some((project) => project.id.toUpperCase() === id)) {
+      setErrorMsg(`The project code ${id} is already in use.`);
+      return;
+    }
+    if (!nameEn) {
+      setErrorMsg('Please enter the project name in English.');
+      return;
+    }
+
+    const palette = [
+      ['#0F5C5C', '#EEF5F5'],
+      ['#9A4A2E', '#F7EFEA'],
+      ['#3A436B', '#EEF0F6'],
+      ['#3B6348', '#EEF4F0'],
+      ['#7A5638', '#F5F0EB'],
+    ][projects.length % 5];
+    const summaryEn = newProjectSummaryEn.trim() || `Reference photography guidance for ${nameEn}.`;
+    const summaryKm = newProjectSummaryKm.trim() || summaryEn;
+    const project: ProjectMeta = {
+      id,
+      shortName: id,
+      name: { en: nameEn, km: newProjectNameKm.trim() || nameEn },
+      summary: { en: summaryEn, km: summaryKm },
+      coverAlt: { en: `${nameEn} reference gallery`, km: newProjectNameKm.trim() || nameEn },
+      accentHex: palette[0],
+      mutedBgHex: palette[1],
+      leadReferenceId: '',
+    };
+    onAddProject(project);
+    setNewProject(id);
+    setNewProjectCode('');
+    setNewProjectNameEn('');
+    setNewProjectNameKm('');
+    setNewProjectSummaryEn('');
+    setNewProjectSummaryKm('');
+    notify(`Created ${nameEn}. You can now add its reference cards.`);
+  };
+
   const handleExport = () => {
     const blob = new Blob([JSON.stringify(fullState, null, 2)], {
       type: 'application/json',
@@ -316,6 +373,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
               ['edit', copy.adminTabEdit],
               ['lessons', copy.adminTabLessons],
               ['add', copy.adminTabAdd],
+              ['projects', 'Projects'],
               ['backup', copy.adminTabBackup],
             ] as Array<[AdminTab, string]>
           ).map(([id, label]) => (
@@ -716,7 +774,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     onChange={(e) => setNewProject(e.target.value as ProjectId)}
                     className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
                   >
-                    {PROJECTS.map((p) => (
+                    {projects.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.shortName} — {p.name[language]}
                       </option>
@@ -801,6 +859,93 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 </button>
               </div>
             </form>
+          )}
+
+          {tab === 'projects' && (
+            <div className="space-y-6">
+              <div className="space-y-1">
+                <h3 className="text-base font-semibold text-[#141413]">Create a project gallery</h3>
+                <p className="text-sm text-[#5A5851] leading-relaxed">
+                  A new project appears in the Library tabs and dashboard immediately. Then use “Add Card” to create its reference photo list. Its Google Drive folder is created the first time you save photos to Drive.
+                </p>
+              </div>
+
+              <form onSubmit={handleCreateProject} className="space-y-4 border border-[#E4E2DC] rounded-xl p-4 sm:p-5 bg-[#FAFAF8]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                    <span>Project code</span>
+                    <input
+                      required
+                      maxLength={16}
+                      value={newProjectCode}
+                      onChange={(e) => setNewProjectCode(e.target.value.toUpperCase())}
+                      placeholder="HEALTH"
+                      className="w-full px-3 py-2 text-sm uppercase text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    />
+                    <span className="block text-[10px] font-normal text-[#7A7870]">2–16 letters, numbers, or hyphens</span>
+                  </label>
+                  <label className="sm:col-span-2 space-y-1 text-xs font-medium text-[#5A5851]">
+                    <span>Project name (English)</span>
+                    <input
+                      required
+                      value={newProjectNameEn}
+                      onChange={(e) => setNewProjectNameEn(e.target.value)}
+                      placeholder="Health and Nutrition Project"
+                      className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                    <span>Project name (Khmer, optional)</span>
+                    <input
+                      value={newProjectNameKm}
+                      onChange={(e) => setNewProjectNameKm(e.target.value)}
+                      className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    />
+                  </label>
+                  <label className="space-y-1 text-xs font-medium text-[#5A5851]">
+                    <span>Short description (English, optional)</span>
+                    <input
+                      value={newProjectSummaryEn}
+                      onChange={(e) => setNewProjectSummaryEn(e.target.value)}
+                      placeholder="What photos this project needs"
+                      className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    />
+                  </label>
+                </div>
+                <label className="block space-y-1 text-xs font-medium text-[#5A5851]">
+                  <span>Short description (Khmer, optional)</span>
+                  <input
+                    value={newProjectSummaryKm}
+                    onChange={(e) => setNewProjectSummaryKm(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  />
+                </label>
+                <div className="pt-1 flex justify-end">
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Create project</span>
+                  </button>
+                </div>
+              </form>
+
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#5A5851] uppercase tracking-wide">Current project galleries</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {projects.map((project) => (
+                    <div key={project.id} className="bg-white border border-[#E4E2DC] rounded-lg px-3.5 py-3">
+                      <p className="text-sm font-semibold text-[#141413]">{project.name[language]}</p>
+                      <p className="mt-0.5 text-xs font-mono text-[#5A5851]">{project.shortName}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
 
           {tab === 'backup' && (

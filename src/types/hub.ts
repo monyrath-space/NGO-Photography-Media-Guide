@@ -1,6 +1,11 @@
 export type Language = 'en' | 'km';
 
-export type ProjectId = 'WAP' | 'ACTS' | 'FEP' | 'THC' | 'CLD' | 'TEAM';
+/**
+ * Project codes are owner-defined. The six original project codes are still
+ * supplied by the built-in catalogue, while newly created galleries can use
+ * their own short, unique code.
+ */
+export type ProjectId = string;
 
 export type ShotCategory =
   | 'Context'
@@ -66,7 +71,8 @@ export interface ProjectMeta {
   shortName: string;
   name: BilingualText;
   summary: BilingualText;
-  coverImage: string;
+  /** Optional dashboard cover. Owner-created projects use a clean colour cover until one is added. */
+  coverImage?: string;
   coverAlt: BilingualText;
   accentHex: string;
   mutedBgHex: string;
@@ -126,6 +132,8 @@ export interface HubPersistedState {
   checkedChecklistKeys: string[];
   consentChecks: string[];
   overrides: Record<string, PhotoOverride>;
+  /** Owner-created project galleries, saved with the rest of the catalogue backup. */
+  customProjects: ProjectMeta[];
   customCards: PhotoReference[];
   fepLessons: Record<number, FepLessonConfig>;
 }

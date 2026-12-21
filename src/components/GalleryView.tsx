@@ -4,10 +4,10 @@ import {
   Language,
   Orientation,
   ProjectId,
+  ProjectMeta,
   ShotCategory,
   StatusFilter,
 } from '../types/hub';
-import { PROJECTS, PROJECT_MAP } from '../data/projects';
 import { SHOT_CATEGORY_LABELS, UI_COPY } from '../data/translations';
 import {
   EffectivePhotoReference,
@@ -18,6 +18,7 @@ import { ReferenceCard } from './ReferenceCard';
 
 interface GalleryViewProps {
   language: Language;
+  projects: ProjectMeta[];
   catalogue: EffectivePhotoReference[];
   selectedProject: ProjectId | 'ALL';
   searchQuery: string;
@@ -55,6 +56,7 @@ const CATEGORIES: ShotCategory[] = [
 
 export const GalleryView: React.FC<GalleryViewProps> = ({
   language,
+  projects,
   catalogue,
   selectedProject,
   searchQuery,
@@ -89,7 +91,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     favoriteIds,
   });
 
-  const activeMeta = selectedProject !== 'ALL' ? PROJECT_MAP[selectedProject] : null;
+  const activeMeta = selectedProject !== 'ALL' ? projects.find((project) => project.id === selectedProject) ?? null : null;
   const progress = calculateProgress(
     catalogue,
     coveredIds,
@@ -179,7 +181,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
           >
             {copy.allProjects}
           </button>
-          {PROJECTS.map((project) => {
+          {projects.map((project) => {
             const active = selectedProject === project.id;
             return (
               <button

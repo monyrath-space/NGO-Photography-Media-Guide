@@ -1,4 +1,4 @@
-import { ProjectId } from '../types/hub';
+import { ProjectId, ProjectMeta } from '../types/hub';
 
 export const ROOT_FOLDER_NAME = 'NGO Photography and Media Guide';
 export const MANIFEST_FILE_NAME = 'hub-manifest.json';
@@ -11,6 +11,14 @@ export const PROJECT_FOLDER_NAMES: Record<ProjectId, string> = {
   CLD: 'CLD — Church and Leadership Development',
   TEAM: 'Team — Team and Organizational Activities',
 };
+
+/** Keeps the original Drive folder names stable and gives added projects a clear folder name. */
+export function getProjectFolderName(project: Pick<ProjectMeta, 'id' | 'shortName' | 'name'>): string {
+  return (
+    PROJECT_FOLDER_NAMES[project.id] ??
+    `${sanitizeDriveName(project.shortName, 28)} — ${sanitizeDriveName(project.name.en, 72)}`
+  );
+}
 
 /**
  * Escapes backslashes and single quotes for Google Drive v3 query (`q=`) string literals.

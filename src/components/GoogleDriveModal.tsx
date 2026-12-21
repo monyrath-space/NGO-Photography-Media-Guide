@@ -16,11 +16,10 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { HubPersistedState, Language, ProjectId } from '../types/hub';
-import { PROJECTS, PROJECT_MAP } from '../data/projects';
+import { HubPersistedState, Language, ProjectId, ProjectMeta } from '../types/hub';
 import { EffectivePhotoReference } from '../utils/catalogueLogic';
 import {
-  PROJECT_FOLDER_NAMES,
+  getProjectFolderName,
   ROOT_FOLDER_NAME,
   isSafeDriveUrl,
   isValidEmail,
@@ -44,6 +43,7 @@ import {
 
 interface GoogleDriveModalProps {
   language: Language;
+  projects: ProjectMeta[];
   accessToken: string | null;
   canEdit: boolean;
   catalogue: EffectivePhotoReference[];
@@ -67,6 +67,7 @@ type ConfirmAction =
 
 export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
   language,
+  projects,
   accessToken,
   canEdit,
   catalogue,
@@ -87,7 +88,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
   const [statusMsg, setStatusMsg] = useState('');
 
   const [rootFolder, setRootFolder] = useState<DriveFileMeta | null>(null);
-  const [projectFolders, setProjectFolders] = useState<Partial<Record<ProjectId, DriveFileMeta>>>({});
+  const [projectFolders, setProjectFolders] = useState<Partial<Record<string, DriveFileMeta>>>({});
   const [driveFilesByCard, setDriveFilesByCard] = useState<Record<string, DriveFileMeta>>({});
   const [permissions, setPermissions] = useState<DrivePermission[]>([]);
 
@@ -119,12 +120,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       setRootFolder(root);
       if (root) {
         const [children, perms] = await Promise.all([
-          listChildFolders(accessToken, root.id),
+          listChildFolders(accessToken, root.id, projects),
           listFolderPermissions(accessToken, root.id).catch(() => [] as DrivePermission[]),
         ]);
         setProjectFolders(children);
         setPermissions(perms);
-        const byCard = await listAllHubPhotoFiles(accessToken, children);
+        const byCard = await listAllHubPhotoFiles(accessToken, children, projects);
         setDriveFilesByCard(byCard);
       } else {
         setProjectFolders({});
@@ -140,7 +141,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [accessToken]);
+  }, [accessToken, projects]);
+
+  const projectMap = useMemo(
+    () => Object.fromEntries(projects.map((project) => [project.id, project])) as Record<string, ProjectMeta>,
+    [projects]
+  );
 
   useEffect(() => {
     void refreshStatus();
@@ -223,11 +229,11 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
     try {
       if (action.kind === 'sync') {
-        const folders = await findOrCreateProjectFolders(accessToken);
+        const folders = await findOrCreateProjectFolders(accessToken, projects);
         setRootFolder(folders.root);
         setProjectFolders(folders.projects);
 
-        const existingMap = await listAllHubPhotoFiles(accessToken, folders.projects);
+        const existingMap = await listAllHubPhotoFiles(accessToken, folders.projects, projects);
         const candidates =
           action.scope === 'ALL'
             ? photosWithImage
@@ -243,7 +249,9 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
         for (let i = 0; i < targets.length; i += 1) {
           const card = targets[i];
-          const project = PROJECT_MAP[card.projectId];
+          const project = projectMap[card.projectId] ?? {
+            shortName: card.projectId,
+          };
           setSyncProgress({
             done: i,
             total: targets.length,
@@ -255,7 +263,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
             const uploaded = await uploadReferencePhotoToDrive(accessToken, {
               card,
               projectShortName: project.shortName,
-              folderId: folders.projects[card.projectId].id,
+              folderId: folders.projects[card.projectId]?.id ?? '',
               existingFileId: action.overwrite ? existingMap[card.id]?.id : undefined,
             });
             nextMap[card.id] = uploaded;
@@ -294,7 +302,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
           );
         }
       } else if (action.kind === 'public_view') {
-        const root = rootFolder ?? (await findOrCreateProjectFolders(accessToken)).root;
+        const root = rootFolder ?? (await findOrCreateProjectFolders(accessToken, projects)).root;
         setRootFolder(root);
         const updatedPerms = await setAnyoneViewOnly(
           accessToken,
@@ -312,7 +320,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
               : 'Public view-only link has been removed.'
         );
       } else if (action.kind === 'share_email') {
-        const root = rootFolder ?? (await findOrCreateProjectFolders(accessToken)).root;
+        const root = rootFolder ?? (await findOrCreateProjectFolders(accessToken, projects)).root;
         setRootFolder(root);
         const updatedPerms = await shareFolderViewOnlyWithEmail(
           accessToken,
@@ -338,7 +346,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
           isKm ? 'បានដកសិទ្ធិចែករំលែករួចរាល់។' : 'Removed sharing access.'
         );
       } else if (action.kind === 'save_manifest') {
-        const folders = await findOrCreateProjectFolders(accessToken);
+        const folders = await findOrCreateProjectFolders(accessToken, projects);
         setRootFolder(folders.root);
         setProjectFolders(folders.projects);
         await saveManifestToDrive(accessToken, folders.root.id, fullState);
@@ -472,9 +480,13 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       const targetName =
         action.scope === 'ALL'
           ? isKm
-            ? 'គម្រោងទាំង ៦'
-            : 'all 6 project folders'
-          : PROJECT_FOLDER_NAMES[action.scope];
+            ? `គម្រោងទាំង ${projects.length}`
+            : `all ${projects.length} project folders`
+          : getProjectFolderName(projectMap[action.scope] ?? {
+              id: action.scope,
+              shortName: action.scope,
+              name: { en: action.scope, km: action.scope },
+            });
       return {
         title: isKm ? 'បញ្ជាក់ការរក្សាទុកទៅ Google Drive' : 'Save reference photos to Google Drive?',
         body: isKm
@@ -748,7 +760,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
                 {/* Folder status grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {PROJECTS.map((project) => {
+                  {projects.map((project) => {
                     const folder = projectFolders[project.id];
                     const localCount = photosWithImage.filter(
                       (c) => c.projectId === project.id
@@ -774,7 +786,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                           </p>
                           <p className="text-[10px] text-[#7A7870] truncate">
                             {folder
-                              ? PROJECT_FOLDER_NAMES[project.id]
+                              ? getProjectFolderName(project)
                               : isKm
                                 ? 'នឹងបង្កើតពេលផ្ទុកឡើង'
                                 : 'Created on first save'}
@@ -809,10 +821,10 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       >
                         <option value="ALL">
                           {isKm
-                            ? `គម្រោងទាំង ៦ (${photosWithImage.length} រូប)`
-                            : `All 6 Projects (${photosWithImage.length} photos)`}
+                            ? `គម្រោងទាំង ${projects.length} (${photosWithImage.length} រូប)`
+                            : `All ${projects.length} Projects (${photosWithImage.length} photos)`}
                         </option>
-                        {PROJECTS.map((p) => {
+                        {projects.map((p) => {
                           const cnt = photosWithImage.filter((c) => c.projectId === p.id).length;
                           return (
                             <option key={p.id} value={p.id}>

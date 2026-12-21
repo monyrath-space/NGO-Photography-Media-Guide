@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
-import { Language, ProjectId } from '../types/hub';
-import { PROJECTS } from '../data/projects';
+import { Language, ProjectId, ProjectMeta } from '../types/hub';
 import { UI_COPY } from '../data/translations';
 import { EffectivePhotoReference, calculateProgress } from '../utils/catalogueLogic';
 
 interface DashboardViewProps {
   language: Language;
+  projects: ProjectMeta[];
   catalogue: EffectivePhotoReference[];
   coveredIds: Set<string>;
   onOpenProject: (projectId: ProjectId | 'ALL') => void;
@@ -21,6 +21,7 @@ function resolveProjectImageUrl(imageUrl: string): string {
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   language,
+  projects,
   catalogue,
   coveredIds,
   onOpenProject,
@@ -32,7 +33,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
   const overall = calculateProgress(catalogue, coveredIds);
 
-  const heroImage = resolveProjectImageUrl(PROJECTS[0].coverImage);
+  const heroProject = projects[0];
+  const heroImage = heroProject?.coverImage ? resolveProjectImageUrl(heroProject.coverImage) : '';
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-10 sm:py-14 space-y-16">
@@ -73,17 +75,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Hero Visual Anchor (matching height) */}
         <div className="lg:col-span-6 relative rounded-xl overflow-hidden bg-[#E7E4DC] min-h-[300px] lg:min-h-[420px]">
-          {!heroImgFailed ? (
+          {heroImage && !heroImgFailed ? (
             <img
               src={heroImage}
-              alt={PROJECTS[0].coverAlt[language]}
+              alt={heroProject.coverAlt[language]}
               referrerPolicy="no-referrer"
               onError={() => setHeroImgFailed(true)}
               className="w-full h-full lg:h-full object-cover object-center"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center p-8 text-center text-[#5A5851] bg-[#EDF4F7]">
-              <span className="font-display text-lg">{PROJECTS[0].name[language]}</span>
+              <span className="font-display text-lg">{heroProject?.name[language]}</span>
             </div>
           )}
           <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none" />
@@ -109,7 +111,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       >
         <div>
           <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#141413]">
-            6
+            {projects.length}
           </p>
           <p className="text-xs sm:text-sm text-[#5A5851] mt-1">{copy.statProjects}</p>
         </div>
@@ -158,7 +160,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-6">
-          {PROJECTS.map((project) => {
+          {projects.map((project) => {
             const prog = calculateProgress(catalogue, coveredIds, project.id);
             const isFailed = failedCovers[project.id];
 
@@ -171,7 +173,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               >
                 {/* Media frame (~78% visual weight) */}
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E7E4DC]">
-                  {!isFailed ? (
+                  {project.coverImage && !isFailed ? (
                     <img
                       src={resolveProjectImageUrl(project.coverImage)}
                       alt={project.coverAlt[language]}

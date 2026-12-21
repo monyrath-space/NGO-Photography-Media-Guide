@@ -611,7 +611,10 @@ export const CompositionFrame: React.FC<CompositionFrameProps> = ({
   className = '',
   compact = false,
 }) => {
-  const meta = PROJECT_MAP[projectId];
+  const meta = PROJECT_MAP[projectId] ?? {
+    accentHex: '#0F5C5C',
+    mutedBgHex: '#EDF4F7',
+  };
   const ink = '#242320';
   const ratioLabel = orientation === 'portrait' ? '3:4 Portrait' : '3:2 Landscape';
 

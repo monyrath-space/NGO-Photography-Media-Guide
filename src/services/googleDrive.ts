@@ -1,9 +1,9 @@
-import { HubPersistedState, ProjectId } from '../types/hub';
+import { HubPersistedState, ProjectMeta } from '../types/hub';
 import { PROJECTS } from '../data/projects';
 import { EffectivePhotoReference, parseImportedState } from '../utils/catalogueLogic';
 import {
   MANIFEST_FILE_NAME,
-  PROJECT_FOLDER_NAMES,
+  getProjectFolderName,
   ROOT_FOLDER_NAME,
   buildPhotoFileName,
   escapeDriveQueryValue,
@@ -42,7 +42,7 @@ export interface DrivePermission {
 
 export interface HubDriveFolders {
   root: DriveFileMeta;
-  projects: Record<ProjectId, DriveFileMeta>;
+  projects: Record<string, DriveFileMeta>;
 }
 
 async function driveFetch<T>(
@@ -140,8 +140,9 @@ export async function findOrCreateRootFolder(token: string): Promise<DriveFileMe
 
 export async function listChildFolders(
   token: string,
-  rootId: string
-): Promise<Partial<Record<ProjectId, DriveFileMeta>>> {
+  rootId: string,
+  projects: ProjectMeta[] = PROJECTS
+): Promise<Partial<Record<string, DriveFileMeta>>> {
   const params = new URLSearchParams({
     q: `'${escapeDriveQueryValue(rootId)}' in parents and mimeType='${FOLDER_MIME}' and trashed=false`,
     fields: 'files(id,name,mimeType,webViewLink,appProperties)',
@@ -151,9 +152,9 @@ export async function listChildFolders(
     `${DRIVE_API}/files?${params.toString()}`,
     token
   );
-  const map: Partial<Record<ProjectId, DriveFileMeta>> = {};
-  for (const project of PROJECTS) {
-    const targetName = PROJECT_FOLDER_NAMES[project.id];
+  const map: Partial<Record<string, DriveFileMeta>> = {};
+  for (const project of projects) {
+    const targetName = getProjectFolderName(project);
     const match =
       data.files.find((f) => f.appProperties?.aocProjectId === project.id) ??
       data.files.find((f) => f.name === targetName);
@@ -165,25 +166,26 @@ export async function listChildFolders(
 }
 
 export async function findOrCreateProjectFolders(
-  token: string
+  token: string,
+  projects: ProjectMeta[] = PROJECTS
 ): Promise<HubDriveFolders> {
   const root = await findOrCreateRootFolder(token);
-  const existing = await listChildFolders(token, root.id);
-  const projects = {} as Record<ProjectId, DriveFileMeta>;
+  const existing = await listChildFolders(token, root.id, projects);
+  const folderMap: Record<string, DriveFileMeta> = {};
 
-  for (const project of PROJECTS) {
+  for (const project of projects) {
     if (existing[project.id]) {
-      projects[project.id] = existing[project.id]!;
+      folderMap[project.id] = existing[project.id]!;
     } else {
-      projects[project.id] = await createFolder(
+      folderMap[project.id] = await createFolder(
         token,
-        PROJECT_FOLDER_NAMES[project.id],
+        getProjectFolderName(project),
         root.id,
         { aocProjectId: project.id }
       );
     }
   }
-  return { root, projects };
+  return { root, projects: folderMap };
 }
 
 export async function listFilesInFolder(
@@ -215,10 +217,11 @@ export async function listFilesInFolder(
 
 export async function listAllHubPhotoFiles(
   token: string,
-  folders: Partial<Record<ProjectId, DriveFileMeta>>
+  folders: Partial<Record<string, DriveFileMeta>>,
+  projects: ProjectMeta[] = PROJECTS
 ): Promise<Record<string, DriveFileMeta>> {
   const byCardId: Record<string, DriveFileMeta> = {};
-  for (const project of PROJECTS) {
+  for (const project of projects) {
     const folder = folders[project.id];
     if (!folder) continue;
     const files = await listFilesInFolder(token, folder.id);

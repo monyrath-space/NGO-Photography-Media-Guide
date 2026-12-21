@@ -10,8 +10,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { Language } from '../types/hub';
-import { PROJECT_MAP } from '../data/projects';
+import { Language, ProjectMeta } from '../types/hub';
 import { SHOT_CATEGORY_LABELS, UI_COPY } from '../data/translations';
 import { EffectivePhotoReference } from '../utils/catalogueLogic';
 import { CompositionFrame } from './CompositionFrame';
@@ -19,6 +18,7 @@ import { CompositionFrame } from './CompositionFrame';
 interface LightboxModalProps {
   card: EffectivePhotoReference;
   language: Language;
+  projects: ProjectMeta[];
   isCovered: boolean;
   isFavorite: boolean;
   checkedKeys: Set<string>;
@@ -37,6 +37,7 @@ interface LightboxModalProps {
 export const LightboxModal: React.FC<LightboxModalProps> = ({
   card,
   language,
+  projects,
   isCovered,
   isFavorite,
   checkedKeys,
@@ -54,7 +55,9 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
   const [zoomed, setZoomed] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const copy = UI_COPY[language];
-  const project = PROJECT_MAP[card.projectId];
+  const project = projects.find((item) => item.id === card.projectId) ?? {
+    shortName: card.projectId,
+  };
 
   useEffect(() => {
     setZoomed(false);

@@ -5,6 +5,7 @@ import {
   PhotoOverride,
   PhotoReference,
   ProjectId,
+  ProjectMeta,
   ShotCategory,
   StatusFilter,
 } from '../types/hub';
@@ -17,6 +18,7 @@ export const DEFAULT_PERSISTED_STATE: HubPersistedState = {
   checkedChecklistKeys: [],
   consentChecks: [],
   overrides: {},
+  customProjects: [],
   customCards: [],
   fepLessons: {},
 };
@@ -31,7 +33,8 @@ function resolveBundledImageUrl(imageUrl: string): string {
   if (!imageUrl.startsWith('/')) {
     return imageUrl;
   }
-  return `${import.meta.env.BASE_URL}${imageUrl.slice(1)}`;
+  const baseUrl = import.meta.env?.BASE_URL ?? '/';
+  return `${baseUrl}${imageUrl.slice(1)}`;
 }
 
 export function mergeCatalogue(
@@ -206,6 +209,29 @@ export function parseImportedState(rawJson: string): {
       : [];
     const overrides =
       parsed.overrides && typeof parsed.overrides === 'object' ? parsed.overrides : {};
+    const customProjects = Array.isArray(parsed.customProjects)
+      ? parsed.customProjects.filter(
+          (project): project is ProjectMeta =>
+            Boolean(
+              project &&
+                typeof project === 'object' &&
+                typeof project.id === 'string' &&
+                typeof project.shortName === 'string' &&
+                project.name &&
+                typeof project.name.en === 'string' &&
+                typeof project.name.km === 'string' &&
+                project.summary &&
+                typeof project.summary.en === 'string' &&
+                typeof project.summary.km === 'string' &&
+                project.coverAlt &&
+                typeof project.coverAlt.en === 'string' &&
+                typeof project.coverAlt.km === 'string' &&
+                typeof project.accentHex === 'string' &&
+                typeof project.mutedBgHex === 'string' &&
+                typeof project.leadReferenceId === 'string'
+            )
+          )
+      : [];
     const customCards = Array.isArray(parsed.customCards)
       ? parsed.customCards.filter(
           (c): c is PhotoReference =>
@@ -225,6 +251,7 @@ export function parseImportedState(rawJson: string): {
         checkedChecklistKeys,
         consentChecks,
         overrides,
+        customProjects,
         customCards,
         fepLessons,
       },

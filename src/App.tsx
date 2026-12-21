@@ -13,10 +13,12 @@ import {
   PhotoOverride,
   PhotoReference,
   ProjectId,
+  ProjectMeta,
   ShotCategory,
   StatusFilter,
 } from './types/hub';
 import { BASE_CATALOGUE } from './data/catalogue';
+import { PROJECTS } from './data/projects';
 import { UI_COPY } from './data/translations';
 import {
   DEFAULT_PERSISTED_STATE,
@@ -96,6 +98,16 @@ export default function App() {
     [authUser?.email, authUser?.emailVerified]
   );
   const canEdit = userRole === 'owner';
+  const projects = useMemo(() => {
+    const seen = new Set(PROJECTS.map((project) => project.id.toUpperCase()));
+    const additions = state.customProjects.filter((project) => {
+      const key = project.id.toUpperCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return [...PROJECTS, ...additions];
+  }, [state.customProjects]);
 
   const establishAccess = async (session: { user: User; accessToken: string | null }) => {
     setAuthUser(session.user);
@@ -414,6 +426,14 @@ export default function App() {
     setState((prev) => ({ ...prev, customCards: [...prev.customCards, card] }));
   };
 
+  const handleAddProject = (project: ProjectMeta) => {
+    if (!canEdit) return;
+    setState((prev) => ({
+      ...prev,
+      customProjects: [...prev.customProjects, project],
+    }));
+  };
+
   const handleResetAll = async () => {
     if (!canEdit) return;
     await clearAllImages();
@@ -483,6 +503,7 @@ export default function App() {
         {activeView === 'dashboard' && (
           <DashboardView
             language={state.language}
+            projects={projects}
             catalogue={catalogue}
             coveredIds={coveredSet}
             onOpenProject={handleOpenProject}
@@ -500,6 +521,7 @@ export default function App() {
         {activeView === 'library' && (
           <GalleryView
             language={state.language}
+            projects={projects}
             catalogue={catalogue}
             selectedProject={selectedProject}
             searchQuery={searchQuery}
@@ -551,6 +573,7 @@ export default function App() {
       {/* Printable project field guide (visible only when printing) */}
       <PrintableGuide
         language={state.language}
+        projects={projects}
         selectedProject={selectedProject}
         catalogue={catalogue}
         coveredIds={coveredSet}
@@ -561,6 +584,7 @@ export default function App() {
         <LightboxModal
           card={activeLightboxCard}
           language={state.language}
+          projects={projects}
           isCovered={coveredSet.has(activeLightboxCard.id)}
           isFavorite={favoriteSet.has(activeLightboxCard.id)}
           checkedKeys={checkedKeysSet}
@@ -589,6 +613,7 @@ export default function App() {
       {canEdit && adminState.open && (
         <AdminStudioModal
           language={state.language}
+          projects={projects}
           initialTab={adminState.tab}
           initialCardId={adminState.cardId}
           catalogue={catalogue}
@@ -601,6 +626,7 @@ export default function App() {
           onRemoveImage={handleRemoveImage}
           onSaveFepLesson={handleSaveFepLesson}
           onAddCard={handleAddCard}
+          onAddProject={handleAddProject}
           onImportState={(imported) => {
             if (canEdit) setState(imported);
           }}
@@ -612,6 +638,7 @@ export default function App() {
       {canEdit && driveModalOpen && (
         <GoogleDriveModal
           language={state.language}
+          projects={projects}
           accessToken={accessToken}
           canEdit={canEdit}
           catalogue={catalogue}

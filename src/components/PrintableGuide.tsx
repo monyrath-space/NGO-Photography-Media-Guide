@@ -1,11 +1,11 @@
 import React from 'react';
-import { Language, ProjectId } from '../types/hub';
-import { PROJECT_MAP } from '../data/projects';
+import { Language, ProjectId, ProjectMeta } from '../types/hub';
 import { SHOT_CATEGORY_LABELS, UI_COPY } from '../data/translations';
 import { EffectivePhotoReference } from '../utils/catalogueLogic';
 
 interface PrintableGuideProps {
   language: Language;
+  projects: ProjectMeta[];
   selectedProject: ProjectId | 'ALL';
   catalogue: EffectivePhotoReference[];
   coveredIds: Set<string>;
@@ -13,6 +13,7 @@ interface PrintableGuideProps {
 
 export const PrintableGuide: React.FC<PrintableGuideProps> = ({
   language,
+  projects,
   selectedProject,
   catalogue,
   coveredIds,
@@ -25,7 +26,7 @@ export const PrintableGuide: React.FC<PrintableGuideProps> = ({
   const projectLabel =
     selectedProject === 'ALL'
       ? copy.allProjects
-      : PROJECT_MAP[selectedProject].name[language];
+      : projects.find((project) => project.id === selectedProject)?.name[language] ?? selectedProject;
 
   return (
     <div className="hidden print-only p-4 text-black">

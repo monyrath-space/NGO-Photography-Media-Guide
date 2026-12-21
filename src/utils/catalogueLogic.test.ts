@@ -28,7 +28,7 @@ test('seed catalogue contains exactly 6 projects with 30 distinct references eac
 
 test('bundled generated reference images are never duplicated across cards', () => {
   const images = BASE_CATALOGUE.map((c) => c.bundledImage).filter(Boolean) as string[];
-  assert.equal(images.length, 78, 'expected 78 unique bundled reference photos');
+  assert.equal(images.length, 180, 'expected one bundled reference photo for every card');
   assert.equal(new Set(images).size, images.length, 'bundled image URLs must never duplicate');
 });
 
