@@ -29,6 +29,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
   const hasRealImage = Boolean(card.resolvedImage && !imgFailed);
   const orientationText =
     card.orientation === 'portrait' ? copy.orientationPortrait : copy.orientationLandscape;
+  const visualAspectRatio = card.projectId === 'THC' ? 'aspect-[3/4]' : 'aspect-[4/3]';
 
   return (
     <article className="group bg-white border border-[#E4E2DC] rounded-xl overflow-hidden flex flex-col hover:border-[#0F5C5C]/50 transition-colors">
@@ -37,7 +38,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
         type="button"
         onClick={() => onOpen(card)}
         aria-label={`${copy.viewFull}: ${card.title[language]}`}
-        className="relative aspect-[4/3] w-full overflow-hidden bg-[#F2F1EC] cursor-pointer block text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+        className={`relative ${visualAspectRatio} w-full overflow-hidden bg-[#F2F1EC] cursor-pointer block text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
       >
         {hasRealImage ? (
           <>

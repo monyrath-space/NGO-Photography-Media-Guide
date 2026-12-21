@@ -2235,6 +2235,41 @@ const THC_RAW: RawActivity[] = [
   },
 ];
 
+const THC_GENERATED_IMAGES: Partial<Record<number, string>> = {
+  3: '/src/assets/images/thc_03_reception_preparation.png',
+  5: '/src/assets/images/thc_05_guest_registration.png',
+  6: '/src/assets/images/thc_06_luggage_assistance.png',
+  7: '/src/assets/images/thc_07_guest_bedroom.png',
+  8: '/src/assets/images/thc_08_clean_bedding.png',
+  9: '/src/assets/images/thc_09_twin_beds.png',
+  10: '/src/assets/images/thc_10_bathroom_preparation.png',
+  11: '/src/assets/images/thc_11_room_cleaning.png',
+  12: '/src/assets/images/thc_12_housekeeping_supplies.png',
+  13: '/src/assets/images/thc_13_communal_areas.png',
+  14: '/src/assets/images/thc_14_meeting_setup.png',
+  15: '/src/assets/images/thc_15_conference_seating.png',
+  16: '/src/assets/images/thc_16_sound_system.png',
+  17: '/src/assets/images/thc_17_presentation_equipment.png',
+  18: '/src/assets/images/thc_18_training_activities.png',
+  19: '/src/assets/images/thc_19_conference_participants.png',
+  20: '/src/assets/images/thc_20_kitchen_preparation.png',
+  21: '/src/assets/images/thc_21_food_preparation.png',
+  22: '/src/assets/images/thc_22_meal_presentation.png',
+  23: '/src/assets/images/thc_23_guests_eating.png',
+  24: '/src/assets/images/thc_24_refreshments.png',
+  25: '/src/assets/images/thc_25_guest_fellowship.png',
+  26: '/src/assets/images/thc_26_facility_inspection.png',
+  27: '/src/assets/images/thc_27_building_maintenance.png',
+  28: '/src/assets/images/thc_28_hospitality_staff.png',
+  29: '/src/assets/images/thc_29_guest_departure.png',
+  30: '/src/assets/images/thc_30_guest_feedback.png',
+};
+
+const THC_WITH_IMAGES: RawActivity[] = THC_RAW.map((activity) => ({
+  ...activity,
+  bundledImage: activity.bundledImage ?? THC_GENERATED_IMAGES[activity.order],
+}));
+
 const CLD_RAW: RawActivity[] = [
   {
     order: 1,
@@ -3460,7 +3495,7 @@ export const BASE_CATALOGUE: PhotoReference[] = [
   ...hydrateProject('WAP', WAP_RAW),
   ...hydrateProject('ACTS', ACTS_WITH_IMAGES),
   ...hydrateProject('FEP', FEP_WITH_IMAGES),
-  ...hydrateProject('THC', THC_RAW),
+  ...hydrateProject('THC', THC_WITH_IMAGES),
   ...hydrateProject('CLD', CLD_RAW),
   ...hydrateProject('TEAM', TEAM_RAW),
 ];
