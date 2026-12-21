@@ -45,9 +45,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {copy.heroKicker}
           </p>
 
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.12] tracking-tight text-[#141413]">
-            {copy.heroTitle}
-          </h1>
+          {language === 'km' ? (
+            <div className="relative overflow-hidden rounded-r-2xl border-y border-r border-[#CFE0E0] border-l-4 border-l-[#0F5C5C] bg-[#EEF5F5] px-5 py-5 sm:px-6 sm:py-6 shadow-[0_8px_24px_rgba(15,92,92,0.08)]">
+              <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#0F5C5C]/10" aria-hidden="true" />
+              <p className="relative mb-3 text-[11px] font-semibold tracking-[0.16em] text-[#0F5C5C]">
+                រឿងរ៉ាវនៃការផ្លាស់ប្តូរ
+              </p>
+              <h1 className="font-khmer-moul text-2xl sm:text-3xl lg:text-[2.45rem] tracking-tight text-[#141413]">
+                {copy.heroTitle}
+              </h1>
+            </div>
+          ) : (
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.12] tracking-tight text-[#141413]">
+              {copy.heroTitle}
+            </h1>
+          )}
 
           <p className="text-base text-[#5A5851] leading-relaxed max-w-xl">
             {copy.heroSubtitle}
