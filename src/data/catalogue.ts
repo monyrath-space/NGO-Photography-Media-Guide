@@ -1624,6 +1624,41 @@ const FEP_RAW: RawActivity[] = [
   },
 ];
 
+const FEP_GENERATED_IMAGES: Partial<Record<number, string>> = {
+  2: '/src/assets/images/fep_02_family_interviews.png',
+  3: '/src/assets/images/fep_03_community_introduction.png',
+  4: '/src/assets/images/fep_04_family_goal_setting.png',
+  5: '/src/assets/images/fep_05_training_preparation.png',
+  6: '/src/assets/images/fep_06_lesson_01.png',
+  7: '/src/assets/images/fep_07_lesson_02.png',
+  8: '/src/assets/images/fep_08_lesson_03.png',
+  9: '/src/assets/images/fep_09_lesson_04.png',
+  10: '/src/assets/images/fep_10_lesson_05.png',
+  11: '/src/assets/images/fep_11_lesson_06.png',
+  12: '/src/assets/images/fep_12_lesson_07.png',
+  13: '/src/assets/images/fep_13_lesson_08.png',
+  14: '/src/assets/images/fep_14_lesson_09.png',
+  15: '/src/assets/images/fep_15_lesson_10.png',
+  16: '/src/assets/images/fep_16_lesson_11.png',
+  17: '/src/assets/images/fep_17_lesson_12.png',
+  19: '/src/assets/images/fep_19_practical_demonstration.png',
+  20: '/src/assets/images/fep_20_family_participation.png',
+  21: '/src/assets/images/fep_21_participant_sharing.png',
+  22: '/src/assets/images/fep_22_workshop_exercise.png',
+  24: '/src/assets/images/fep_24_family_skills.png',
+  25: '/src/assets/images/fep_25_positive_communication.png',
+  26: '/src/assets/images/fep_26_parent_support.png',
+  27: '/src/assets/images/fep_27_action_plan_review.png',
+  28: '/src/assets/images/fep_28_behaviour_change.png',
+  29: '/src/assets/images/fep_29_empowerment_assessment.png',
+  30: '/src/assets/images/fep_30_transformation_story.png',
+};
+
+const FEP_WITH_IMAGES: RawActivity[] = FEP_RAW.map((activity) => ({
+  ...activity,
+  bundledImage: activity.bundledImage ?? FEP_GENERATED_IMAGES[activity.order],
+}));
+
 const THC_RAW: RawActivity[] = [
   {
     order: 1,
@@ -3424,7 +3459,7 @@ function hydrateProject(projectId: ProjectId, rows: RawActivity[]): PhotoReferen
 export const BASE_CATALOGUE: PhotoReference[] = [
   ...hydrateProject('WAP', WAP_RAW),
   ...hydrateProject('ACTS', ACTS_WITH_IMAGES),
-  ...hydrateProject('FEP', FEP_RAW),
+  ...hydrateProject('FEP', FEP_WITH_IMAGES),
   ...hydrateProject('THC', THC_RAW),
   ...hydrateProject('CLD', CLD_RAW),
   ...hydrateProject('TEAM', TEAM_RAW),
