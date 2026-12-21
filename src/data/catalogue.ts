@@ -635,6 +635,27 @@ const WAP_RAW: RawActivity[] = [
   },
 ];
 
+const WAP_GENERATED_IMAGES: Partial<Record<number, string>> = {
+  15: '/src/assets/images/wap_15_borehole_development.png',
+  16: '/src/assets/images/wap_16_water_yield_testing.png',
+  17: '/src/assets/images/wap_17_water_quality_sampling.png',
+  18: '/src/assets/images/wap_18_pump_component_preparation.png',
+  20: '/src/assets/images/wap_20_concrete_platform.png',
+  21: '/src/assets/images/wap_21_completed_hand_pump.png',
+  22: '/src/assets/images/wap_22_first_water_collection.png',
+  24: '/src/assets/images/wap_24_hygiene_training.png',
+  25: '/src/assets/images/wap_25_handwashing_demonstration.png',
+  26: '/src/assets/images/wap_26_maintenance_training.png',
+  27: '/src/assets/images/wap_27_repair_fund_meeting.png',
+  29: '/src/assets/images/wap_29_monitoring_followup.png',
+  30: '/src/assets/images/wap_30_water_access_impact.png',
+};
+
+const WAP_WITH_IMAGES: RawActivity[] = WAP_RAW.map((activity) => ({
+  ...activity,
+  bundledImage: activity.bundledImage ?? WAP_GENERATED_IMAGES[activity.order],
+}));
+
 const ACTS_RAW: RawActivity[] = [
   {
     order: 1,
@@ -3467,6 +3488,23 @@ const TEAM_RAW: RawActivity[] = [
   },
 ];
 
+const TEAM_GENERATED_IMAGES: Partial<Record<number, string>> = {
+  3: '/src/assets/images/team_03_staff_portrait.png',
+  6: '/src/assets/images/team_06_leadership_meeting.png',
+  7: '/src/assets/images/team_07_board_meeting.png',
+  8: '/src/assets/images/team_08_government_meeting.png',
+  9: '/src/assets/images/team_09_partner_meeting.png',
+  11: '/src/assets/images/team_11_project_progress.png',
+  12: '/src/assets/images/team_12_staff_training.png',
+  13: '/src/assets/images/team_13_capacity_workshop.png',
+  14: '/src/assets/images/team_14_group_brainstorming.png',
+};
+
+const TEAM_WITH_IMAGES: RawActivity[] = TEAM_RAW.map((activity) => ({
+  ...activity,
+  bundledImage: activity.bundledImage ?? TEAM_GENERATED_IMAGES[activity.order],
+}));
+
 function hydrateProject(projectId: ProjectId, rows: RawActivity[]): PhotoReference[] {
   return rows.map((row) => {
     const padded = String(row.order).padStart(2, '0');
@@ -3492,12 +3530,12 @@ function hydrateProject(projectId: ProjectId, rows: RawActivity[]): PhotoReferen
 }
 
 export const BASE_CATALOGUE: PhotoReference[] = [
-  ...hydrateProject('WAP', WAP_RAW),
+  ...hydrateProject('WAP', WAP_WITH_IMAGES),
   ...hydrateProject('ACTS', ACTS_WITH_IMAGES),
   ...hydrateProject('FEP', FEP_WITH_IMAGES),
   ...hydrateProject('THC', THC_WITH_IMAGES),
   ...hydrateProject('CLD', CLD_RAW),
-  ...hydrateProject('TEAM', TEAM_RAW),
+  ...hydrateProject('TEAM', TEAM_WITH_IMAGES),
 ];
 
 export const PROJECT_LEAD_META = PROJECT_MAP;
