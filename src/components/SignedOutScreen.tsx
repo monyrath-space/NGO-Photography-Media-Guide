@@ -36,7 +36,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
       <header className="border-b border-[#E4E2DC] bg-[#FAFAF8]">
         <div className="w-full px-4 sm:px-6 lg:px-10 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
           <span className="font-display text-lg font-semibold tracking-tight text-[#141413]">
-            {isKm ? 'AOC រូបថត' : 'NGO Photography and Media Guide'}
+            {isKm ? 'មគ្គុទ្ទេសក៍រូបថត និងប្រព័ន្ធផ្សព្វផ្សាយ NGO' : 'NGO Photography and Media Guide'}
           </span>
           <button
             type="button"
@@ -52,19 +52,17 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
         <div className="w-full max-w-5xl min-w-0 bg-white border border-[#E4E2DC] rounded-2xl p-5 sm:p-8 lg:p-10 shadow-xs space-y-8">
           <div className="space-y-3 text-center">
             <p className="text-xs font-medium tracking-wide uppercase text-[#0F5C5C]">
-              {isKm
-                ? 'សូមស្វាគមន៍ · Asian Outreach Cambodia'
-                : 'Welcome · Asian Outreach Cambodia'}
+              {isKm ? 'សូមស្វាគមន៍' : 'Welcome'}
             </p>
             <h1 className="font-display break-words text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#141413] leading-tight">
               {isKm
                 ? 'សូមស្វាគមន៍មកកាន់មគ្គុទ្ទេសក៍រូបថត និងប្រព័ន្ធផ្សព្វផ្សាយ NGO'
-                : 'Welcome to the NGO Photography and Media Guide'}
+                : 'Welcome — let’s tell meaningful stories together'}
             </h1>
             <p className="text-sm text-[#5A5851] leading-relaxed max-w-md mx-auto">
               {isKm
-                ? 'រៀនថតរូបឱ្យច្បាស់ គួរសម និងបង្ហាញរឿងរ៉ាវពិតប្រាកដនៃការងាររបស់អ្នក។'
-                : 'Learn to create clear, respectful photos that show the real story of your work.'}
+                ? 'ស្វែងយល់ពីវិធីថតរូបឱ្យច្បាស់ គួរសម និងបង្ហាញរឿងរ៉ាវពិតប្រាកដនៃការងាររបស់អ្នក។'
+                : 'Learn simple ways to create clear, respectful photos that show the real story of your work.'}
             </p>
           </div>
 

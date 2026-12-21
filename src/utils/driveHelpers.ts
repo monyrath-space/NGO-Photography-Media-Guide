@@ -1,6 +1,6 @@
 import { ProjectId } from '../types/hub';
 
-export const ROOT_FOLDER_NAME = 'AOC Visual Photography Hub';
+export const ROOT_FOLDER_NAME = 'NGO Photography and Media Guide';
 export const MANIFEST_FILE_NAME = 'hub-manifest.json';
 
 export const PROJECT_FOLDER_NAMES: Record<ProjectId, string> = {

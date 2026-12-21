@@ -348,8 +348,8 @@ export const ETHICS_PRINCIPLES: EthicsPrinciple[] = [
     number: '05',
     title: { en: 'Responsible Storage & Sharing', km: 'ការរក្សាទុក និងចែករំលែកដោយការទទួលខុសត្រូវ' },
     body: {
-      en: 'Keep approved photos organized inside authorized AOC folders with date, project code, location level, and consent status.',
-      km: 'រក្សាទុករូបថតដែលបានអនុញ្ញាតក្នុងថតឯកសារ AOC ដែលមានកាលបរិច្ឆេទ កូដគម្រោង និងស្ថានភាពការយល់ព្រម។',
+      en: 'Keep approved photos organized inside authorized project folders with date, project code, location level, and consent status.',
+      km: 'រក្សាទុករូបថតដែលបានអនុញ្ញាតក្នុងថតឯកសារគម្រោងដែលមានកាលបរិច្ឆេទ កូដគម្រោង និងស្ថានភាពការយល់ព្រម។',
     },
     practice: {
       en: 'Avoid keeping beneficiary photos long-term on personal phones or sharing unapproved images in casual group chats.',
@@ -365,8 +365,8 @@ export const ETHICS_PRINCIPLES: EthicsPrinciple[] = [
       km: 'រូបភាពគំរូ AI និងគំនូរប្លង់ទាំងអស់ គឺសម្រាប់តែការបណ្តុះបណ្តាលបុគ្គលិកផ្ទៃក្នុងប៉ុណ្ណោះ។',
     },
     practice: {
-      en: 'Never download, crop, or republish training samples as real AOC beneficiaries, staff, or completed sites.',
-      km: 'ហាមទាញយក ឬផ្សព្វផ្សាយរូបភាពគំរូថាជាសកម្មភាពពិតរបស់ AOC។',
+      en: 'Never download, crop, or republish training samples as real beneficiaries, staff, or completed sites.',
+      km: 'ហាមទាញយក ឬផ្សព្វផ្សាយរូបភាពគំរូថាជាសកម្មភាពពិត។',
     },
   },
 ];
@@ -403,8 +403,8 @@ export const PRE_SHOOT_CHECKS: Array<{ id: string; text: BilingualText }> = [
   {
     id: 'psc-5',
     text: {
-      en: 'I will transfer the selected photos to authorized AOC storage and record consent status.',
-      km: 'ខ្ញុំនឹងផ្ទេររូបថតទៅកន្លែងផ្ទុកផ្លូវការរបស់ AOC និងកត់ត្រាស្ថានភាពការយល់ព្រម។',
+      en: 'I will transfer the selected photos to authorized project storage and record consent status.',
+      km: 'ខ្ញុំនឹងផ្ទេររូបថតទៅកន្លែងផ្ទុកផ្លូវការរបស់គម្រោង និងកត់ត្រាស្ថានភាពការយល់ព្រម។',
     },
   },
 ];

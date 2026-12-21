@@ -134,10 +134,10 @@ export const UI_COPY: Record<
     navGuide: 'Guide',
     navEthics: 'Ethics',
     langToggle: 'ខ្មែរ',
-    heroKicker: 'Asian Outreach Cambodia · Internal Visual Training Library',
+    heroKicker: 'NGO Photography and Media Guide · Visual Training Library',
     heroTitle: 'Don’t just capture activities. Capture the difference we make in people’s lives.',
     heroSubtitle:
-      'A practical field guide helping AOC teams recognize, frame, and ethically document every project stage—from rural needs assessments to lasting community change.',
+      'A practical field guide helping NGO teams recognize, frame, and ethically document every project stage—from rural needs assessments to lasting community change.',
     heroPrimaryCta: 'Explore 180 References',
     heroSecondaryCta: 'Composition Guide',
     statProjects: 'Project Galleries',
@@ -151,7 +151,7 @@ export const UI_COPY: Record<
     coveredLabel: 'covered',
     disclaimerTitle: 'Reference Labeling & Safeguarding Notice',
     disclaimerBody:
-      'Photographs shown as generated samples and framing blueprints are illustrative references only. They must never be published or presented as actual Asian Outreach Cambodia beneficiaries, staff, or project activities.',
+      'Photographs shown as generated samples and framing blueprints are illustrative references only. They must never be published or presented as real beneficiaries, staff, or project activities.',
     allProjects: 'All Projects',
     searchPlaceholder: 'Search activity, shot type, tip, or Khmer title…',
     categoryAll: 'All Shot Types',
@@ -214,7 +214,7 @@ export const UI_COPY: Record<
       'Every photograph represents a real person, family, or community with dignity. Permission, safety, and honesty always come before getting the shot.',
     preShootTitle: 'Pre-Shoot Consent Quick Check',
     preShootIntro: 'Confirm each step before photographing community members, families, or children.',
-    ethicsNoticeTitle: 'Protecting AOC Integrity',
+    ethicsNoticeTitle: 'Protecting dignity and trust',
     ethicsNoticeBody:
       'Illustrative AI-generated sample photographs and framing blueprints in this training hub are internal guidance only. Never share them publicly as real project documentation or beneficiary stories.',
     adminTitle: 'Admin Catalogue Studio',
@@ -256,23 +256,23 @@ export const UI_COPY: Record<
     adminBackupNote:
       'Edits, uploaded reference photos, favorites, and checklists persist locally in this browser. Export a JSON file to back up or share text configuration updates across devices.',
     adminIsolationNote:
-      'Standalone Hub: Existing AOC websites, AppSheet integrations, GitHub repositories, and Google Drive databases remain completely unchanged.',
-    printHeaderOrg: 'Asian Outreach Cambodia — Field Photography Shot List',
+      'Standalone guide: your other websites, tools, and data remain unchanged.',
+    printHeaderOrg: 'NGO Photography and Media Guide — Field Photography Shot List',
     printFooterNote: 'Internal training reference only. Obtain informed consent before photographing participants.',
-    footerOrg: 'Asian Outreach Cambodia · Internal Photography Training Hub',
+    footerOrg: 'NGO Photography and Media Guide · Internal Photography Training Hub',
     footerMessage: 'Don’t just capture activities. Capture the difference we make in people’s lives.',
   },
   km: {
-    brand: 'AOC រូបថត',
+    brand: 'មគ្គុទ្ទេសក៍រូបថត និងប្រព័ន្ធផ្សព្វផ្សាយ NGO',
     navProjects: 'គម្រោង',
     navLibrary: 'បណ្ណាល័យ',
     navGuide: 'មគ្គុទ្ទេសក៍',
     navEthics: 'ក្រមសីលធម៌',
     langToggle: 'EN',
-    heroKicker: 'អង្គការ Asian Outreach Cambodia · បណ្ណាល័យបណ្តុះបណ្តាលរូបថតផ្ទៃក្នុង',
+    heroKicker: 'មគ្គុទ្ទេសក៍រូបថត និងប្រព័ន្ធផ្សព្វផ្សាយ NGO · បណ្ណាល័យបណ្តុះបណ្តាលរូបថត',
     heroTitle: 'កុំគ្រាន់តែថតសកម្មភាព។ ចូរថតពីការផ្លាស់ប្តូរដែលយើងបង្កើតក្នុងជីវិតប្រជាជន។',
     heroSubtitle:
-      'មគ្គុទ្ទេសក៍ជាក់ស្តែងជួយក្រុមការងារ AOC យល់ដឹងពីរបៀបរៀបចំប្លង់ និងថតរូបប្រកបដោយក្រមសីលធម៌គ្រប់ដំណាក់កាលគម្រោង ចាប់ពីការវាយតម្លៃតម្រូវការ រហូតដល់ផលជះយូរអង្វែងក្នុងសហគមន៍។',
+      'មគ្គុទ្ទេសក៍ជាក់ស្តែងជួយក្រុមការងារ NGO យល់ដឹងពីរបៀបរៀបចំប្លង់ និងថតរូបប្រកបដោយក្រមសីលធម៌គ្រប់ដំណាក់កាលគម្រោង ចាប់ពីការវាយតម្លៃតម្រូវការ រហូតដល់ផលជះយូរអង្វែងក្នុងសហគមន៍។',
     heroPrimaryCta: 'មើលរូបភាពគំរូទាំង ១៨០',
     heroSecondaryCta: 'មគ្គុទ្ទេសក៍ប្លង់ថត',
     statProjects: 'វិចិត្រសាលគម្រោង',
@@ -286,7 +286,7 @@ export const UI_COPY: Record<
     coveredLabel: 'បានថត',
     disclaimerTitle: 'សេចក្តីជូនដំណឹងអំពីស្លាកគំរូ និងការការពារ',
     disclaimerBody:
-      'រូបថតដែលបង្កើតឡើងជាគំរូ និងគំនូរប្លង់ស៊ុមរូបថត គឺសម្រាប់ជាឯកសារបណ្តុះបណ្តាលតែប៉ុណ្ណោះ។ ហាមយកទៅផ្សព្វផ្សាយថាជាអ្នកទទួលផល បុគ្គលិក ឬសកម្មភាពពិតរបស់អង្គការ AOC។',
+      'រូបថតដែលបង្កើតឡើងជាគំរូ និងគំនូរប្លង់ស៊ុមរូបថត គឺសម្រាប់ជាឯកសារបណ្តុះបណ្តាលតែប៉ុណ្ណោះ។ ហាមយកទៅផ្សព្វផ្សាយថាជាអ្នកទទួលផល បុគ្គលិក ឬសកម្មភាពពិត។',
     allProjects: 'គម្រោងទាំងអស់',
     searchPlaceholder: 'ស្វែងរកសកម្មភាព ប្រភេទប្លង់ គន្លឹះ ឬចំណងជើង…',
     categoryAll: 'ប្រភេទប្លង់ទាំងអស់',
@@ -349,7 +349,7 @@ export const UI_COPY: Record<
       'រូបថតនីមួយៗតំណាងឱ្យជីវិតពិត និងសេចក្តីថ្លៃថ្នូររបស់ប្រជាជន គ្រួសារ និងសហគមន៍។ ការអនុញ្ញាត និងសុវត្ថិភាពតែងតែមកមុនជានិច្ច។',
     preShootTitle: 'បញ្ជីពិនិត្យការយល់ព្រមមុនថត',
     preShootIntro: 'សូមបញ្ជាក់ជំហាននីមួយៗមុនថតរូបសមាជិកសហគមន៍ គ្រួសារ ឬកុមារ។',
-    ethicsNoticeTitle: 'ការការពារសុចរិតភាពរបស់ AOC',
+    ethicsNoticeTitle: 'ការការពារកិត្តិយស និងទំនុកចិត្ត',
     ethicsNoticeBody:
       'រូបភាពគំរូ AI និងគំនូរប្លង់ក្នុងបណ្ណាល័យនេះ គឺសម្រាប់បណ្តុះបណ្តាលផ្ទៃក្នុងប៉ុណ្ណោះ។ កុំផ្សព្វផ្សាយថាជាសកម្មភាពគម្រោងពិត។',
     adminTitle: 'ស្ទូឌីយោគ្រប់គ្រងបញ្ជីរូបភាព',
@@ -391,10 +391,10 @@ export const UI_COPY: Record<
     adminBackupNote:
       'ការកែប្រែ រូបភាពបង្ហោះ និងបញ្ជីពិនិត្យត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករកនេះ។ នាំចេញ JSON ដើម្បីបម្រុងទុក ឬចែករំលែក។',
     adminIsolationNote:
-      'គេហទំព័រដាច់ដោយឡែក៖ គេហទំព័រ AOC ដើម AppSheet GitHub និង Google Drive មិនត្រូវបានផ្លាស់ប្តូរទេ។',
-    printHeaderOrg: 'Asian Outreach Cambodia — បញ្ជីថតរូបមូលដ្ឋាន',
+      'មគ្គុទ្ទេសក៍នេះដំណើរការដាច់ដោយឡែក៖ គេហទំព័រ ឧបករណ៍ និងទិន្នន័យផ្សេងទៀតរបស់អ្នកមិនត្រូវបានផ្លាស់ប្តូរទេ។',
+    printHeaderOrg: 'មគ្គុទ្ទេសក៍រូបថត និងប្រព័ន្ធផ្សព្វផ្សាយ NGO — បញ្ជីថតរូបមូលដ្ឋាន',
     printFooterNote: 'ឯកសារបណ្តុះបណ្តាលផ្ទៃក្នុង។ សូមសុំការយល់ព្រមមុនថតរូប។',
-    footerOrg: 'Asian Outreach Cambodia · បណ្ណាល័យបណ្តុះបណ្តាលរូបថតផ្ទៃក្នុង',
+    footerOrg: 'មគ្គុទ្ទេសក៍រូបថត និងប្រព័ន្ធផ្សព្វផ្សាយ NGO · បណ្ណាល័យបណ្តុះបណ្តាលរូបថត',
     footerMessage: 'កុំគ្រាន់តែថតសកម្មភាព។ ចូរថតពីការផ្លាស់ប្តូរដែលយើងបង្កើតក្នុងជីវិតប្រជាជន។',
   },
 };

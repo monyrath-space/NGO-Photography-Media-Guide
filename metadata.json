@@ -1,6 +1,6 @@
 {
-  "name": "AOC Visual Photography Hub",
-  "description": "Internal visual photography training library and documentary reference hub for Asian Outreach Cambodia staff.",
+  "name": "NGO Photography and Media Guide",
+  "description": "A practical photography and media guide for ethical NGO storytelling and field documentation.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

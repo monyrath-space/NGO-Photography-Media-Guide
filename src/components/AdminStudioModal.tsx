@@ -226,8 +226,8 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       title: { en: newTitleEn.trim(), km: newTitleKm.trim() || newTitleEn.trim() },
       whatToCapture: { en: newWhatEn.trim(), km: newWhatKm.trim() || newWhatEn.trim() },
       whyItMatters: {
-        en: 'Added by AOC administrator to expand the visual training catalogue.',
-        km: 'បន្ថែមដោយអ្នកគ្រប់គ្រង AOC ដើម្បីពង្រីកបណ្ណាល័យរូបភាពគំរូ។',
+        en: 'Added by a guide administrator to expand the visual training catalogue.',
+        km: 'បន្ថែមដោយអ្នកគ្រប់គ្រងមគ្គុទ្ទេសក៍ ដើម្បីពង្រីកបណ្ណាល័យរូបភាពគំរូ។',
       },
       cameraAngle: { en: 'Eye-level medium shot', km: 'ប្លង់មធ្យមស្មើភ្នែក' },
       orientation: newOrientation,
@@ -264,7 +264,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `aoc-photo-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `ngo-photography-media-guide-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };

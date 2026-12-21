@@ -109,8 +109,8 @@ export const PROJECTS: ProjectMeta[] = [
       km: 'សកម្មភាពក្រុមការងារ និងអង្គការ',
     },
     summary: {
-      en: 'AOC team portraits, planning meetings, donor visits, conferences, staff training, celebrations, and organizational reflection.',
-      km: 'រូបថតក្រុមការងារ AOC កិច្ចប្រជុំផែនការ ដំណើរទស្សនកិច្ចម្ចាស់ជំនួយ សន្និសីទ ការបណ្តុះបណ្តាលបុគ្គលិក និងការអបអរសាទរ។',
+      en: 'Team portraits, planning meetings, donor visits, conferences, staff training, celebrations, and organizational reflection.',
+      km: 'រូបថតក្រុមការងារ កិច្ចប្រជុំផែនការ ដំណើរទស្សនកិច្ចម្ចាស់ជំនួយ សន្និសីទ ការបណ្តុះបណ្តាលបុគ្គលិក និងការអបអរសាទរ។',
     },
     coverImage: '/src/assets/images/aoc_team_planning_1797770248096.jpg',
     coverAlt: {
