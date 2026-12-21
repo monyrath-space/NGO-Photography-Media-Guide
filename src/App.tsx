@@ -83,6 +83,7 @@ export default function App() {
   // Modals
   const [lightboxCardId, setLightboxCardId] = useState<string | null>(null);
   const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [driveModalMinimized, setDriveModalMinimized] = useState(false);
   const [accessModalOpen, setAccessModalOpen] = useState(false);
   const [adminState, setAdminState] = useState<{
     open: boolean;
@@ -146,6 +147,7 @@ export default function App() {
         setIsCheckingAuth(false);
         setAdminState((prev) => ({ ...prev, open: false }));
         setDriveModalOpen(false);
+        setDriveModalMinimized(false);
         setAccessModalOpen(false);
       }
     );
@@ -178,12 +180,14 @@ export default function App() {
     setNeedsAuth(true);
     setAdminState((prev) => ({ ...prev, open: false }));
     setDriveModalOpen(false);
+    setDriveModalMinimized(false);
     setAccessModalOpen(false);
   };
 
   const handleReauth = () => {
     clearAccessToken();
     setDriveModalOpen(false);
+    setDriveModalMinimized(false);
     setAuthNotice(
       state.language === 'km'
         ? 'វគ្គភ្ជាប់ Google Drive បានផុតកំណត់។ សូមចូលម្តងទៀត។'
@@ -280,6 +284,17 @@ export default function App() {
     setSelectedProject(projectId);
     setActiveView('library');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenDrive = () => {
+    if (!canEdit) return;
+    setDriveModalMinimized(false);
+    setDriveModalOpen(true);
+  };
+
+  const handleCloseDrive = () => {
+    setDriveModalOpen(false);
+    setDriveModalMinimized(false);
   };
 
   const handleToggleCovered = (id: string) => {
@@ -459,7 +474,7 @@ export default function App() {
           if (canEdit) setAccessModalOpen(true);
         }}
         onOpenDrive={() => {
-          if (canEdit) setDriveModalOpen(true);
+          handleOpenDrive();
         }}
         onSignOut={() => void handleSignOut()}
       />
@@ -509,7 +524,7 @@ export default function App() {
               if (canEdit) setAdminState({ open: true, tab, cardId: undefined });
             }}
             onOpenDrive={() => {
-              if (canEdit) setDriveModalOpen(true);
+              handleOpenDrive();
             }}
           />
         )}
@@ -602,7 +617,10 @@ export default function App() {
           catalogue={catalogue}
           selectedProject={selectedProject}
           fullState={state}
-          onClose={() => setDriveModalOpen(false)}
+          minimized={driveModalMinimized}
+          onClose={handleCloseDrive}
+          onMinimize={() => setDriveModalMinimized(true)}
+          onRestore={() => setDriveModalMinimized(false)}
           onReauth={handleReauth}
           onImportState={(imported) => {
             if (canEdit) setState(imported);

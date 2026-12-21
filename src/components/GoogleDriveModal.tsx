@@ -49,7 +49,10 @@ interface GoogleDriveModalProps {
   catalogue: EffectivePhotoReference[];
   selectedProject: ProjectId | 'ALL';
   fullState: HubPersistedState;
+  minimized: boolean;
   onClose: () => void;
+  onMinimize: () => void;
+  onRestore: () => void;
   onReauth: () => void;
   onImportState: (state: HubPersistedState) => void;
 }
@@ -69,7 +72,10 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
   catalogue,
   selectedProject,
   fullState,
+  minimized,
   onClose,
+  onMinimize,
+  onRestore,
   onReauth,
   onImportState,
 }) => {
@@ -142,8 +148,10 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isBusy) {
-        if (confirmAction) {
+      if (e.key === 'Escape' && !minimized) {
+        if (isBusy) {
+          onMinimize();
+        } else if (confirmAction) {
           setConfirmAction(null);
         } else {
           onClose();
@@ -152,7 +160,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [confirmAction, isBusy, onClose]);
+  }, [confirmAction, isBusy, minimized, onClose, onMinimize]);
 
   const photosWithImage = useMemo(
     () => catalogue.filter((c) => Boolean(c.resolvedImage)),
@@ -385,6 +393,80 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
   const appShareUrl = typeof window !== 'undefined' ? window.location.origin : '';
   const rootShareUrl = isSafeDriveUrl(rootFolder?.webViewLink) ? rootFolder!.webViewLink! : '';
 
+  if (minimized) {
+    const percent = syncProgress && syncProgress.total > 0
+      ? Math.round((syncProgress.done / syncProgress.total) * 100)
+      : 0;
+
+    return (
+      <aside
+        role="status"
+        aria-live="polite"
+        className="fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))] bg-white border border-[#CFE0E0] rounded-xl shadow-xl p-4"
+      >
+        <div className="flex items-start gap-3">
+          <button
+            type="button"
+            onClick={onRestore}
+            className="min-w-0 flex-1 text-left cursor-pointer"
+            aria-label={isKm ? 'បើកបង្អួចផ្ទុកឡើងវិញ' : 'Reopen Google Drive upload'}
+          >
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#141413]">
+              {isBusy ? (
+                <Loader2 className="w-4 h-4 text-[#0F5C5C] animate-spin shrink-0" />
+              ) : (
+                <Check className="w-4 h-4 text-[#0F5C5C] shrink-0" />
+              )}
+              <span>
+                {isBusy
+                  ? isKm
+                    ? 'កំពុងផ្ទុកឡើងទៅ Google Drive'
+                    : 'Uploading to Google Drive'
+                  : isKm
+                    ? 'ការផ្ទុកឡើងបានបញ្ចប់'
+                    : 'Google Drive upload complete'}
+              </span>
+            </div>
+            {syncProgress && (
+              <>
+                <div className="mt-3 flex items-center justify-between gap-3 text-xs text-[#5A5851] tabular-nums">
+                  <span>
+                    {isKm
+                      ? `${syncProgress.done} / ${syncProgress.total} រូបភាព`
+                      : `${syncProgress.done} / ${syncProgress.total} photos`}
+                  </span>
+                  <span>{percent}%</span>
+                </div>
+                <div className="mt-1.5 h-1.5 bg-[#E4E2DC] rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#0F5C5C] transition-all duration-200"
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
+                {syncProgress.current && (
+                  <p className="mt-2 text-[11px] text-[#5A5851] truncate">{syncProgress.current}</p>
+                )}
+              </>
+            )}
+            <p className="mt-2 text-xs text-[#0F5C5C]">
+              {isKm ? 'ចុចដើម្បីមើលព័ត៌មានលម្អិត' : 'Click to view details'}
+            </p>
+          </button>
+          {!isBusy && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={isKm ? 'លាក់ស្ថានភាពផ្ទុកឡើង' : 'Dismiss upload status'}
+              className="p-1 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </aside>
+    );
+  }
+
   const renderConfirmCopy = (action: ConfirmAction): { title: string; body: string; cta: string } => {
     if (action.kind === 'sync') {
       const targetName =
@@ -461,8 +543,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       aria-label={isKm ? 'Google Drive និងការចែករំលែក' : 'Google Drive & Sharing'}
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
       onClick={(e) => {
-        if (e.target === e.currentTarget && !isBusy) {
-          onClose();
+        if (e.target === e.currentTarget) {
+          if (isBusy) {
+            onMinimize();
+          } else {
+            onClose();
+          }
         }
       }}
     >
@@ -496,10 +582,17 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
             </button>
             <button
               type="button"
-              onClick={onClose}
-              disabled={isBusy}
-              aria-label={isKm ? 'បិទ' : 'Close'}
-              className="p-2 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-md cursor-pointer disabled:opacity-50"
+              onClick={isBusy ? onMinimize : onClose}
+              aria-label={
+                isBusy
+                  ? isKm
+                    ? 'បន្តដំណើរការនៅផ្ទៃខាងក្រោយ'
+                    : 'Continue upload in background'
+                  : isKm
+                    ? 'បិទ'
+                    : 'Close'
+              }
+              className="p-2 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-md cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
