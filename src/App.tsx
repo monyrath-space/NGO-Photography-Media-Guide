@@ -34,6 +34,7 @@ import {
 } from './utils/imageStore';
 import { resolveAccessRole } from './utils/authAccess';
 import { clearAccessToken, googleSignIn, initAuth, logout } from './services/googleAuth';
+import { hasSharedAccess, recordActivity } from './services/accessControl';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
 import { GalleryView } from './components/GalleryView';
@@ -44,6 +45,7 @@ import { AdminStudioModal, AdminTab } from './components/AdminStudioModal';
 import { PrintableGuide } from './components/PrintableGuide';
 import { AuthLoadingScreen, SignedOutScreen } from './components/SignedOutScreen';
 import { GoogleDriveModal } from './components/GoogleDriveModal';
+import { AccessManagementModal } from './components/AccessManagementModal';
 
 const STORAGE_KEY = 'aoc-visual-photo-hub-v1';
 
@@ -81,6 +83,7 @@ export default function App() {
   // Modals
   const [lightboxCardId, setLightboxCardId] = useState<string | null>(null);
   const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [accessModalOpen, setAccessModalOpen] = useState(false);
   const [adminState, setAdminState] = useState<{
     open: boolean;
     tab: AdminTab;
@@ -93,13 +96,48 @@ export default function App() {
   );
   const canEdit = userRole === 'owner';
 
+  const establishAccess = async (session: { user: User; accessToken: string | null }) => {
+    setAuthUser(session.user);
+    setAccessToken(session.accessToken);
+    try {
+      const approved = await hasSharedAccess(session.user);
+      if (!approved) {
+        await logout();
+        clearAccessToken();
+        setAuthUser(null);
+        setAccessToken(null);
+        setNeedsAuth(true);
+        setAuthNotice(
+          state.language === 'km'
+            ? 'គណនី Google នេះមិនទាន់ទទួលបានសិទ្ធិចូលប្រើទេ។ សូមស្នើសុំឱ្យម្ចាស់កម្មវិធីចែករំលែកការចូលប្រើជាមុនសិន។'
+            : 'This Google account has not been given access yet. Ask the hub owner to share access with you.'
+        );
+        return;
+      }
+
+      setNeedsAuth(false);
+      setAuthNotice(null);
+      void recordActivity(session.user, 'signed_in').catch(() => undefined);
+    } catch {
+      await logout();
+      clearAccessToken();
+      setAuthUser(null);
+      setAccessToken(null);
+      setNeedsAuth(true);
+      setAuthNotice(
+        state.language === 'km'
+          ? 'មិនអាចពិនិត្យសិទ្ធិចូលប្រើបានទេ។ សូមសាកល្បងម្តងទៀត ឬទាក់ទងម្ចាស់កម្មវិធី។'
+          : 'Access could not be verified. Please try again or contact the hub owner.'
+      );
+    } finally {
+      setIsCheckingAuth(false);
+    }
+  };
+
   useEffect(() => {
     const unsubscribe = initAuth(
       (session) => {
-        setAuthUser(session.user);
-        setAccessToken(session.accessToken);
-        setNeedsAuth(false);
-        setIsCheckingAuth(false);
+        void establishAccess(session);
       },
       () => {
         setAuthUser(null);
@@ -108,6 +146,7 @@ export default function App() {
         setIsCheckingAuth(false);
         setAdminState((prev) => ({ ...prev, open: false }));
         setDriveModalOpen(false);
+        setAccessModalOpen(false);
       }
     );
     return unsubscribe;
@@ -118,10 +157,7 @@ export default function App() {
     setAuthNotice(null);
     try {
       const session = await googleSignIn();
-      setAuthUser(session.user);
-      setAccessToken(session.accessToken);
-      setNeedsAuth(false);
-      setIsCheckingAuth(false);
+      await establishAccess(session);
     } catch (err) {
       console.error('Google Sign-In failed:', err);
       setAuthNotice(
@@ -142,6 +178,7 @@ export default function App() {
     setNeedsAuth(true);
     setAdminState((prev) => ({ ...prev, open: false }));
     setDriveModalOpen(false);
+    setAccessModalOpen(false);
   };
 
   const handleReauth = () => {
@@ -159,6 +196,11 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = state.language;
   }, [state.language]);
+
+  useEffect(() => {
+    if (!authUser || needsAuth) return;
+    void recordActivity(authUser, 'opened_view', activeView).catch(() => undefined);
+  }, [activeView, authUser, needsAuth]);
 
   // Persist structured state to localStorage
   useEffect(() => {
@@ -241,10 +283,14 @@ export default function App() {
   };
 
   const handleToggleCovered = (id: string) => {
+    const isBecomingCovered = !coveredSet.has(id);
     setState((prev) => ({
       ...prev,
       coveredIds: toggleStringInList(prev.coveredIds, id),
     }));
+    if (isBecomingCovered && authUser && !needsAuth) {
+      void recordActivity(authUser, 'covered_reference', id).catch(() => undefined);
+    }
   };
 
   const handleToggleFavorite = (id: string) => {
@@ -409,6 +455,9 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onToggleLanguage={handleToggleLanguage}
+        onOpenAccess={() => {
+          if (canEdit) setAccessModalOpen(true);
+        }}
         onOpenDrive={() => {
           if (canEdit) setDriveModalOpen(true);
         }}
@@ -558,6 +607,14 @@ export default function App() {
           onImportState={(imported) => {
             if (canEdit) setState(imported);
           }}
+        />
+      )}
+
+      {canEdit && accessModalOpen && authUser && (
+        <AccessManagementModal
+          language={state.language}
+          user={authUser}
+          onClose={() => setAccessModalOpen(false)}
         />
       )}
     </div>

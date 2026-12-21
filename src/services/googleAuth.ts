@@ -6,12 +6,14 @@ import {
   onAuthStateChanged,
   signInWithPopup,
 } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+export const db = getFirestore(app);
 
 const provider = new GoogleAuthProvider();
 for (const scope of SCOPES) {
@@ -37,13 +39,10 @@ export function initAuth(
 ): () => void {
   return onAuthStateChanged(auth, (user: User | null) => {
     if (user) {
-      if (cachedAccessToken) {
+      // Firebase authentication remains valid after a reload even though the optional
+      // Google Drive token is memory-only. Viewers do not need Drive access to use the guide.
+      if (!isSigningIn) {
         onAuthenticated({ user, accessToken: cachedAccessToken });
-      } else if (!isSigningIn) {
-        // User has a Firebase session across reload, but OAuth Drive token lives in memory only.
-        // Keep user signed out until they reconnect so live Drive access is ready when needed.
-        cachedAccessToken = null;
-        onSignedOut();
       }
     } else {
       cachedAccessToken = null;

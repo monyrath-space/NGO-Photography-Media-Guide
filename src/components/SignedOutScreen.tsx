@@ -1,5 +1,5 @@
 import React from 'react';
-import { FolderSync, Loader2, Lock, ShieldCheck } from 'lucide-react';
+import { BookOpen, Camera, Loader2, ShieldCheck } from 'lucide-react';
 import { Language } from '../types/hub';
 
 interface SignedOutScreenProps {
@@ -53,47 +53,61 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
           <div className="space-y-3 text-center">
             <p className="text-xs font-medium tracking-wide uppercase text-[#0F5C5C]">
               {isKm
-                ? 'Asian Outreach Cambodia · បណ្ណាល័យបណ្តុះបណ្តាលផ្ទៃក្នុង'
-                : 'Asian Outreach Cambodia · Visual Photography Hub'}
+                ? 'សូមស្វាគមន៍ · Asian Outreach Cambodia'
+                : 'Welcome · Asian Outreach Cambodia'}
             </p>
             <h1 className="font-display break-words text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#141413] leading-tight">
               {isKm
-                ? 'ចូលគណនីដើម្បីមើល និងរក្សាទុករូបភាពគំរូ'
-                : 'Sign in to access the Photography Hub'}
+                ? 'សូមស្វាគមន៍មកកាន់មគ្គុទ្ទេសក៍រូបថត និងប្រព័ន្ធផ្សព្វផ្សាយ NGO'
+                : 'Welcome to the NGO Photography and Media Guide'}
             </h1>
             <p className="text-sm text-[#5A5851] leading-relaxed max-w-md mx-auto">
               {isKm
-                ? 'ចូលដោយប្រើគណនី Google របស់អ្នក ដើម្បីចូលមើលវិចិត្រសាលទាំង ៦ និងភ្ជាប់ Google Drive សម្រាប់រៀបចំថតរូបភាពគំរូ។'
-                : 'Sign in with Google to open all 6 project galleries (180 reference cards) and connect Google Drive to organize reference photos into project folders.'}
+                ? 'រៀនថតរូបឱ្យច្បាស់ គួរសម និងបង្ហាញរឿងរ៉ាវពិតប្រាកដនៃការងាររបស់អ្នក។'
+                : 'Learn to create clear, respectful photos that show the real story of your work.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-left">
             <div className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-[#0F5C5C]">
-                <FolderSync className="w-4 h-4 shrink-0" />
+                <BookOpen className="w-4 h-4 shrink-0" />
                 <span className="text-xs font-semibold">
-                  {isKm ? 'ភ្ជាប់ Google Drive' : 'Google Drive Folders'}
+                  {isKm ? 'រៀបចំរឿងរ៉ាវ' : 'Plan the story'}
                 </span>
               </div>
               <p className="text-xs text-[#5A5851] leading-relaxed">
                 {isKm
-                  ? 'រក្សាទុករូបភាពគំរូទាំងអស់ទៅក្នុងថត WAP, ACTS, FEP, THC, CLD និង Team ដោយស្វ័យប្រវត្តិ។'
-                  : 'Saves reference photos into matching WAP, ACTS, FEP, THC, CLD, and Team folders created by this app.'}
+                  ? 'ស្គាល់រូបថតដែលបង្ហាញដំណាក់កាលសំខាន់ៗនៃគម្រោង។'
+                  : 'Know which moments to photograph at every stage of a project.'}
               </p>
             </div>
 
             <div className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-[#0F5C5C]">
-                <Lock className="w-4 h-4 shrink-0" />
+                <Camera className="w-4 h-4 shrink-0" />
                 <span className="text-xs font-semibold">
-                  {isKm ? 'សិទ្ធិមើល និងកែប្រែ' : 'Protected View-Only Sharing'}
+                  {isKm ? 'រៀបចំស៊ុមរូបភាព' : 'Compose with purpose'}
                 </span>
               </div>
               <p className="text-xs text-[#5A5851] leading-relaxed">
                 {isKm
-                  ? 'គណនីម្ចាស់អាចកែប្រែ និងចែករំលែកបានទាំងអស់។ អ្នកប្រើប្រាស់ផ្សេងទៀតអាចមើលតែប៉ុណ្ណោះ។'
-                  : 'Only the hub owner can edit cards, upload photos, and manage sharing. Shared team members have view-only access.'}
+                  ? 'ប្រើស៊ុម ពន្លឺ និងមុំថតសាមញ្ញ ដើម្បីបង្កើតរូបថតច្បាស់ និងមានអត្ថន័យ។'
+                  : 'Use simple framing, light, and camera angles to make each image clear and meaningful.'}
+              </p>
+            </div>
+
+            <div className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-xl p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-[#0F5C5C]">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span className="text-xs font-semibold">
+                  {isKm ? 'ថតដោយគោរពក្រមសីលធម៌' : 'Photograph ethically'}
+                </span>
+              </div>
+              <p className="text-xs text-[#5A5851] leading-relaxed">
+                {isKm
+                  ? 'សុំការយល់ព្រម និងការពារកិត្តិយសរបស់អ្នកចូលរួមនៅគ្រប់ពេល។'
+                  : 'Ask for consent and protect each participant’s dignity at every step.'}
               </p>
             </div>
           </div>
@@ -161,8 +175,8 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
               <ShieldCheck className="w-4 h-4 text-[#0F5C5C] shrink-0 mt-0.5" />
               <p className="leading-relaxed">
                 {isKm
-                  ? 'កម្មវិធីនេះចូលប្រើតែថត និងឯកសារ Google Drive ដែលបង្កើតដោយកម្មវិធីនេះផ្ទាល់ប៉ុណ្ណោះ ដោយមិនប៉ះពាល់ឯកសារផ្សេងៗរបស់អ្នកឡើយ។'
-                  : 'This app only accesses the Google Drive folders and files it creates—your other Drive files remain untouched.'}
+                  ? 'ដោយចូលគណនី អ្នកយល់ព្រមឱ្យម្ចាស់កម្មវិធីមើលឈ្មោះ អ៊ីមែល និងសកម្មភាពរៀនរបស់អ្នក។'
+                  : 'By signing in, you allow the hub owner to see your name, email, and learning activity.'}
               </p>
             </div>
           </div>

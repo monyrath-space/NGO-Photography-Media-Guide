@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, FolderSync, LogOut, Menu, Shield, X } from 'lucide-react';
+import { ChevronDown, FolderSync, LogOut, Menu, Shield, UserRoundCheck, X } from 'lucide-react';
 import { ActiveView, Language } from '../types/hub';
 import { UI_COPY } from '../data/translations';
 import { AccessRole, getRoleLabel } from '../utils/authAccess';
@@ -17,6 +17,7 @@ interface HeaderProps {
   user: HeaderUser;
   onNavigate: (view: ActiveView) => void;
   onToggleLanguage: () => void;
+  onOpenAccess: () => void;
   onOpenDrive: () => void;
   onSignOut: () => void;
 }
@@ -27,6 +28,7 @@ export const Header: React.FC<HeaderProps> = ({
   user,
   onNavigate,
   onToggleLanguage,
+  onOpenAccess,
   onOpenDrive,
   onSignOut,
 }) => {
@@ -154,6 +156,20 @@ export const Header: React.FC<HeaderProps> = ({
                     <span>{getRoleLabel(user.role, language)}</span>
                   </div>
                 </div>
+
+                {user.role === 'owner' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      onOpenAccess();
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-xs font-medium text-[#141413] hover:bg-[#F2F1EC] flex items-center gap-2 cursor-pointer"
+                  >
+                    <UserRoundCheck className="w-3.5 h-3.5 text-[#0F5C5C]" />
+                    <span>{isKm ? 'អ្នកប្រើដែលបានចែករំលែក និងសកម្មភាព' : 'Shared Users & Activity'}</span>
+                  </button>
+                )}
 
                 {user.role === 'owner' && (
                   <button

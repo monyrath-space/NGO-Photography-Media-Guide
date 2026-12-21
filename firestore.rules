@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInWithVerifiedEmail() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner() {
+      return signedInWithVerifiedEmail()
+        && request.auth.token.email == 'monyrathket@gmail.com';
+    }
+
+    function hasSharedAccess() {
+      return signedInWithVerifiedEmail()
+        && exists(/databases/$(database)/documents/hubSharedUsers/$(request.auth.token.email));
+    }
+
+    match /hubSharedUsers/{email} {
+      allow get: if isOwner()
+        || (signedInWithVerifiedEmail() && email == request.auth.token.email);
+      allow list: if isOwner();
+      allow create, update, delete: if isOwner();
+    }
+
+    match /hubActivity/{activityId} {
+      allow create: if (isOwner() || hasSharedAccess())
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.action in [
+          'signed_in',
+          'opened_view',
+          'covered_reference',
+          'shared_user',
+          'revoked_user'
+        ];
+      allow get, list: if isOwner();
+      allow update, delete: if false;
+    }
+  }
+}
