@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FolderSync, Lock, Printer, RotateCcw, Search, SlidersHorizontal, Wrench } from 'lucide-react';
 import {
   Language,
@@ -54,6 +54,8 @@ const CATEGORIES: ShotCategory[] = [
   'Portrait',
 ];
 
+const CARDS_PER_PAGE = 24;
+
 export const GalleryView: React.FC<GalleryViewProps> = ({
   language,
   projects,
@@ -81,6 +83,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   onOpenDrive,
 }) => {
   const copy = UI_COPY[language];
+  const [visibleCardCount, setVisibleCardCount] = useState(CARDS_PER_PAGE);
   const filtered = filterCatalogue(catalogue, {
     projectId: selectedProject,
     query: searchQuery,
@@ -108,6 +111,13 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
     categoryFilter !== 'ALL' ||
     orientationFilter !== 'ALL' ||
     statusFilter !== 'all';
+
+  // Keep the first render light on every device; cards and images are added only as needed.
+  useEffect(() => {
+    setVisibleCardCount(CARDS_PER_PAGE);
+  }, [selectedProject, searchQuery, categoryFilter, orientationFilter, statusFilter]);
+
+  const visibleCards = filtered.slice(0, visibleCardCount);
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-8 sm:py-10 space-y-6">
@@ -343,7 +353,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5"
           data-testid="reference-grid"
         >
-          {filtered.map((card) => (
+          {visibleCards.map((card) => (
             <ReferenceCard
               key={card.id}
               card={card}
@@ -355,6 +365,19 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               onToggleFavorite={onToggleFavorite}
             />
           ))}
+        </div>
+      )}
+      {filtered.length > visibleCards.length && (
+        <div className="flex justify-center pt-1">
+          <button
+            type="button"
+            onClick={() => setVisibleCardCount((count) => count + CARDS_PER_PAGE)}
+            className="px-5 py-2.5 text-sm font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] transition-colors cursor-pointer"
+          >
+            {language === 'km'
+              ? `បង្ហាញបន្ថែម (${filtered.length - visibleCards.length})`
+              : `Show more (${filtered.length - visibleCards.length})`}
+          </button>
         </div>
       )}
     </div>

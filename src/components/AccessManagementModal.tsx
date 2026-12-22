@@ -13,7 +13,8 @@ import {
 } from 'lucide-react';
 import {
   addSharedUser,
-  listRecentActivity,
+  ActivityPage,
+  listRecentActivityPage,
   listSharedUsers,
   recordActivity,
   removeSharedUser,
@@ -57,17 +58,25 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
   const [email, setEmail] = useState('');
   const [sharedUsers, setSharedUsers] = useState<SharedUser[]>([]);
   const [activity, setActivity] = useState<UserActivity[]>([]);
+  const [activityCursor, setActivityCursor] = useState<ActivityPage['cursor']>(null);
+  const [hasMoreActivity, setHasMoreActivity] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = async (forceRefresh = false) => {
     setIsLoading(true);
     setMessage(null);
     try {
-      const [users, events] = await Promise.all([listSharedUsers(), listRecentActivity()]);
+      const [users, activityPage] = await Promise.all([
+        listSharedUsers(forceRefresh),
+        listRecentActivityPage(null, forceRefresh),
+      ]);
       setSharedUsers(users);
-      setActivity(events);
+      setActivity(activityPage.items);
+      setActivityCursor(activityPage.cursor);
+      setHasMoreActivity(activityPage.hasMore);
     } catch {
       setMessage(
         isKm
@@ -85,13 +94,20 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
 
   const handleAdd = async (event: React.FormEvent) => {
     event.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
+    if (sharedUsers.some((sharedUser) => sharedUser.email === normalizedEmail)) {
+      setMessage(isKm ? 'អ៊ីមែលនេះមានសិទ្ធិចូលប្រើរួចហើយ។' : 'This email already has access.');
+      return;
+    }
     setIsSaving(true);
     setMessage(null);
     try {
-      await addSharedUser(email, user);
-      await recordActivity(user, 'shared_user', email.trim().toLowerCase());
+      const sharedUser = await addSharedUser(normalizedEmail, user);
+      setSharedUsers((current) =>
+        [...current, sharedUser].sort((a, b) => a.email.localeCompare(b.email))
+      );
+      await recordActivity(user, 'shared_user', normalizedEmail);
       setEmail('');
-      await load();
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Could not share access.');
     } finally {
@@ -115,11 +131,34 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
     try {
       await removeSharedUser(sharedUser.email);
       await recordActivity(user, 'revoked_user', sharedUser.email);
-      await load();
+      setSharedUsers((current) => current.filter((item) => item.email !== sharedUser.email));
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Could not remove access.');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleLoadMoreActivity = async () => {
+    if (!activityCursor || isLoadingMore) return;
+    setIsLoadingMore(true);
+    setMessage(null);
+    try {
+      const nextPage = await listRecentActivityPage(activityCursor);
+      setActivity((current) => {
+        const seen = new Set(current.map((item) => item.id));
+        return [...current, ...nextPage.items.filter((item) => !seen.has(item.id))];
+      });
+      setActivityCursor(nextPage.cursor);
+      setHasMoreActivity(nextPage.hasMore);
+    } catch {
+      setMessage(
+        isKm
+          ? 'មិនអាចផ្ទុកសកម្មភាពបន្ថែមបានទេ។ សូមពិនិត្យការតភ្ជាប់របស់អ្នក។'
+          : 'Could not load more activity. Check your connection and try again.'
+      );
+    } finally {
+      setIsLoadingMore(false);
     }
   };
 
@@ -169,7 +208,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => void load()}
+                onClick={() => void load(true)}
                 disabled={isLoading || isSaving}
                 className="p-1.5 rounded text-[#5A5851] hover:bg-[#F2F1EC] cursor-pointer disabled:opacity-40"
                 aria-label={isKm ? 'ផ្ទុកឡើងវិញ' : 'Refresh'}
@@ -281,6 +320,17 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 ))
               )}
             </div>
+            {hasMoreActivity && (
+              <button
+                type="button"
+                onClick={() => void handleLoadMoreActivity()}
+                disabled={isLoadingMore}
+                className="w-full px-4 py-2.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+              >
+                {isLoadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{isKm ? 'ផ្ទុកសកម្មភាពបន្ថែម' : 'Load more activity'}</span>
+              </button>
+            )}
           </section>
         </div>
       </div>

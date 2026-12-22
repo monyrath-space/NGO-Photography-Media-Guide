@@ -6,14 +6,29 @@ import {
   onAuthStateChanged,
   signInWithPopup,
 } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+/**
+ * Firestore data is kept in IndexedDB when the browser supports it. This makes
+ * previously approved access and owner lists available offline without adding
+ * network reads, and safely falls back to the SDK's in-memory cache otherwise.
+ */
+const supportsIndexedDb = typeof window !== 'undefined' && 'indexedDB' in window;
+export const db = supportsIndexedDb
+  ? initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    })
+  : getFirestore(app);
 
 const provider = new GoogleAuthProvider();
 for (const scope of SCOPES) {

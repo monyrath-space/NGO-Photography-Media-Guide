@@ -37,6 +37,7 @@ import {
 import { resolveAccessRole } from './utils/authAccess';
 import { clearAccessToken, googleSignIn, initAuth, logout } from './services/googleAuth';
 import { hasSharedAccess, recordActivity } from './services/accessControl';
+import { isFirestoreQuotaError } from './utils/firestoreResilience';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
 import { GalleryView } from './components/GalleryView';
@@ -131,16 +132,20 @@ export default function App() {
       setNeedsAuth(false);
       setAuthNotice(null);
       void recordActivity(session.user, 'signed_in').catch(() => undefined);
-    } catch {
+    } catch (error) {
       await logout();
       clearAccessToken();
       setAuthUser(null);
       setAccessToken(null);
       setNeedsAuth(true);
       setAuthNotice(
-        state.language === 'km'
-          ? 'មិនអាចពិនិត្យសិទ្ធិចូលប្រើបានទេ។ សូមសាកល្បងម្តងទៀត ឬទាក់ទងម្ចាស់កម្មវិធី។'
-          : 'Access could not be verified. Please try again or contact the hub owner.'
+        isFirestoreQuotaError(error)
+          ? state.language === 'km'
+            ? 'សេវាទិន្នន័យកំពុងឈានដល់កម្រិតប្រើប្រាស់។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ ឬប្រើឧបករណ៍ដែលធ្លាប់ចូលប្រើរួច។'
+            : 'The data service has reached its temporary usage limit. Try again later or use a device that has accessed the guide before.'
+          : state.language === 'km'
+            ? 'មិនអាចពិនិត្យសិទ្ធិចូលប្រើបានទេ។ សូមសាកល្បងម្តងទៀត ឬទាក់ទងម្ចាស់កម្មវិធី។'
+            : 'Access could not be verified. Please try again or contact the hub owner.'
       );
     } finally {
       setIsCheckingAuth(false);
@@ -250,6 +255,17 @@ export default function App() {
         uploadedImages
       ),
     [state.overrides, state.customCards, state.fepLessons, uploadedImages]
+  );
+
+  // Project references are bundled locally rather than read from Firestore. Pass
+  // only the active project to the Library so inactive galleries are not processed
+  // or rendered when a user is working in one project.
+  const libraryCatalogue = useMemo(
+    () =>
+      selectedProject === 'ALL'
+        ? catalogue
+        : catalogue.filter((card) => card.projectId === selectedProject),
+    [catalogue, selectedProject]
   );
 
   const coveredSet = useMemo(() => new Set(state.coveredIds), [state.coveredIds]);
@@ -522,7 +538,7 @@ export default function App() {
           <GalleryView
             language={state.language}
             projects={projects}
-            catalogue={catalogue}
+            catalogue={libraryCatalogue}
             selectedProject={selectedProject}
             searchQuery={searchQuery}
             categoryFilter={categoryFilter}
