@@ -190,6 +190,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       src={resolveProjectImageUrl(project.coverImage)}
                       alt={project.coverAlt[language]}
                       loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() =>
                         setFailedCovers((prev) => ({ ...prev, [project.id]: true }))

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   ActiveView,
@@ -37,7 +37,7 @@ import {
 import { resolveAccessRole } from './utils/authAccess';
 import { clearAccessToken, googleSignIn, initAuth, logout } from './services/googleAuth';
 import { hasSharedAccess, recordActivity } from './services/accessControl';
-import { isFirestoreQuotaError } from './utils/firestoreResilience';
+import { isFirestoreQuotaError, shouldSkipInitialViewLog } from './utils/firestoreResilience';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
 import { GalleryView } from './components/GalleryView';
@@ -82,6 +82,7 @@ export default function App() {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const hasLoggedViewRef = useRef(false);
 
   // Modals
   const [lightboxCardId, setLightboxCardId] = useState<string | null>(null);
@@ -195,6 +196,7 @@ export default function App() {
     setAuthUser(null);
     setAccessToken(null);
     setNeedsAuth(true);
+    hasLoggedViewRef.current = false;
     setAdminState((prev) => ({ ...prev, open: false }));
     setDriveModalOpen(false);
     setDriveModalMinimized(false);
@@ -220,6 +222,11 @@ export default function App() {
 
   useEffect(() => {
     if (!authUser || needsAuth) return;
+    if (shouldSkipInitialViewLog(activeView, hasLoggedViewRef.current)) {
+      hasLoggedViewRef.current = true;
+      return;
+    }
+    hasLoggedViewRef.current = true;
     void recordActivity(authUser, 'opened_view', activeView).catch(() => undefined);
   }, [activeView, authUser, needsAuth]);
 

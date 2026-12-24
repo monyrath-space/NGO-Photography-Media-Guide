@@ -16,17 +16,34 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/hubSharedUsers/$(request.auth.token.email));
     }
 
-    match /hubSharedUsers/{email} {
-      allow get: if isOwner()
-        || (signedInWithVerifiedEmail() && email == request.auth.token.email);
-      allow list: if isOwner();
-      allow create, update, delete: if isOwner();
+    function isValidSharedUserWrite(email) {
+      return request.resource.data.keys().hasOnly(['email', 'invitedAt', 'invitedBy'])
+        && request.resource.data.email is string
+        && request.resource.data.email == email
+        && request.resource.data.email.size() > 3
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.invitedBy == request.auth.token.email
+        && request.resource.data.invitedAt == request.time;
     }
 
-    match /hubActivity/{activityId} {
-      allow create: if (isOwner() || hasSharedAccess())
+    function isValidActivityCreate() {
+      return request.resource.data.keys().hasOnly([
+          'email',
+          'userId',
+          'displayName',
+          'action',
+          'detail',
+          'occurredAt'
+        ])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 100
+        && (
+          request.resource.data.detail == null
+          || (request.resource.data.detail is string && request.resource.data.detail.size() <= 120)
+        )
+        && request.resource.data.occurredAt == request.time
         && request.resource.data.action in [
           'signed_in',
           'opened_view',
@@ -34,6 +51,18 @@ service cloud.firestore {
           'shared_user',
           'revoked_user'
         ];
+    }
+
+    match /hubSharedUsers/{email} {
+      allow get: if isOwner()
+        || (signedInWithVerifiedEmail() && email == request.auth.token.email);
+      allow list: if isOwner();
+      allow create, update: if isOwner() && isValidSharedUserWrite(email);
+      allow delete: if isOwner();
+    }
+
+    match /hubActivity/{activityId} {
+      allow create: if (isOwner() || hasSharedAccess()) && isValidActivityCreate();
       allow get, list: if isOwner();
       allow update, delete: if false;
     }

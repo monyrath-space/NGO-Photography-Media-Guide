@@ -46,6 +46,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
               src={card.resolvedImage}
               alt={card.title[language]}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

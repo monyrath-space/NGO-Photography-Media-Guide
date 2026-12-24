@@ -19,22 +19,37 @@ import {
   setDoc,
   startAfter,
   Timestamp,
+  where,
 } from 'firebase/firestore';
 import { isOwnerAccount, normalizeEmail } from '../utils/authAccess';
 import {
+  ACCESS_GRANT_CACHE_TTL_MS,
   canUseCachedFirestoreData,
+  createAccessGrantEntry,
+  DEFAULT_ACTIVITY_MAX_DETAIL_LENGTH,
+  DEFAULT_DISPLAY_NAME_MAX_LENGTH,
+  FirestoreDataSource,
+  getLatestTimestampMs,
+  isCircuitBreakerOpen,
   isFirestoreQuotaError,
-  isTransientFirestoreError,
+  isGrantCacheValid,
+  mergeUniqueRecordsById,
+  nextCircuitBreakerUntil,
+  PersistedAccessGrant,
   retryTransientFirestoreRead,
+  sanitizeActivityText,
 } from '../utils/firestoreResilience';
 import { db } from './googleAuth';
 
 const SHARED_USERS_COLLECTION = 'hubSharedUsers';
 const ACTIVITY_COLLECTION = 'hubActivity';
-const ACCESS_CACHE_TTL_MS = 5 * 60 * 1000;
-const OWNER_LIST_CACHE_TTL_MS = 60 * 1000;
+const OWNER_LIST_CACHE_TTL_MS = 2 * 60 * 1000;
+const SHARED_USERS_PAGE_SIZE = 50;
 const ACTIVITY_PAGE_SIZE = 25;
+const ACTIVITY_DELTA_LIMIT = 25;
 const ACTIVITY_THROTTLE_KEY = 'ngo-photo-guide-activity-throttle-v1';
+const ACCESS_GRANT_CACHE_KEY = 'ngo-photo-guide-access-grants-v1';
+const WRITE_CIRCUIT_KEY = 'ngo-photo-guide-write-circuit-v1';
 
 export type ActivityAction =
   | 'signed_in'
@@ -47,6 +62,14 @@ export interface SharedUser {
   email: string;
   invitedAt: Timestamp | null;
   invitedBy: string;
+}
+
+export interface SharedUsersPage {
+  items: SharedUser[];
+  cursor: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
+  source: FirestoreDataSource;
+  quotaLimited: boolean;
 }
 
 export interface UserActivity {
@@ -62,6 +85,8 @@ export interface ActivityPage {
   items: UserActivity[];
   cursor: QueryDocumentSnapshot<DocumentData> | null;
   hasMore: boolean;
+  source: FirestoreDataSource;
+  quotaLimited: boolean;
 }
 
 interface TimedValue<T> {
@@ -70,17 +95,20 @@ interface TimedValue<T> {
 }
 
 const accessChecksInFlight = new Map<string, Promise<boolean>>();
-const approvedAccessCache = new Map<string, TimedValue<boolean>>();
-let sharedUsersCache: TimedValue<SharedUser[]> | null = null;
+const approvedAccessCache = new Map<string, PersistedAccessGrant>();
+let sharedUsersPageCache: TimedValue<SharedUsersPage> | null = null;
 let firstActivityPageCache: TimedValue<ActivityPage> | null = null;
-let activityWriteCircuitUntil = 0;
+let sharedUsersInFlight: Promise<SharedUsersPage> | null = null;
+let activityFirstPageInFlight: Promise<ActivityPage> | null = null;
+let activityDeltaInFlight: Promise<ActivityPage> | null = null;
+let memoryWriteCircuitUntil = 0;
 
 const activityThrottleMs: Record<ActivityAction, number> = {
-  // These three actions previously generated one write every sign-in, navigation, and card click.
-  signed_in: 6 * 60 * 60 * 1000,
-  opened_view: 15 * 60 * 1000,
-  covered_reference: 30 * 60 * 1000,
-  // Access changes are uncommon and remain individually auditable.
+  // Viewer writes also trigger one security-rule `exists()` read, so keep these strongly throttled.
+  signed_in: 12 * 60 * 60 * 1000,
+  opened_view: 30 * 60 * 1000,
+  covered_reference: 60 * 60 * 1000,
+  // Owner access mutations are rare and remain individually auditable.
   shared_user: 0,
   revoked_user: 0,
 };
@@ -97,22 +125,74 @@ function isOnline(): boolean {
   return typeof navigator === 'undefined' || navigator.onLine !== false;
 }
 
-function readActivityThrottle(): Record<string, number> {
+function readJsonStorage<T>(key: string, fallback: T): T {
   try {
-    const raw = window.localStorage.getItem(ACTIVITY_THROTTLE_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed as Record<string, number> : {};
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as T) : fallback;
   } catch {
-    return {};
+    return fallback;
   }
 }
 
-function writeActivityThrottle(value: Record<string, number>): void {
+function writeJsonStorage(key: string, value: unknown): void {
   try {
-    window.localStorage.setItem(ACTIVITY_THROTTLE_KEY, JSON.stringify(value));
+    window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Tracking is nonessential, so storage failures should never block the guide.
+    // Cache persistence is best-effort and must never break the guide.
   }
+}
+
+function getWriteCircuitUntil(): number {
+  try {
+    const stored = Number(window.localStorage.getItem(WRITE_CIRCUIT_KEY) ?? '0');
+    return Math.max(memoryWriteCircuitUntil, Number.isFinite(stored) ? stored : 0);
+  } catch {
+    return memoryWriteCircuitUntil;
+  }
+}
+
+function setWriteCircuitUntil(until: number): void {
+  memoryWriteCircuitUntil = until;
+  try {
+    window.localStorage.setItem(WRITE_CIRCUIT_KEY, String(until));
+  } catch {
+    // Best effort only.
+  }
+}
+
+function readPersistedGrant(email: string): PersistedAccessGrant | null {
+  const mem = approvedAccessCache.get(email);
+  if (mem) return mem;
+  const all = readJsonStorage<Record<string, PersistedAccessGrant>>(ACCESS_GRANT_CACHE_KEY, {});
+  const entry = all[email];
+  if (entry) {
+    approvedAccessCache.set(email, entry);
+    return entry;
+  }
+  return null;
+}
+
+function persistGrant(email: string, approved: boolean): void {
+  const entry = createAccessGrantEntry(email, approved, Date.now(), ACCESS_GRANT_CACHE_TTL_MS);
+  approvedAccessCache.set(email, entry);
+  const all = readJsonStorage<Record<string, PersistedAccessGrant>>(ACCESS_GRANT_CACHE_KEY, {});
+  all[email] = entry;
+  writeJsonStorage(ACCESS_GRANT_CACHE_KEY, all);
+}
+
+function clearPersistedGrant(email: string): void {
+  approvedAccessCache.delete(email);
+  const all = readJsonStorage<Record<string, PersistedAccessGrant>>(ACCESS_GRANT_CACHE_KEY, {});
+  if (email in all) {
+    delete all[email];
+    writeJsonStorage(ACCESS_GRANT_CACHE_KEY, all);
+  }
+}
+
+function readActivityThrottle(): Record<string, number> {
+  return readJsonStorage<Record<string, number>>(ACTIVITY_THROTTLE_KEY, {});
 }
 
 function activityThrottleKey(email: string, action: ActivityAction): string {
@@ -129,20 +209,26 @@ function isActivityThrottled(email: string, action: ActivityAction): boolean {
 function markActivityRecorded(email: string, action: ActivityAction): void {
   const stored = readActivityThrottle();
   stored[activityThrottleKey(email, action)] = Date.now();
-  writeActivityThrottle(stored);
-}
-
-function cacheApprovedAccess(email: string): void {
-  approvedAccessCache.set(email, { value: true, expiresAt: Date.now() + ACCESS_CACHE_TTL_MS });
+  writeJsonStorage(ACTIVITY_THROTTLE_KEY, stored);
 }
 
 async function getDocumentWithCachedFallback(reference: ReturnType<typeof doc>) {
+  if (!isOnline()) {
+    const cached = await getDocFromCache(reference);
+    return { snapshot: cached, source: 'cache' as FirestoreDataSource, quotaLimited: false };
+  }
   try {
-    return await retryTransientFirestoreRead(() => getDoc(reference));
+    const snapshot = await retryTransientFirestoreRead(() => getDoc(reference));
+    return { snapshot, source: 'server' as FirestoreDataSource, quotaLimited: false };
   } catch (error) {
     if (!canUseCachedFirestoreData(error)) throw error;
     try {
-      return await getDocFromCache(reference);
+      const cached = await getDocFromCache(reference);
+      return {
+        snapshot: cached,
+        source: 'cache' as FirestoreDataSource,
+        quotaLimited: isFirestoreQuotaError(error),
+      };
     } catch {
       throw error;
     }
@@ -150,12 +236,19 @@ async function getDocumentWithCachedFallback(reference: ReturnType<typeof doc>) 
 }
 
 async function getQueryWithCachedFallback<T extends DocumentData>(sourceQuery: Query<T>) {
+  if (!isOnline()) {
+    const snapshot = await getDocsFromCache(sourceQuery);
+    return { snapshot, source: 'cache' as FirestoreDataSource, quotaLimited: false };
+  }
   try {
-    return await retryTransientFirestoreRead(() => getDocs(sourceQuery));
+    const snapshot = await retryTransientFirestoreRead(() => getDocs(sourceQuery));
+    return { snapshot, source: 'server' as FirestoreDataSource, quotaLimited: false };
   } catch (error) {
     if (!canUseCachedFirestoreData(error)) throw error;
+    const isQuota = isFirestoreQuotaError(error);
     try {
-      return await getDocsFromCache(sourceQuery);
+      const snapshot = await getDocsFromCache(sourceQuery);
+      return { snapshot, source: 'cache' as FirestoreDataSource, quotaLimited: isQuota };
     } catch {
       throw error;
     }
@@ -183,32 +276,49 @@ function mapActivity(item: QueryDocumentSnapshot<DocumentData>): UserActivity {
   };
 }
 
+function toTimestampedActivity(item: UserActivity): UserActivity & { occurredAtMs: number | null } {
+  return {
+    ...item,
+    occurredAtMs: item.occurredAt ? item.occurredAt.toMillis() : null,
+  };
+}
+
 /** Invalidates only owner-management list caches after a sharing change. */
 export function invalidateAccessControlCache(): void {
-  sharedUsersCache = null;
+  sharedUsersPageCache = null;
   firstActivityPageCache = null;
 }
 
 /**
- * Uses a short, de-duplicated per-session grant cache. A fresh server read is
- * still used once the cache expires; IndexedDB is only used as a fallback when
- * the network or quota is unavailable.
+ * Uses a persistent, de-duplicated access-grant cache (never stores OAuth tokens)
+ * to avoid a Firestore read on every page reload. Stale positive grants are used
+ * only as a graceful offline/quota fallback; normal expiry re-verifies with Firestore.
  */
-export async function hasSharedAccess(user: User): Promise<boolean> {
+export async function hasSharedAccess(user: User, forceRefresh = false): Promise<boolean> {
   const email = requireVerifiedEmail(user);
   if (isOwnerAccount(email, user.emailVerified)) return true;
 
-  const cached = approvedAccessCache.get(email);
-  if (cached && cached.expiresAt > Date.now()) return cached.value;
+  const cachedGrant = readPersistedGrant(email);
+  if (!forceRefresh && isGrantCacheValid(cachedGrant, email)) {
+    return Boolean(cachedGrant?.approved);
+  }
 
   const existing = accessChecksInFlight.get(email);
   if (existing) return existing;
 
   const request = getDocumentWithCachedFallback(doc(db, SHARED_USERS_COLLECTION, email))
-    .then((access) => {
-      const approved = access.exists();
-      if (approved) cacheApprovedAccess(email);
+    .then(({ snapshot }) => {
+      const approved = snapshot.exists();
+      persistGrant(email, approved);
       return approved;
+    })
+    .catch((error) => {
+      if (canUseCachedFirestoreData(error) || !isOnline()) {
+        if (isGrantCacheValid(cachedGrant, email, Date.now(), true)) {
+          return true;
+        }
+      }
+      throw error;
     })
     .finally(() => accessChecksInFlight.delete(email));
 
@@ -235,27 +345,64 @@ export async function addSharedUser(email: string, owner: User): Promise<SharedU
 export async function removeSharedUser(email: string): Promise<void> {
   const normalizedEmail = normalizeEmail(email);
   await deleteDoc(doc(db, SHARED_USERS_COLLECTION, normalizedEmail));
-  approvedAccessCache.delete(normalizedEmail);
+  clearPersistedGrant(normalizedEmail);
   invalidateAccessControlCache();
 }
 
-/** Owner-only list. Cached for one minute; IndexedDB is used only if the server cannot respond. */
-export async function listSharedUsers(forceRefresh = false): Promise<SharedUser[]> {
-  if (!forceRefresh && sharedUsersCache && sharedUsersCache.expiresAt > Date.now()) {
-    return sharedUsersCache.value;
+/**
+ * Owner-only paginated shared-users query with in-flight deduplication and
+ * IndexedDB cache fallback. Never loads unbounded collections.
+ */
+export async function listSharedUsersPage(
+  after: QueryDocumentSnapshot<DocumentData> | null = null,
+  forceRefresh = false
+): Promise<SharedUsersPage> {
+  if (!after && !forceRefresh && sharedUsersPageCache && sharedUsersPageCache.expiresAt > Date.now()) {
+    return sharedUsersPageCache.value;
+  }
+  if (!after && !forceRefresh && sharedUsersInFlight) {
+    return sharedUsersInFlight;
   }
 
-  const snapshot = await getQueryWithCachedFallback(
-    query(collection(db, SHARED_USERS_COLLECTION), orderBy('email', 'asc'), limit(50))
-  );
-  const users = snapshot.docs.map(mapSharedUser);
-  sharedUsersCache = { value: users, expiresAt: Date.now() + OWNER_LIST_CACHE_TTL_MS };
-  return users;
+  const fetchPromise = (async (): Promise<SharedUsersPage> => {
+    const constraints: QueryConstraint[] = [orderBy('email', 'asc')];
+    if (after) constraints.push(startAfter(after));
+    constraints.push(limit(SHARED_USERS_PAGE_SIZE));
+    const { snapshot, source, quotaLimited } = await getQueryWithCachedFallback(
+      query(collection(db, SHARED_USERS_COLLECTION), ...constraints)
+    );
+    const page: SharedUsersPage = {
+      items: snapshot.docs.map(mapSharedUser),
+      cursor: snapshot.docs.at(-1) ?? null,
+      hasMore: snapshot.docs.length === SHARED_USERS_PAGE_SIZE,
+      source,
+      quotaLimited,
+    };
+    if (!after) {
+      sharedUsersPageCache = { value: page, expiresAt: Date.now() + OWNER_LIST_CACHE_TTL_MS };
+    }
+    return page;
+  })();
+
+  if (!after && !forceRefresh) {
+    sharedUsersInFlight = fetchPromise.finally(() => {
+      sharedUsersInFlight = null;
+    });
+    return sharedUsersInFlight;
+  }
+  return fetchPromise;
+}
+
+/** Convenience wrapper returning the first page of shared users. */
+export async function listSharedUsers(forceRefresh = false): Promise<SharedUser[]> {
+  const page = await listSharedUsersPage(null, forceRefresh);
+  return page.items;
 }
 
 /**
- * Writes activity only when it adds useful audit value. Noncritical writes are
- * throttled, never retried, and paused after quota or connectivity failures.
+ * Writes activity only when it adds audit value. Noncritical writes are strongly
+ * throttled, sanitized, never retried, and paused across reloads via a persistent
+ * circuit breaker after quota or transient errors.
  */
 export async function recordActivity(
   user: User,
@@ -263,7 +410,11 @@ export async function recordActivity(
   detail: string | null = null
 ): Promise<boolean> {
   const email = requireVerifiedEmail(user);
-  if (!isOnline() || Date.now() < activityWriteCircuitUntil || isActivityThrottled(email, action)) {
+  if (
+    !isOnline() ||
+    isCircuitBreakerOpen(getWriteCircuitUntil()) ||
+    isActivityThrottled(email, action)
+  ) {
     return false;
   }
 
@@ -271,47 +422,115 @@ export async function recordActivity(
     await addDoc(collection(db, ACTIVITY_COLLECTION), {
       email,
       userId: user.uid,
-      displayName: user.displayName ?? '',
+      displayName: sanitizeActivityText(user.displayName, DEFAULT_DISPLAY_NAME_MAX_LENGTH) ?? '',
       action,
-      detail,
+      detail: sanitizeActivityText(detail, DEFAULT_ACTIVITY_MAX_DETAIL_LENGTH),
       occurredAt: serverTimestamp(),
     });
     markActivityRecorded(email, action);
-    firstActivityPageCache = null;
     return true;
   } catch (error) {
-    // Never retry writes automatically: a retry can create duplicate audit entries.
-    if (isFirestoreQuotaError(error)) {
-      activityWriteCircuitUntil = Date.now() + 60 * 60 * 1000;
-    } else if (isTransientFirestoreError(error)) {
-      activityWriteCircuitUntil = Date.now() + 5 * 60 * 1000;
+    // Never retry writes automatically: a retry wastes quota and risks duplicate entries.
+    const nextUntil = nextCircuitBreakerUntil(error);
+    if (nextUntil !== null) {
+      setWriteCircuitUntil(nextUntil);
     }
     return false;
   }
 }
 
-/** Returns only one activity page at a time rather than eagerly reading 100 documents. */
+/** Returns only one activity page at a time with in-flight deduplication and offline cache fallback. */
 export async function listRecentActivityPage(
   after: QueryDocumentSnapshot<DocumentData> | null = null,
   forceRefresh = false
 ): Promise<ActivityPage> {
-  if (!after && !forceRefresh && firstActivityPageCache && firstActivityPageCache.expiresAt > Date.now()) {
+  if (
+    !after &&
+    !forceRefresh &&
+    firstActivityPageCache &&
+    firstActivityPageCache.expiresAt > Date.now()
+  ) {
     return firstActivityPageCache.value;
   }
-
-  const constraints: QueryConstraint[] = [orderBy('occurredAt', 'desc')];
-  if (after) constraints.push(startAfter(after));
-  constraints.push(limit(ACTIVITY_PAGE_SIZE));
-  const snapshot = await getQueryWithCachedFallback(
-    query(collection(db, ACTIVITY_COLLECTION), ...constraints)
-  );
-  const page: ActivityPage = {
-    items: snapshot.docs.map(mapActivity),
-    cursor: snapshot.docs.at(-1) ?? null,
-    hasMore: snapshot.docs.length === ACTIVITY_PAGE_SIZE,
-  };
-  if (!after) {
-    firstActivityPageCache = { value: page, expiresAt: Date.now() + OWNER_LIST_CACHE_TTL_MS };
+  if (!after && !forceRefresh && activityFirstPageInFlight) {
+    return activityFirstPageInFlight;
   }
-  return page;
+
+  const fetchPromise = (async (): Promise<ActivityPage> => {
+    const constraints: QueryConstraint[] = [orderBy('occurredAt', 'desc')];
+    if (after) constraints.push(startAfter(after));
+    constraints.push(limit(ACTIVITY_PAGE_SIZE));
+    const { snapshot, source, quotaLimited } = await getQueryWithCachedFallback(
+      query(collection(db, ACTIVITY_COLLECTION), ...constraints)
+    );
+    const page: ActivityPage = {
+      items: snapshot.docs.map(mapActivity),
+      cursor: snapshot.docs.at(-1) ?? null,
+      hasMore: snapshot.docs.length === ACTIVITY_PAGE_SIZE,
+      source,
+      quotaLimited,
+    };
+    if (!after) {
+      firstActivityPageCache = { value: page, expiresAt: Date.now() + OWNER_LIST_CACHE_TTL_MS };
+    }
+    return page;
+  })();
+
+  if (!after && !forceRefresh) {
+    activityFirstPageInFlight = fetchPromise.finally(() => {
+      activityFirstPageInFlight = null;
+    });
+    return activityFirstPageInFlight;
+  }
+  return fetchPromise;
+}
+
+/**
+ * Incremental delta sync for activity records: queries only documents newer than
+ * the latest already-loaded timestamp, minimizing Firestore reads on refresh.
+ * Falls back to cached records cleanly if offline or quota-limited.
+ */
+export async function syncNewActivitySince(
+  existingItems: UserActivity[],
+  existingCursor: QueryDocumentSnapshot<DocumentData> | null,
+  existingHasMore: boolean
+): Promise<ActivityPage> {
+  const latestMs = getLatestTimestampMs(existingItems.map(toTimestampedActivity));
+  if (latestMs === null) {
+    return listRecentActivityPage(null, true);
+  }
+  if (activityDeltaInFlight) {
+    return activityDeltaInFlight;
+  }
+
+  activityDeltaInFlight = (async (): Promise<ActivityPage> => {
+    const sinceTimestamp = Timestamp.fromMillis(latestMs);
+    const deltaQuery = query(
+      collection(db, ACTIVITY_COLLECTION),
+      where('occurredAt', '>', sinceTimestamp),
+      orderBy('occurredAt', 'desc'),
+      limit(ACTIVITY_DELTA_LIMIT)
+    );
+
+    const { snapshot, source, quotaLimited } = await getQueryWithCachedFallback(deltaQuery);
+    const incoming = snapshot.docs.map(mapActivity);
+    const merged = mergeUniqueRecordsById(
+      incoming.map(toTimestampedActivity),
+      existingItems.map(toTimestampedActivity)
+    ).map(({ occurredAtMs: _ignored, ...rest }) => rest);
+
+    const page: ActivityPage = {
+      items: merged,
+      cursor: existingCursor,
+      hasMore: existingHasMore,
+      source,
+      quotaLimited,
+    };
+    firstActivityPageCache = { value: page, expiresAt: Date.now() + OWNER_LIST_CACHE_TTL_MS };
+    return page;
+  })().finally(() => {
+    activityDeltaInFlight = null;
+  });
+
+  return activityDeltaInFlight;
 }
