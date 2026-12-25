@@ -1,12 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
   Activity,
+  CheckCircle2,
   Clock3,
+  Download,
+  Eye,
+  FolderOpen,
   Loader2,
+  LogIn,
   RefreshCw,
+  RotateCcw,
+  Search,
   ShieldCheck,
   Trash2,
+  UserMinus,
   UserPlus,
   Users,
   WifiOff,
@@ -24,6 +32,14 @@ import {
   syncNewActivitySince,
   UserActivity,
 } from '../services/accessControl';
+import {
+  ActivityFilterCategory,
+  ActivityRecordLike,
+  buildActivityCsv,
+  filterActivityItems,
+  matchesActivityCategory,
+  summarizeActivityByUser,
+} from '../utils/activityLog';
 import { Language } from '../types/hub';
 
 interface AccessManagementModalProps {
@@ -40,16 +56,58 @@ function formatDate(date: Date | null, language: Language): string {
   });
 }
 
+function formatRelativeTime(ms: number | null, language: Language): string {
+  if (!ms) return language === 'km' ? 'ឥឡូវនេះ' : 'Just now';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+  const isKm = language === 'km';
+  if (diffSec < 60) return isKm ? 'ទើបតែ' : 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return isKm ? `${diffMin} នាទីមុន` : `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return isKm ? `${diffHr} ម៉ោងមុន` : `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) return isKm ? `${diffDay} ថ្ងៃមុន` : `${diffDay}d ago`;
+  return '';
+}
+
 function getActionLabel(action: UserActivity['action'], language: Language): string {
   const isKm = language === 'km';
   const labels: Record<UserActivity['action'], string> = {
     signed_in: isKm ? 'បានចូលគណនី' : 'Signed in',
-    opened_view: isKm ? 'បានមើលទំព័រ' : 'Opened a page',
-    covered_reference: isKm ? 'បានសម្គាល់រូបភាព' : 'Marked a reference',
+    opened_view: isKm ? 'បានមើលទំព័រ' : 'Opened page',
+    viewed_project: isKm ? 'បានមើលគម្រោង' : 'Viewed project',
+    viewed_reference: isKm ? 'បានមើលរូបភាពគំរូ' : 'Viewed reference',
+    covered_reference: isKm ? 'បានចុចបញ្ចប់' : 'Completed reference',
+    uncovered_reference: isKm ? 'បានបើកឡើងវិញ' : 'Reopened reference',
     shared_user: isKm ? 'បានចែករំលែកការចូលប្រើ' : 'Shared access',
     revoked_user: isKm ? 'បានដកសិទ្ធិចូលប្រើ' : 'Removed access',
   };
   return labels[action];
+}
+
+function getActionMeta(action: UserActivity['action']): {
+  Icon: React.FC<{ className?: string }>;
+  className: string;
+} {
+  switch (action) {
+    case 'covered_reference':
+      return { Icon: CheckCircle2, className: 'text-[#0F5C5C]' };
+    case 'uncovered_reference':
+      return { Icon: RotateCcw, className: 'text-[#9C5918]' };
+    case 'viewed_reference':
+      return { Icon: Eye, className: 'text-[#1D5B79]' };
+    case 'viewed_project':
+      return { Icon: FolderOpen, className: 'text-[#3B6348]' };
+    case 'signed_in':
+      return { Icon: LogIn, className: 'text-[#3A436B]' };
+    case 'shared_user':
+      return { Icon: UserPlus, className: 'text-[#0F5C5C]' };
+    case 'revoked_user':
+      return { Icon: UserMinus, className: 'text-[#9A4A2E]' };
+    case 'opened_view':
+    default:
+      return { Icon: Clock3, className: 'text-[#5A5851]' };
+  }
 }
 
 export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
@@ -67,6 +125,12 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
   const [activity, setActivity] = useState<UserActivity[]>([]);
   const [activityCursor, setActivityCursor] = useState<ActivityPage['cursor']>(null);
   const [hasMoreActivity, setHasMoreActivity] = useState(false);
+
+  // Activity filter & view controls (local filtering — zero extra Firestore reads)
+  const [activityTab, setActivityTab] = useState<'feed' | 'users'>('feed');
+  const [actionFilter, setActionFilter] = useState<ActivityFilterCategory>('all');
+  const [userFilter, setUserFilter] = useState<string>('ALL');
+  const [activitySearch, setActivitySearch] = useState('');
 
   const [pendingRemoveEmail, setPendingRemoveEmail] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -249,6 +313,76 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
     }
   };
 
+  const activityRecords = useMemo<(UserActivity & ActivityRecordLike)[]>(
+    () =>
+      activity.map((item) => ({
+        ...item,
+        occurredAtMs: item.occurredAt ? item.occurredAt.toMillis() : null,
+      })),
+    [activity]
+  );
+
+  const uniqueUsersInActivity = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of activityRecords) {
+      const key = item.email.trim().toLowerCase();
+      if (key && !map.has(key)) {
+        map.set(key, item.displayName || item.email);
+      }
+    }
+    return Array.from(map.entries()).map(([addr, name]) => ({ email: addr, name }));
+  }, [activityRecords]);
+
+  const filteredActivity = useMemo(
+    () =>
+      filterActivityItems(activityRecords, {
+        category: actionFilter,
+        email: userFilter,
+        query: activitySearch,
+      }),
+    [activityRecords, actionFilter, userFilter, activitySearch]
+  );
+
+  const userSummaries = useMemo(
+    () => summarizeActivityByUser(filteredActivity),
+    [filteredActivity]
+  );
+
+  const summaryCounts = useMemo(() => {
+    let views = 0;
+    let completions = 0;
+    const actors = new Set<string>();
+    for (const item of activityRecords) {
+      if (matchesActivityCategory(item.action, 'viewed')) views += 1;
+      if (item.action === 'covered_reference') completions += 1;
+      if (item.email) actors.add(item.email.toLowerCase());
+    }
+    return {
+      total: activityRecords.length,
+      views,
+      completions,
+      activeUsers: actors.size,
+    };
+  }, [activityRecords]);
+
+  const handleExportCsv = () => {
+    if (filteredActivity.length === 0) return;
+    const csv = buildActivityCsv(
+      filteredActivity,
+      (action) => getActionLabel(action, language),
+      (ms) => formatDate(ms ? new Date(ms) : null, language)
+    );
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `user-activity-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div
       role="dialog"
@@ -270,8 +404,8 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
             </div>
             <p className="text-xs text-[#5A5851] leading-relaxed">
               {isKm
-                ? 'មានតែអ្នកប៉ុណ្ណោះដែលអាចគ្រប់គ្រងការចូលប្រើ និងមើលសកម្មភាព។ អ្នកប្រើដែលបានចែករំលែកអាចមើលមគ្គុទ្ទេសក៍តែប៉ុណ្ណោះ។'
-                : 'Only you can manage access and view activity. Shared users can view the guide but cannot edit it.'}
+                ? 'មានតែអ្នកប៉ុណ្ណោះដែលអាចគ្រប់គ្រងការចូលប្រើ និងមើលសកម្មភាពលម្អិតរបស់អ្នកប្រើ។'
+                : 'Only you can manage access and inspect who viewed items, clicked complete, and when.'}
             </p>
           </div>
           <button
@@ -303,6 +437,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
             </div>
           )}
 
+          {/* Shared Users Section */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -327,7 +462,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder={isKm ? 'បញ្ចូលអ៊ីមែល Google របស់អ្នកប្រើ…' : 'Enter the user’s Google email…'}
+                placeholder={isKm ? 'បញ្ចូលអ៊ីមែល Google របស់អ្នកប្រើ…' : 'Enter the user’s email address…'}
                 className="flex-1 px-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-md text-[#141413] placeholder:text-[#86837A]"
                 required
               />
@@ -342,8 +477,8 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
             </form>
             <p className="text-[11px] text-[#5A5851]">
               {isKm
-                ? 'អ្នកប្រើត្រូវចូលគណនីដោយប្រើអ៊ីមែល Google ដូចគ្នានេះ។'
-                : 'The user must sign in with this exact Google email address.'}
+                ? 'អ្នកប្រើត្រូវចូលគណនីដោយប្រើអ៊ីមែលដែលបានផ្ទៀងផ្ទាត់ដូចគ្នានេះ។'
+                : 'The user must sign in with this exact verified email address.'}
             </p>
 
             {message && (
@@ -434,44 +569,230 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
             )}
           </section>
 
-          <section className="space-y-3 pt-5 border-t border-[#E4E2DC]">
-            <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-[#0F5C5C]" />
-              <h2 className="text-sm font-semibold text-[#141413]">
-                {isKm ? 'សកម្មភាពថ្មីៗ' : 'Recent activity'}
-              </h2>
+          {/* Detailed User Activity Section */}
+          <section className="space-y-4 pt-5 border-t border-[#E4E2DC]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-[#0F5C5C]" />
+                <h2 className="text-sm font-semibold text-[#141413]">
+                  {isKm ? 'សកម្មភាពអ្នកប្រើលម្អិត' : 'Detailed user activity'}
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="inline-flex items-center gap-0.5 p-0.5 bg-[#F2F1EC] rounded-md" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activityTab === 'feed'}
+                    onClick={() => setActivityTab('feed')}
+                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                      activityTab === 'feed'
+                        ? 'bg-white text-[#141413] shadow-xs'
+                        : 'text-[#5A5851] hover:text-[#141413]'
+                    }`}
+                  >
+                    {isKm ? 'បញ្ជីសកម្មភាព' : 'Timeline'}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activityTab === 'users'}
+                    onClick={() => setActivityTab('users')}
+                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                      activityTab === 'users'
+                        ? 'bg-white text-[#141413] shadow-xs'
+                        : 'text-[#5A5851] hover:text-[#141413]'
+                    }`}
+                  >
+                    {isKm ? 'តាមអ្នកប្រើ' : 'By user'}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  disabled={filteredActivity.length === 0}
+                  className="px-2.5 py-1.5 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{isKm ? 'នាំចេញ CSV' : 'Export CSV'}</span>
+                </button>
+              </div>
             </div>
 
+            {/* Compact unboxed summary counts from loaded events (zero extra reads) */}
+            {!isLoading && activityRecords.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-3 border-y border-[#E4E2DC] text-xs">
+                <div>
+                  <p className="font-mono text-lg font-medium tabular-nums text-[#141413]">
+                    {summaryCounts.total}
+                  </p>
+                  <p className="text-[#5A5851]">
+                    {isKm ? 'សកម្មភាពសរុប' : 'Events loaded'}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-lg font-medium tabular-nums text-[#1D5B79]">
+                    {summaryCounts.views}
+                  </p>
+                  <p className="text-[#5A5851]">
+                    {isKm ? 'ការមើល' : 'Views'}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-lg font-medium tabular-nums text-[#0F5C5C]">
+                    {summaryCounts.completions}
+                  </p>
+                  <p className="text-[#5A5851]">
+                    {isKm ? 'បានចុចបញ្ចប់' : 'Completed'}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-lg font-medium tabular-nums text-[#141413]">
+                    {summaryCounts.activeUsers}
+                  </p>
+                  <p className="text-[#5A5851]">
+                    {isKm ? 'អ្នកប្រើសកម្ម' : 'Active users'}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Local search & filter controls */}
+            {!isLoading && activityRecords.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div className="relative sm:col-span-5">
+                  <Search className="w-3.5 h-3.5 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={activitySearch}
+                    onChange={(event) => setActivitySearch(event.target.value)}
+                    placeholder={isKm ? 'ស្វែងរកឈ្មោះ អ៊ីមែល ឬរូបភាព…' : 'Search user, email, or item…'}
+                    aria-label={isKm ? 'ស្វែងរកសកម្មភាព' : 'Search activity'}
+                    className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md text-[#141413] placeholder:text-[#86837A]"
+                  />
+                </div>
+
+                <div className="sm:col-span-4">
+                  <select
+                    value={userFilter}
+                    onChange={(event) => setUserFilter(event.target.value)}
+                    aria-label={isKm ? 'តម្រងតាមអ្នកប្រើ' : 'Filter by user'}
+                    className="w-full px-2.5 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md text-[#141413]"
+                  >
+                    <option value="ALL">{isKm ? 'អ្នកប្រើទាំងអស់' : 'All users'}</option>
+                    {uniqueUsersInActivity.map((entry) => (
+                      <option key={entry.email} value={entry.email}>
+                        {entry.name} ({entry.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <select
+                    value={actionFilter}
+                    onChange={(event) => setActionFilter(event.target.value as ActivityFilterCategory)}
+                    aria-label={isKm ? 'តម្រងតាមសកម្មភាព' : 'Filter by action'}
+                    className="w-full px-2.5 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md text-[#141413]"
+                  >
+                    <option value="all">{isKm ? 'សកម្មភាពទាំងអស់' : 'All actions'}</option>
+                    <option value="viewed">{isKm ? 'បានមើល' : 'Viewed'}</option>
+                    <option value="completed">{isKm ? 'បានចុចបញ្ចប់ / បើកវិញ' : 'Completed / reopened'}</option>
+                    <option value="signin">{isKm ? 'ការចូលគណនី' : 'Sign-ins'}</option>
+                    <option value="access">{isKm ? 'ការផ្លាស់ប្តូរសិទ្ធិ' : 'Access changes'}</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {/* Activity Timeline OR Per-User Summary */}
             <div className="rounded-xl border border-[#E4E2DC] divide-y divide-[#E4E2DC]">
               {isLoading ? (
                 <div className="px-4 py-5 flex items-center gap-2 text-xs text-[#5A5851]">
                   <Loader2 className="w-4 h-4 animate-spin text-[#0F5C5C]" />
                   <span>{isKm ? 'កំពុងផ្ទុក…' : 'Loading…'}</span>
                 </div>
-              ) : activity.length === 0 ? (
+              ) : filteredActivity.length === 0 ? (
                 <p className="px-4 py-5 text-xs text-[#5A5851]">
-                  {isKm ? 'មិនទាន់មានសកម្មភាពដែលបានកត់ត្រាទេ។' : 'No activity has been recorded yet.'}
+                  {activityRecords.length === 0
+                    ? isKm
+                      ? 'មិនទាន់មានសកម្មភាពដែលបានកត់ត្រាទេ។'
+                      : 'No activity has been recorded yet.'
+                    : isKm
+                      ? 'មិនមានសកម្មភាពត្រូវនឹងតម្រងទេ។'
+                      : 'No activity matches your current filters.'}
                 </p>
-              ) : (
-                activity.map((item) => (
-                  <div key={item.id} className="px-4 py-3 flex items-start gap-3 text-xs">
-                    <Clock3 className="w-4 h-4 text-[#0F5C5C] shrink-0 mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-[#141413] truncate">
-                        {item.displayName || item.email}
-                      </p>
-                      <p className="mt-0.5 text-[#5A5851]">
-                        {getActionLabel(item.action, language)}
-                        {item.detail ? ` · ${item.detail}` : ''}
-                      </p>
+              ) : activityTab === 'users' ? (
+                userSummaries.map((summary) => {
+                  const lastDate = summary.lastActiveMs ? new Date(summary.lastActiveMs) : null;
+                  const rel = formatRelativeTime(summary.lastActiveMs, language);
+                  return (
+                    <div
+                      key={summary.email}
+                      className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-[#141413] truncate">{summary.displayName}</p>
+                        <p className="text-[11px] text-[#5A5851] truncate">{summary.email}</p>
+                        <p className="mt-1 text-[11px] text-[#5A5851]">
+                          {isKm ? 'សកម្មភាពចុងក្រោយ៖ ' : 'Last action: '}
+                          {getActionLabel(summary.lastAction, language)}
+                          {summary.lastDetail ? ` · ${summary.lastDetail}` : ''}
+                        </p>
+                      </div>
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0 tabular-nums">
+                        <p className="text-[#141413] font-medium">
+                          {summary.viewCount} {isKm ? 'បានមើល' : 'viewed'}
+                          {' · '}
+                          <span className="text-[#0F5C5C]">
+                            {summary.completedCount} {isKm ? 'បានបញ្ចប់' : 'completed'}
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-[#5A5851]">
+                          {formatDate(lastDate, language)}
+                          {rel ? ` · ${rel}` : ''}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[11px] text-[#5A5851] shrink-0 text-right">
-                      {formatDate(item.occurredAt?.toDate() ?? null, language)}
-                    </p>
-                  </div>
-                ))
+                  );
+                })
+              ) : (
+                filteredActivity.map((item) => {
+                  const { Icon, className } = getActionMeta(item.action);
+                  const rel = formatRelativeTime(item.occurredAtMs, language);
+                  return (
+                    <div key={item.id} className="px-4 py-3 flex items-start gap-3 text-xs">
+                      <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${className}`} />
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex flex-wrap items-baseline gap-x-1.5">
+                          <span className="font-medium text-[#141413] truncate">
+                            {item.displayName || item.email}
+                          </span>
+                          {item.displayName && item.email && (
+                            <span className="text-[11px] text-[#5A5851] truncate">
+                              ({item.email})
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[#141413]">
+                          <span className="font-medium">{getActionLabel(item.action, language)}</span>
+                          {item.detail ? (
+                            <span className="text-[#5A5851]"> · {item.detail}</span>
+                          ) : null}
+                        </p>
+                      </div>
+                      <div className="text-[11px] text-[#5A5851] shrink-0 text-right tabular-nums">
+                        <p>{formatDate(item.occurredAt?.toDate() ?? null, language)}</p>
+                        {rel && <p className="text-[10px] opacity-80">{rel}</p>}
+                      </div>
+                    </div>
+                  );
+                })
               )}
             </div>
+
             {hasMoreActivity && (
               <button
                 type="button"

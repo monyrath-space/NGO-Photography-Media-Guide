@@ -47,7 +47,10 @@ service cloud.firestore {
         && request.resource.data.action in [
           'signed_in',
           'opened_view',
+          'viewed_project',
+          'viewed_reference',
           'covered_reference',
+          'uncovered_reference',
           'shared_user',
           'revoked_user'
         ];

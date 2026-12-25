@@ -47,6 +47,11 @@ import {
 } from './services/googleAuth';
 import { getPostAuthView, mapAuthErrorMessage } from './utils/authValidation';
 import { hasSharedAccess, recordActivity } from './services/accessControl';
+import {
+  formatProjectActivityDetail,
+  formatReferenceActivityDetail,
+  formatViewActivityDetail,
+} from './utils/activityLog';
 import { isFirestoreQuotaError, shouldSkipInitialViewLog } from './utils/firestoreResilience';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
@@ -346,7 +351,11 @@ export default function App() {
       return;
     }
     hasLoggedViewRef.current = true;
-    void recordActivity(authUser, 'opened_view', activeView).catch(() => undefined);
+    void recordActivity(
+      authUser,
+      'opened_view',
+      formatViewActivityDetail(activeView)
+    ).catch(() => undefined);
   }, [activeView, authUser, needsAuth]);
 
   // Persist structured state to localStorage
@@ -434,9 +443,26 @@ export default function App() {
 
   const copy = UI_COPY[state.language];
 
+  const logProjectView = (projectId: ProjectId | 'ALL') => {
+    if (!authUser || needsAuth || projectId === 'ALL') return;
+    const project = projects.find((item) => item.id === projectId);
+    const detail = project
+      ? formatProjectActivityDetail(project.shortName, project.name.en)
+      : projectId;
+    void recordActivity(authUser, 'viewed_project', detail).catch(() => undefined);
+  };
+
+  const logReferenceView = (card: EffectivePhotoReference) => {
+    setLightboxCardId(card.id);
+    if (!authUser || needsAuth) return;
+    const detail = formatReferenceActivityDetail(card.projectId, card.order, card.title.en);
+    void recordActivity(authUser, 'viewed_reference', detail).catch(() => undefined);
+  };
+
   const handleOpenProject = (projectId: ProjectId | 'ALL') => {
     setSelectedProject(projectId);
     setActiveView('library');
+    logProjectView(projectId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -457,8 +483,16 @@ export default function App() {
       ...prev,
       coveredIds: toggleStringInList(prev.coveredIds, id),
     }));
-    if (isBecomingCovered && authUser && !needsAuth) {
-      void recordActivity(authUser, 'covered_reference', id).catch(() => undefined);
+    if (authUser && !needsAuth) {
+      const card = catalogue.find((item) => item.id === id);
+      const detail = card
+        ? formatReferenceActivityDetail(card.projectId, card.order, card.title.en)
+        : id;
+      void recordActivity(
+        authUser,
+        isBecomingCovered ? 'covered_reference' : 'uncovered_reference',
+        detail
+      ).catch(() => undefined);
     }
   };
 
@@ -704,14 +738,17 @@ export default function App() {
             coveredIds={coveredSet}
             favoriteIds={favoriteSet}
             canEdit={canEdit}
-            onSelectProject={setSelectedProject}
+            onSelectProject={(projectId) => {
+              setSelectedProject(projectId);
+              logProjectView(projectId);
+            }}
             onSearchChange={setSearchQuery}
             onCategoryChange={setCategoryFilter}
             onOrientationChange={setOrientationFilter}
             onStatusChange={setStatusFilter}
             onResetFilters={handleResetFilters}
             onResetChecklist={handleResetChecklist}
-            onOpenCard={(card) => setLightboxCardId(card.id)}
+            onOpenCard={logReferenceView}
             onToggleCovered={handleToggleCovered}
             onToggleFavorite={handleToggleFavorite}
             onPrintGuide={() => window.print()}

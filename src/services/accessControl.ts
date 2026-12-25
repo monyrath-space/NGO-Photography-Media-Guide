@@ -39,7 +39,14 @@ import {
   retryTransientFirestoreRead,
   sanitizeActivityText,
 } from '../utils/firestoreResilience';
+import {
+  ActivityAction,
+  buildActivityThrottleKey,
+  pruneThrottleMap,
+} from '../utils/activityLog';
 import { db } from './googleAuth';
+
+export type { ActivityAction };
 
 const SHARED_USERS_COLLECTION = 'hubSharedUsers';
 const ACTIVITY_COLLECTION = 'hubActivity';
@@ -47,16 +54,9 @@ const OWNER_LIST_CACHE_TTL_MS = 2 * 60 * 1000;
 const SHARED_USERS_PAGE_SIZE = 50;
 const ACTIVITY_PAGE_SIZE = 25;
 const ACTIVITY_DELTA_LIMIT = 25;
-const ACTIVITY_THROTTLE_KEY = 'ngo-photo-guide-activity-throttle-v1';
+const ACTIVITY_THROTTLE_KEY = 'ngo-photo-guide-activity-throttle-v2';
 const ACCESS_GRANT_CACHE_KEY = 'ngo-photo-guide-access-grants-v1';
 const WRITE_CIRCUIT_KEY = 'ngo-photo-guide-write-circuit-v1';
-
-export type ActivityAction =
-  | 'signed_in'
-  | 'opened_view'
-  | 'covered_reference'
-  | 'shared_user'
-  | 'revoked_user';
 
 export interface SharedUser {
   email: string;
@@ -104,10 +104,13 @@ let activityDeltaInFlight: Promise<ActivityPage> | null = null;
 let memoryWriteCircuitUntil = 0;
 
 const activityThrottleMs: Record<ActivityAction, number> = {
-  // Viewer writes also trigger one security-rule `exists()` read, so keep these strongly throttled.
-  signed_in: 12 * 60 * 60 * 1000,
-  opened_view: 30 * 60 * 1000,
-  covered_reference: 60 * 60 * 1000,
+  // Viewer writes also trigger one security-rule `exists()` read, so throttle repeat hits per item.
+  signed_in: 6 * 60 * 60 * 1000,
+  opened_view: 15 * 60 * 1000,
+  viewed_project: 30 * 60 * 1000,
+  viewed_reference: 30 * 60 * 1000,
+  covered_reference: 15 * 60 * 1000,
+  uncovered_reference: 15 * 60 * 1000,
   // Owner access mutations are rare and remain individually auditable.
   shared_user: 0,
   revoked_user: 0,
@@ -195,21 +198,18 @@ function readActivityThrottle(): Record<string, number> {
   return readJsonStorage<Record<string, number>>(ACTIVITY_THROTTLE_KEY, {});
 }
 
-function activityThrottleKey(email: string, action: ActivityAction): string {
-  return `${email}:${action}`;
-}
-
-function isActivityThrottled(email: string, action: ActivityAction): boolean {
+function isActivityThrottled(email: string, action: ActivityAction, detail: string | null): boolean {
   const interval = activityThrottleMs[action];
   if (!interval) return false;
-  const lastRecorded = readActivityThrottle()[activityThrottleKey(email, action)] ?? 0;
+  const key = buildActivityThrottleKey(email, action, detail);
+  const lastRecorded = readActivityThrottle()[key] ?? 0;
   return Date.now() - lastRecorded < interval;
 }
 
-function markActivityRecorded(email: string, action: ActivityAction): void {
+function markActivityRecorded(email: string, action: ActivityAction, detail: string | null): void {
   const stored = readActivityThrottle();
-  stored[activityThrottleKey(email, action)] = Date.now();
-  writeJsonStorage(ACTIVITY_THROTTLE_KEY, stored);
+  stored[buildActivityThrottleKey(email, action, detail)] = Date.now();
+  writeJsonStorage(ACTIVITY_THROTTLE_KEY, pruneThrottleMap(stored));
 }
 
 async function getDocumentWithCachedFallback(reference: ReturnType<typeof doc>) {
@@ -410,10 +410,11 @@ export async function recordActivity(
   detail: string | null = null
 ): Promise<boolean> {
   const email = requireVerifiedEmail(user);
+  const safeDetail = sanitizeActivityText(detail, DEFAULT_ACTIVITY_MAX_DETAIL_LENGTH);
   if (
     !isOnline() ||
     isCircuitBreakerOpen(getWriteCircuitUntil()) ||
-    isActivityThrottled(email, action)
+    isActivityThrottled(email, action, safeDetail)
   ) {
     return false;
   }
@@ -424,10 +425,10 @@ export async function recordActivity(
       userId: user.uid,
       displayName: sanitizeActivityText(user.displayName, DEFAULT_DISPLAY_NAME_MAX_LENGTH) ?? '',
       action,
-      detail: sanitizeActivityText(detail, DEFAULT_ACTIVITY_MAX_DETAIL_LENGTH),
+      detail: safeDetail,
       occurredAt: serverTimestamp(),
     });
-    markActivityRecorded(email, action);
+    markActivityRecorded(email, action, safeDetail);
     return true;
   } catch (error) {
     // Never retry writes automatically: a retry wastes quota and risks duplicate entries.
