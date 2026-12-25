@@ -553,7 +553,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={isKm ? 'Google Drive និងការចែករំលែក' : 'Google Drive & Sharing'}
-      className="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      className="no-print animate-modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           if (isBusy) {
@@ -564,7 +564,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
         }
       }}
     >
-      <div className="bg-white border border-[#E4E2DC] rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="animate-modal-panel glass-modal rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-[#E4E2DC] flex items-center justify-between gap-4 bg-[#FAFAF8]">
           <div className="flex items-center gap-3 min-w-0">

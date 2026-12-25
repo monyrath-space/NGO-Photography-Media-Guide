@@ -88,14 +88,14 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={card.title[language]}
-      className="no-print fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 lg:p-6"
+      className="no-print animate-modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 lg:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
         }
       }}
     >
-      <div className="bg-white rounded-xl overflow-hidden w-full max-w-6xl max-h-[94vh] flex flex-col lg:flex-row shadow-2xl">
+      <div className="animate-modal-panel glass-modal rounded-2xl overflow-hidden w-full max-w-6xl max-h-[94vh] flex flex-col lg:flex-row">
         {/* Visual Preview Area (~65-70% desktop width) */}
         <div
           data-protected-image="true"

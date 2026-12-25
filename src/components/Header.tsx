@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, FolderSync, LayoutDashboard, LogOut, Menu, Shield, UserRoundCheck, X } from 'lucide-react';
+import { ChevronDown, FolderSync, LayoutDashboard, LogOut, Menu, Moon, Shield, Sun, UserRoundCheck, X } from 'lucide-react';
 import { ActiveView, Language } from '../types/hub';
 import { UI_COPY } from '../data/translations';
 import { AccessRole, getRoleLabel } from '../utils/authAccess';
+import { ThemeMode } from '../utils/theme';
 import { BrandMark } from './BrandMark';
 
 interface HeaderUser {
@@ -15,9 +16,11 @@ interface HeaderUser {
 interface HeaderProps {
   activeView: ActiveView;
   language: Language;
+  theme: ThemeMode;
   user: HeaderUser;
   onNavigate: (view: ActiveView) => void;
   onToggleLanguage: () => void;
+  onToggleTheme: () => void;
   onOpenAccess: () => void;
   onOpenDrive: () => void;
   onSignOut: () => void;
@@ -26,9 +29,11 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   activeView,
   language,
+  theme,
   user,
   onNavigate,
   onToggleLanguage,
+  onToggleTheme,
   onOpenAccess,
   onOpenDrive,
   onSignOut,
@@ -67,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
     .toUpperCase();
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-[#FAFAF8]/95 backdrop-blur-sm border-b border-[#E4E2DC]">
+    <header className="no-print sticky top-0 z-40 glass-nav">
       {/* Strict 3-zone Top Bar Contract */}
       <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 min-h-16 py-2 flex flex-wrap items-center justify-between gap-4">
         {/* Zone 1: Brand mark and wordmark */}
@@ -101,13 +106,36 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Language toggle + compact account menu + mobile drawer */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Theme toggle + Language toggle + compact account menu + mobile drawer */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={
+              theme === 'dark'
+                ? isKm
+                  ? 'ប្ដូរទៅផ្ទៃភ្លឺ'
+                  : 'Switch to light mode'
+                : isKm
+                  ? 'ប្ដូរទៅផ្ទៃងងឹត'
+                  : 'Switch to dark mode'
+            }
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            className="glass-btn w-9 h-9 rounded-lg inline-flex items-center justify-center text-[#141413] cursor-pointer shrink-0"
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 text-[#E5AD6A]" />
+            ) : (
+              <Moon className="w-4 h-4 text-[#0F5C5C]" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onToggleLanguage}
             aria-label={language === 'en' ? 'Switch language to Khmer' : 'Switch language to English'}
-            className="px-3.5 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="glass-btn-primary px-3.5 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copy.langToggle}
           </button>
@@ -118,14 +146,14 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setAccountOpen((prev) => !prev)}
               aria-expanded={accountOpen}
               aria-label={isKm ? 'គណនី' : 'Account menu'}
-              className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-md border border-[#E4E2DC] bg-white hover:bg-[#F2F1EC] transition-colors cursor-pointer"
+              className="glass-btn flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-lg cursor-pointer"
             >
               {user.photoURL ? (
                 <img
                   src={user.photoURL}
                   alt=""
                   referrerPolicy="no-referrer"
-                  className="w-6 h-6 rounded-full object-cover"
+                  className="w-6 h-6 rounded-full object-cover ring-1 ring-black/10"
                 />
               ) : (
                 <span className="w-6 h-6 rounded-full bg-[#EEF5F5] text-[#0F5C5C] text-xs font-semibold flex items-center justify-center">
@@ -141,11 +169,15 @@ export const Header: React.FC<HeaderProps> = ({
                     ? 'មើលតែប៉ុណ្ណោះ'
                     : 'Viewer'}
               </span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#5A5851]" />
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-[#5A5851] transition-transform duration-200 ${
+                  accountOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
 
             {accountOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-white border border-[#E4E2DC] rounded-xl shadow-lg py-2 z-50">
+              <div className="animate-menu-in glass-modal absolute right-0 mt-2 w-64 rounded-xl py-2 z-50">
                 <div className="px-4 py-2.5 border-b border-[#E4E2DC] space-y-1">
                   <p className="text-xs font-semibold text-[#141413] truncate">
                     {user.displayName || user.email || 'Google User'}
@@ -230,7 +262,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {mobileOpen && (
         <nav
-          className="md:hidden border-t border-[#E4E2DC] bg-[#FAFAF8] px-4 py-3 flex flex-col gap-1"
+          className="animate-fade-in-up md:hidden border-t border-[#E4E2DC] glass-panel border-x-0 border-b-0 px-4 py-3 flex flex-col gap-1"
           aria-label="Mobile navigation"
         >
           {navItems.map((item) => {

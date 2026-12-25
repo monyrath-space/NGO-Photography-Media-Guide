@@ -61,7 +61,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         <button
           type="button"
           onClick={onOpenMainGuide}
-          className="px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] transition-colors inline-flex items-center gap-2 whitespace-nowrap self-start lg:self-auto cursor-pointer"
+          className="glass-btn-primary px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-2 whitespace-nowrap self-start lg:self-auto cursor-pointer"
         >
           <LayoutGrid className="w-4 h-4" />
           <span>{isKm ? 'មើលគេហទំព័រមេ' : 'Open Main Guide'}</span>
@@ -70,7 +70,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Local Catalogue Snapshot (zero Firestore reads) */}
       <section
-        className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-6 border-b border-[#E4E2DC]"
+        className="glass-panel rounded-2xl grid grid-cols-2 lg:grid-cols-4 gap-6 px-6 py-6 sm:px-8"
         aria-label={isKm ? 'សង្ខេបមាតិកា' : 'Content overview'}
       >
         <div>
@@ -112,7 +112,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenAdminStudio('edit')}
-          className="text-left bg-white border border-[#E4E2DC] rounded-xl p-6 hover:border-[#0F5C5C]/60 transition-colors flex flex-col justify-between gap-5 cursor-pointer group"
+          className="glass-card text-left rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer group"
         >
           <div className="space-y-3">
             <Wrench className="w-5 h-5 text-[#0F5C5C]" />
@@ -136,7 +136,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         <button
           type="button"
           onClick={onOpenAccess}
-          className="text-left bg-white border border-[#E4E2DC] rounded-xl p-6 hover:border-[#0F5C5C]/60 transition-colors flex flex-col justify-between gap-5 cursor-pointer group"
+          className="glass-card text-left rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer group"
         >
           <div className="space-y-3">
             <UserRoundCheck className="w-5 h-5 text-[#0F5C5C]" />
@@ -160,7 +160,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         <button
           type="button"
           onClick={onOpenDrive}
-          className="text-left bg-white border border-[#E4E2DC] rounded-xl p-6 hover:border-[#0F5C5C]/60 transition-colors flex flex-col justify-between gap-5 cursor-pointer group"
+          className="glass-card text-left rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer group"
         >
           <div className="space-y-3">
             <FolderSync className="w-5 h-5 text-[#0F5C5C]" />
@@ -205,7 +205,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 key={project.id}
                 type="button"
                 onClick={() => onOpenProject(project.id)}
-                className="text-left bg-white border border-[#E4E2DC] rounded-xl px-4 py-3.5 hover:border-[#0F5C5C]/50 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                className="glass-card text-left rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[#141413] truncate">

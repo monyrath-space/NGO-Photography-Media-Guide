@@ -34,12 +34,12 @@ export const LegalModal: React.FC<LegalModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="legal-modal-title"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      className="animate-modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl max-h-[88vh] bg-white border border-[#E4E2DC] rounded-2xl shadow-xl flex flex-col overflow-hidden">
+      <div className="animate-modal-panel glass-modal w-full max-w-2xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden">
         <div className="px-5 sm:px-6 py-4 border-b border-[#E4E2DC] bg-[#FAFAF8] flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             {isPrivacy ? (

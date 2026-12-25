@@ -343,14 +343,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={copy.adminTitle}
-      className="no-print fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      className="no-print animate-modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
         }
       }}
     >
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="animate-modal-panel glass-modal rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Top bar */}
         <div className="px-6 py-4 border-b border-[#E4E2DC] flex items-center justify-between gap-4">
           <h2 className="font-display text-xl font-semibold text-[#141413]">

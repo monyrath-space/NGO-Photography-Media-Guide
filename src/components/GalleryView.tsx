@@ -138,7 +138,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <button
                 type="button"
                 onClick={onPrintGuide}
-                className="px-4 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>{copy.printGuide}</span>
@@ -147,7 +147,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenDrive}
-                className="px-4 py-2 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="glass-btn px-4 py-2 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border-[#CFE0E0] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <FolderSync className="w-3.5 h-3.5" />
                 <span>Google Drive</span>
@@ -156,14 +156,14 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAdmin(selectedProject === 'FEP' ? 'lessons' : 'edit')}
-                className="px-4 py-2 text-xs font-medium text-white bg-[#0F5C5C] rounded-md hover:bg-[#0A4646] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="glass-btn-primary px-4 py-2 text-xs font-medium text-white bg-[#0F5C5C] rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Wrench className="w-3.5 h-3.5" />
                 <span>{copy.adminStudio}</span>
               </button>
             </>
           ) : (
-            <span className="px-3 py-2 text-xs font-medium text-[#5A5851] bg-[#F2F1EC] border border-[#E4E2DC] rounded-md inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span className="glass-panel px-3 py-2 text-xs font-medium text-[#5A5851] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap">
               <Lock className="w-3.5 h-3.5" />
               <span>
                 {language === 'km'
@@ -178,7 +178,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
       {/* Project filter tabs wrap on small screens and stay compact on wider screens */}
       <div className="pb-1">
         <div
-          className="flex w-full flex-wrap items-center gap-1 p-1 bg-[#F2F1EC] rounded-lg sm:inline-flex sm:w-auto"
+          className="glass-panel flex w-full flex-wrap items-center gap-1 p-1 rounded-xl sm:inline-flex sm:w-auto"
           role="tablist"
           aria-label="Filter by project"
         >
@@ -246,7 +246,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={copy.searchPlaceholder}
             aria-label={copy.searchPlaceholder}
-            className="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-md text-[#141413] placeholder:text-[#86837A]"
+            className="glass-input w-full pl-9 pr-3 py-2.5 text-sm rounded-lg placeholder:text-[#86837A]"
           />
         </div>
 
@@ -255,7 +255,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             value={categoryFilter}
             onChange={(e) => onCategoryChange(e.target.value as ShotCategory | 'ALL')}
             aria-label={copy.categoryAll}
-            className="w-full px-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-md text-[#141413]"
+            className="glass-input w-full px-3 py-2.5 text-sm rounded-lg"
           >
             <option value="ALL">{copy.categoryAll}</option>
             {CATEGORIES.map((cat) => (
@@ -271,7 +271,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             value={orientationFilter}
             onChange={(e) => onOrientationChange(e.target.value as Orientation | 'ALL')}
             aria-label={copy.orientationAll}
-            className="w-full px-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-md text-[#141413]"
+            className="glass-input w-full px-3 py-2.5 text-sm rounded-lg"
           >
             <option value="ALL">{copy.orientationAll}</option>
             <option value="landscape">{copy.orientationLandscape}</option>
@@ -284,7 +284,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             value={statusFilter}
             onChange={(e) => onStatusChange(e.target.value as StatusFilter)}
             aria-label={copy.statusAll}
-            className="w-full px-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-md text-[#141413]"
+            className="glass-input w-full px-3 py-2.5 text-sm rounded-lg"
           >
             <option value="all">{copy.statusAll}</option>
             <option value="has_photo">{copy.statusHasPhoto}</option>
@@ -339,7 +339,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
 
       {/* Photo-dominant responsive grid */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-[#E4E2DC] rounded-xl py-16 px-6 text-center space-y-3">
+        <div className="glass-panel rounded-2xl py-16 px-6 text-center space-y-3">
           <p className="font-display text-xl font-semibold text-[#141413]">
             {copy.emptyTitle}
           </p>
@@ -347,7 +347,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-2 px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] transition-colors cursor-pointer"
+            className="glass-btn-primary mt-2 px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] cursor-pointer"
           >
             {copy.resetFilters}
           </button>
@@ -376,7 +376,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
           <button
             type="button"
             onClick={() => setVisibleCardCount((count) => count + CARDS_PER_PAGE)}
-            className="px-5 py-2.5 text-sm font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] transition-colors cursor-pointer"
+            className="glass-btn px-5 py-2.5 text-sm font-medium text-[#0F5C5C] bg-[#EEF5F5] border-[#CFE0E0] rounded-lg cursor-pointer"
           >
             {language === 'km'
               ? `បង្ហាញបន្ថែម (${filtered.length - visibleCards.length})`

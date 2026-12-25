@@ -32,7 +32,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
   const visualAspectRatio = card.projectId === 'THC' ? 'aspect-[3/4]' : 'aspect-[4/3]';
 
   return (
-    <article className="group bg-white border border-[#E4E2DC] rounded-xl overflow-hidden flex flex-col hover:border-[#0F5C5C]/50 transition-colors">
+    <article className="group glass-card rounded-2xl overflow-hidden flex flex-col">
       {/* ~80% Visual Frame — clickable for full-screen high-res preview */}
       <button
         type="button"
@@ -41,7 +41,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
         onDragStart={(e) => e.preventDefault()}
         data-protected-image="true"
         aria-label={`${copy.viewFull}: ${card.title[language]}`}
-        className={`relative ${visualAspectRatio} w-full overflow-hidden bg-[#F2F1EC] cursor-pointer block text-left select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
+        className={`relative ${visualAspectRatio} w-full overflow-hidden bg-[#F2F1EC] border-b border-[#E4E2DC] cursor-pointer block text-left select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
       >
         {hasRealImage ? (
           <>
@@ -75,7 +75,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
         )}
 
         {/* Quiet expand affordance on hover */}
-        <span className="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-md bg-black/55 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="absolute bottom-2.5 right-2.5 z-[2] w-7 h-7 rounded-lg bg-black/55 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           <Maximize2 className="w-3.5 h-3.5" />
         </span>
       </button>

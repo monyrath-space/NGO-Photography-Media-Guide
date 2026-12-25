@@ -69,7 +69,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenProject('ALL')}
-              className="px-6 py-3 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+              className="glass-btn-primary px-6 py-3 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
             >
               <span>{copy.heroPrimaryCta}</span>
               <ArrowRight className="w-4 h-4" />
@@ -78,7 +78,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={onOpenGuide}
-              className="px-5 py-3 text-sm font-medium text-[#141413] border border-[#E4E2DC] bg-white rounded-md hover:bg-[#F2F1EC] transition-colors whitespace-nowrap cursor-pointer"
+              className="glass-btn px-5 py-3 text-sm font-medium text-[#141413] rounded-lg whitespace-nowrap cursor-pointer"
             >
               {copy.heroSecondaryCta}
             </button>
@@ -90,7 +90,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           data-protected-image="true"
           onContextMenu={(e) => e.preventDefault()}
           onDragStart={(e) => e.preventDefault()}
-          className="lg:col-span-6 relative rounded-xl overflow-hidden bg-[#E7E4DC] min-h-[300px] lg:min-h-[420px] select-none"
+          className="lg:col-span-6 photo-frame relative rounded-2xl overflow-hidden bg-[#E7E4DC] min-h-[300px] lg:min-h-[420px] select-none"
         >
           {heroImage && !heroImgFailed ? (
             <img
@@ -123,9 +123,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* Full-width 4-column unboxed stat strip */}
+      {/* Full-width 4-column frosted summary strip */}
       <section
-        className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-7 border-y border-[#E4E2DC]"
+        className="glass-panel rounded-2xl grid grid-cols-2 lg:grid-cols-4 gap-6 px-6 py-6 sm:px-8 sm:py-7"
         aria-label="Library summary"
       >
         <div>
@@ -188,7 +188,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 key={project.id}
                 type="button"
                 onClick={() => onOpenProject(project.id)}
-                className="group text-left bg-white border border-[#E4E2DC] rounded-xl overflow-hidden hover:border-[#0F5C5C]/60 transition-colors flex flex-col cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="group glass-card text-left rounded-2xl overflow-hidden flex flex-col cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {/* Media frame (~78% visual weight) */}
                 <div
@@ -272,8 +272,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* Quiet Safeguarding & Reference Notice (no thick left border) */}
-      <section className="bg-[#F2F1EC] border border-[#E4E2DC] rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      {/* Quiet Safeguarding & Reference Notice */}
+      <section className="glass-panel rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="flex items-start gap-4 max-w-3xl">
           <ShieldCheck className="w-5 h-5 text-[#9C5918] shrink-0 mt-0.5" />
           <div className="space-y-1">
@@ -288,7 +288,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={onOpenEthics}
-          className="px-4 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#FAFAF8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
           {copy.navEthics}
         </button>

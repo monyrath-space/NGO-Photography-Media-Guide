@@ -10,11 +10,14 @@ import {
   Lock,
   LogOut,
   Mail,
+  Moon,
   RefreshCw,
   Send,
   ShieldCheck,
+  Sun,
 } from 'lucide-react';
 import { Language } from '../types/hub';
+import { ThemeMode } from '../utils/theme';
 import {
   MAX_REQUEST_NOTE_LENGTH,
   validateEmailField,
@@ -41,6 +44,7 @@ export interface AccessRequestViewState {
 
 export interface SignedOutScreenProps {
   language: Language;
+  theme: ThemeMode;
   isSigningIn: boolean;
   notice: string | null;
   noticeTone?: 'warning' | 'success' | 'info';
@@ -53,6 +57,7 @@ export interface SignedOutScreenProps {
   onResendVerification?: () => Promise<void>;
   onClearNotice: () => void;
   onToggleLanguage: () => void;
+  onToggleTheme: () => void;
 }
 
 const HERO_IMAGE_PATH = 'src/assets/images/aoc_wap_clean_water_1797770244879.jpg';
@@ -63,8 +68,8 @@ function resolveHeroImageUrl(): string {
 }
 
 export const AuthLoadingScreen: React.FC<{ language: Language }> = ({ language }) => (
-  <div className="min-h-[100dvh] w-full bg-[#FAFAF8] text-[#141413] flex items-center justify-center p-4 sm:p-6">
-    <div className="flex flex-col items-center gap-3.5 text-center">
+  <div className="min-h-[100dvh] w-full ambient-canvas flex items-center justify-center p-4 sm:p-6">
+    <div className="glass-panel rounded-2xl px-8 py-7 flex flex-col items-center gap-3.5 text-center animate-fade-in-up">
       <BrandMark className="w-10 h-10" />
       <div className="flex items-center gap-2 text-sm text-[#5A5851]">
         <Loader2 className="w-4 h-4 text-[#0F5C5C] animate-spin" />
@@ -78,6 +83,7 @@ export const AuthLoadingScreen: React.FC<{ language: Language }> = ({ language }
 
 export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
   language,
+  theme,
   isSigningIn,
   notice,
   noticeTone = 'warning',
@@ -90,6 +96,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
   onResendVerification,
   onClearNotice,
   onToggleLanguage,
+  onToggleTheme,
 }) => {
   const isKm = language === 'km';
   const [mode, setMode] = useState<AuthMode>('signin');
@@ -168,9 +175,9 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
     : 'NGO Photography and Media Guide';
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#FAFAF8] text-[#141413] flex flex-col">
-      {/* Clean top bar with brand logo and language toggle */}
-      <header className="w-full border-b border-[#E4E2DC] bg-[#FAFAF8]/95 backdrop-blur-xs">
+    <div className="min-h-[100dvh] w-full ambient-canvas flex flex-col transition-colors duration-200">
+      {/* Frosted glass top bar with logo, theme toggle, and language toggle */}
+      <header className="w-full glass-nav sticky top-0 z-30">
         <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 min-h-16 py-2.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandMark className="w-8 h-8 shrink-0" />
@@ -179,53 +186,78 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
             </span>
           </div>
 
-          <div
-            className="inline-flex items-center gap-0.5 p-0.5 bg-[#F2F1EC] border border-[#E4E2DC] rounded-md shrink-0"
-            role="group"
-            aria-label={isKm ? 'ជ្រើសរើសភាសា' : 'Language selector'}
-          >
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                if (language !== 'en') onToggleLanguage();
-              }}
-              aria-pressed={language === 'en'}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[5px] transition-colors cursor-pointer whitespace-nowrap min-h-[34px] ${
-                language === 'en'
-                  ? 'bg-white text-[#141413] shadow-xs'
-                  : 'text-[#5A5851] hover:text-[#141413]'
-              }`}
+              onClick={onToggleTheme}
+              aria-label={
+                theme === 'dark'
+                  ? isKm
+                    ? 'ប្ដូរទៅផ្ទៃភ្លឺ'
+                    : 'Switch to light mode'
+                  : isKm
+                    ? 'ប្ដូរទៅផ្ទៃងងឹត'
+                    : 'Switch to dark mode'
+              }
+              aria-pressed={theme === 'dark'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="glass-btn w-9 h-9 rounded-lg inline-flex items-center justify-center text-[#141413] cursor-pointer shrink-0"
             >
-              EN
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-[#E5AD6A]" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#0F5C5C]" />
+              )}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (language !== 'km') onToggleLanguage();
-              }}
-              aria-pressed={language === 'km'}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[5px] transition-colors cursor-pointer whitespace-nowrap min-h-[34px] ${
-                language === 'km'
-                  ? 'bg-white text-[#141413] shadow-xs'
-                  : 'text-[#5A5851] hover:text-[#141413]'
-              }`}
+
+            <div
+              className="inline-flex items-center gap-0.5 p-0.5 bg-[#F2F1EC] border border-[#E4E2DC] rounded-lg shrink-0"
+              role="group"
+              aria-label={isKm ? 'ជ្រើសរើសភាសា' : 'Language selector'}
             >
-              ខ្មែរ
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (language !== 'en') onToggleLanguage();
+                }}
+                aria-pressed={language === 'en'}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all cursor-pointer whitespace-nowrap min-h-[34px] ${
+                  language === 'en'
+                    ? 'bg-white text-[#141413] shadow-sm'
+                    : 'text-[#5A5851] hover:text-[#141413]'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (language !== 'km') onToggleLanguage();
+                }}
+                aria-pressed={language === 'km'}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all cursor-pointer whitespace-nowrap min-h-[34px] ${
+                  language === 'km'
+                    ? 'bg-white text-[#141413] shadow-sm'
+                    : 'text-[#5A5851] hover:text-[#141413]'
+                }`}
+              >
+                ខ្មែរ
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Editorial split-screen authentication experience */}
+      {/* Editorial split-screen glassmorphism authentication experience */}
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-6 sm:py-10 lg:py-12 flex items-center justify-center">
-        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
+        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch animate-fade-in-up">
           {/* Visual & Welcome Panel */}
           <section
             aria-label={isKm ? 'សារស្វាគមន៍' : 'Welcome'}
             data-protected-image="true"
             onContextMenu={(e) => e.preventDefault()}
             onDragStart={(e) => e.preventDefault()}
-            className="lg:col-span-6 relative rounded-2xl overflow-hidden bg-[#163434] text-white min-h-[260px] sm:min-h-[300px] lg:min-h-[600px] flex flex-col justify-between p-6 sm:p-8 lg:p-10 select-none"
+            className="lg:col-span-6 photo-frame relative rounded-2xl overflow-hidden bg-[#163434] text-white min-h-[260px] sm:min-h-[300px] lg:min-h-[600px] flex flex-col justify-between p-6 sm:p-8 lg:p-10 select-none"
           >
             {!heroImgFailed ? (
               <img
@@ -320,7 +352,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                     ? 'ចូលគណនី'
                     : 'Sign in'
             }
-            className="lg:col-span-6 bg-white border border-[#E4E2DC] rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-center"
+            className="lg:col-span-6 glass-panel rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-center"
           >
             <div className="w-full max-w-md mx-auto space-y-6 transition-opacity duration-200">
               {accessRequest ? (
@@ -425,14 +457,14 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                             ? 'ឧ. ក្រុមការងារ ឬគម្រោងដែលអ្នកត្រូវការ…'
                             : 'Share your team or project so we can review quickly…'
                         }
-                        className="w-full px-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors resize-none"
+                        className="glass-input w-full px-3 py-2.5 text-sm rounded-lg placeholder:text-[#86837A] resize-none"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={accessRequest.isSubmitting || accessRequest.isChecking}
-                      className="w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+                      className="glass-btn-primary w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
                     >
                       {accessRequest.isSubmitting ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -624,7 +656,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="name@example.com"
-                            className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
+                            className="glass-input w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm rounded-lg placeholder:text-[#86837A]"
                             required
                           />
                         </div>
@@ -655,7 +687,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder={isKm ? 'បញ្ចូលពាក្យសម្ងាត់របស់អ្នក' : 'Enter your password'}
-                            className="w-full min-h-[44px] pl-9 pr-11 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
+                            className="glass-input w-full min-h-[44px] pl-9 pr-11 py-2.5 text-sm rounded-lg placeholder:text-[#86837A]"
                             required
                           />
                           <button
@@ -681,7 +713,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                       <button
                         type="submit"
                         disabled={isSigningIn}
-                        className="w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+                        className="glass-btn-primary w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
                       >
                         {isSigningIn && <Loader2 className="w-4 h-4 animate-spin" />}
                         <span>
@@ -740,7 +772,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="name@example.com"
-                                className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
+                                className="glass-input w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm rounded-lg placeholder:text-[#86837A]"
                                 required
                               />
                             </div>
@@ -749,7 +781,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                           <button
                             type="submit"
                             disabled={isSigningIn}
-                            className="w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+                            className="glass-btn-primary w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
                           >
                             {isSigningIn && <Loader2 className="w-4 h-4 animate-spin" />}
                             <span>
@@ -801,8 +833,8 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
         </div>
       </main>
 
-      {/* Quiet minimal footer */}
-      <footer className="border-t border-[#E4E2DC] bg-[#FAFAF8]">
+      {/* Quiet minimal frosted footer */}
+      <footer className="glass-nav border-b-0 border-t border-[#E4E2DC]">
         <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5A5851]">
           <p>{brandName}</p>
           <div className="flex items-center gap-4">

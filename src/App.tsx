@@ -74,8 +74,24 @@ import {
 import { AuthLoadingScreen, SignedOutScreen } from './components/SignedOutScreen';
 import { GoogleDriveModal } from './components/GoogleDriveModal';
 import { AccessManagementModal } from './components/AccessManagementModal';
+import {
+  THEME_STORAGE_KEY,
+  ThemeMode,
+  applyThemeToDocument,
+  resolveInitialTheme,
+  toggleTheme,
+} from './utils/theme';
 
 const STORAGE_KEY = 'aoc-visual-photo-hub-v1';
+
+function loadInitialTheme(): ThemeMode {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return resolveInitialTheme(stored);
+  } catch {
+    return 'light';
+  }
+}
 
 function loadInitialState(): HubPersistedState {
   try {
@@ -90,6 +106,7 @@ function loadInitialState(): HubPersistedState {
 
 export default function App() {
   const [state, setState] = useState<HubPersistedState>(() => loadInitialState());
+  const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [uploadedImages, setUploadedImages] = useState<Record<string, string>>({});
 
   // View & filter state
@@ -388,6 +405,16 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = state.language;
   }, [state.language]);
+
+  // Sync light/dark theme token and persist preference locally
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage quota exceptions
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (!authUser || needsAuth) return;
@@ -803,6 +830,8 @@ export default function App() {
       language: prev.language === 'en' ? 'km' : 'en',
     }));
 
+  const handleToggleTheme = () => setTheme((prev) => toggleTheme(prev));
+
   if (isCheckingAuth) {
     return <AuthLoadingScreen language={state.language} />;
   }
@@ -832,6 +861,7 @@ export default function App() {
     return (
       <SignedOutScreen
         language={state.language}
+        theme={theme}
         isSigningIn={isSigningIn}
         notice={authNotice}
         noticeTone={authNoticeTone}
@@ -847,15 +877,17 @@ export default function App() {
           setPendingVerificationUser(null);
         }}
         onToggleLanguage={handleToggleLanguage}
+        onToggleTheme={handleToggleTheme}
       />
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#141413]">
+    <div className="min-h-screen flex flex-col ambient-canvas transition-colors duration-200">
       <Header
         activeView={activeView}
         language={state.language}
+        theme={theme}
         user={{
           displayName: authUser.displayName,
           email: authUser.email,
@@ -867,6 +899,7 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onToggleLanguage={handleToggleLanguage}
+        onToggleTheme={handleToggleTheme}
         onOpenAccess={() => {
           if (canEdit) setAccessModalOpen(true);
         }}
@@ -877,6 +910,7 @@ export default function App() {
       />
 
       <main className="no-print flex-1">
+        <div key={activeView} className="animate-fade-in-up">
         {canEdit && activeView === 'admin' && (
           <AdminDashboardView
             language={state.language}
@@ -966,10 +1000,11 @@ export default function App() {
             onToggleConsentCheck={handleToggleConsentCheck}
           />
         )}
+        </div>
       </main>
 
-      {/* Clean quiet footer */}
-      <footer className="no-print border-t border-[#E4E2DC] bg-[#FAFAF8] mt-16">
+      {/* Clean quiet frosted footer */}
+      <footer className="no-print glass-nav border-b-0 border-t border-[#E4E2DC] mt-16">
         <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#5A5851]">
           <p className="font-medium text-[#141413]">{copy.footerOrg}</p>
           <p>{copy.footerMessage}</p>
@@ -992,7 +1027,7 @@ export default function App() {
       {protectionToast && (
         <div
           role="status"
-          className="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] rounded-lg bg-[#141413] text-white px-4 py-2.5 text-xs font-medium shadow-lg max-w-[92vw] text-center"
+          className="no-print animate-fade-in-up fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] rounded-xl bg-[#141413]/92 backdrop-blur-md border border-white/15 text-white px-4 py-2.5 text-xs font-medium shadow-2xl max-w-[92vw] text-center"
         >
           {protectionToast}
         </div>

@@ -35,7 +35,7 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
         {ETHICS_PRINCIPLES.map((principle) => (
           <article
             key={principle.id}
-            className="bg-white border border-[#E4E2DC] rounded-xl p-6 space-y-3 flex flex-col justify-between"
+            className="glass-card rounded-2xl p-6 space-y-3 flex flex-col justify-between"
           >
             <div className="space-y-2.5">
               <p className="font-mono text-xs tabular-nums text-[#0F5C5C]">
@@ -56,7 +56,7 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
       </section>
 
       {/* Interactive Pre-Shoot Consent Checklist */}
-      <section className="bg-white border border-[#E4E2DC] rounded-xl p-6 sm:p-8 space-y-6">
+      <section className="glass-panel rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-display text-2xl font-semibold text-[#141413]">
@@ -68,7 +68,7 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="px-4 py-2 text-xs font-medium text-[#141413] bg-[#FAFAF8] border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+              className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>{copy.printGuide}</span>
@@ -115,7 +115,7 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
       </section>
 
       {/* AI Sample Reference Notice */}
-      <section className="bg-[#FBF6F0] border border-[#EADBC8] rounded-xl p-6 flex items-start gap-4">
+      <section className="glass-panel bg-[#FBF6F0] border-[#EADBC8] rounded-2xl p-6 flex items-start gap-4">
         <ShieldCheck className="w-5 h-5 text-[#9C5918] shrink-0 mt-0.5" />
         <div className="space-y-1">
           <h2 className="text-sm font-semibold text-[#9C5918]">{copy.ethicsNoticeTitle}</h2>

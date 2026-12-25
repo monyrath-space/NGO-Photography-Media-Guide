@@ -50,10 +50,10 @@ function GuideReferenceModal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="no-print fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      className="no-print animate-modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
     >
-      <div className="w-full max-w-6xl max-h-[94vh] overflow-y-auto bg-white rounded-xl shadow-2xl">
-        <div className="sticky top-0 z-10 bg-white border-b border-[#E4E2DC] px-5 py-4 flex items-start justify-between gap-4">
+      <div className="animate-modal-panel glass-modal w-full max-w-6xl max-h-[94vh] overflow-y-auto rounded-2xl">
+        <div className="sticky top-0 z-10 glass-nav px-5 py-4 flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-[#0F5C5C]">
               {isKm ? 'រូបភាពគំរូ AI' : 'AI reference photo'}
@@ -390,7 +390,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
           </div>
 
           <div
-            className="flex w-full flex-wrap items-center gap-1 p-1 bg-[#F2F1EC] rounded-lg self-start sm:inline-flex sm:w-auto"
+            className="glass-panel flex w-full flex-wrap items-center gap-1 p-1 rounded-xl self-start sm:inline-flex sm:w-auto"
             role="tablist"
             aria-label="Comparison topics"
           >
@@ -415,7 +415,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Good Example */}
-          <div className="bg-white border border-[#D4E4E2] rounded-xl overflow-hidden flex flex-col">
+          <div className="glass-card rounded-2xl overflow-hidden flex flex-col border-[#D4E4E2]">
             <div className="h-72 sm:h-80 lg:h-96 2xl:h-[25rem] w-full">
               <ComparisonDiagram kind={selectedComparison.kind} mode="good" />
             </div>
@@ -434,7 +434,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
           </div>
 
           {/* Poor Example */}
-          <div className="bg-white border border-[#EBD5CC] rounded-xl overflow-hidden flex flex-col">
+          <div className="glass-card rounded-2xl overflow-hidden flex flex-col border-[#EBD5CC]">
             <div className="h-72 sm:h-80 lg:h-96 2xl:h-[25rem] w-full">
               <ComparisonDiagram kind={selectedComparison.kind} mode="poor" />
             </div>
@@ -467,7 +467,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
           {COMPOSITION_GUIDE_ITEMS.map((item) => (
             <article
               key={item.id}
-              className="bg-white border border-[#E4E2DC] rounded-xl overflow-hidden flex flex-col"
+              className="glass-card rounded-2xl overflow-hidden flex flex-col"
             >
               <button
                 type="button"

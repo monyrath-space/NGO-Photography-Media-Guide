@@ -480,12 +480,12 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={isKm ? 'អ្នកប្រើដែលបានចែករំលែក និងសកម្មភាព' : 'Shared users and activity'}
-      className="no-print fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      className="no-print animate-modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-2xl bg-white border border-[#E4E2DC] shadow-2xl flex flex-col">
+      <div className="animate-modal-panel glass-modal w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-2xl flex flex-col">
         <div className="px-5 sm:px-6 py-4 border-b border-[#E4E2DC] bg-[#FAFAF8] flex items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-[#0F5C5C]">
