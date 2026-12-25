@@ -189,9 +189,9 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         </div>
 
         {/* Field Guidance Panel */}
-        <div className="w-full lg:w-[390px] xl:w-[420px] flex flex-col max-h-[52vh] lg:max-h-[94vh] bg-white border-t lg:border-t-0 lg:border-l border-[#E4E2DC]">
+        <div className="w-full lg:w-[390px] xl:w-[420px] flex flex-col min-h-0 max-h-[52vh] lg:max-h-[94vh] bg-white border-t lg:border-t-0 lg:border-l border-[#E4E2DC]">
           {/* Panel header */}
-          <div className="px-5 py-4 border-b border-[#E4E2DC] flex items-start justify-between gap-3">
+          <div className="shrink-0 px-5 py-4 border-b border-[#E4E2DC] flex items-start justify-between gap-3">
             <div className="space-y-1">
               <p className="text-xs text-[#5A5851] font-mono tabular-nums">
                 {project.shortName} {String(card.order).padStart(2, '0')} ·{' '}
@@ -290,7 +290,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           </div>
 
           {/* Sticky footer actions */}
-          <div className="px-5 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8] flex flex-wrap items-center justify-between gap-2">
+          <div className="shrink-0 relative z-10 px-5 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8] flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"

@@ -38,6 +38,7 @@ interface GalleryViewProps {
   onOpenCard: (card: EffectivePhotoReference) => void;
   onToggleCovered: (id: string) => void;
   onToggleFavorite: (id: string) => void;
+  onPrintCard: (card: EffectivePhotoReference) => void;
   onPrintGuide: () => void;
   onOpenAdmin: (tab?: 'edit' | 'lessons' | 'add' | 'backup') => void;
   onOpenDrive: () => void;
@@ -78,6 +79,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   onOpenCard,
   onToggleCovered,
   onToggleFavorite,
+  onPrintCard,
   onPrintGuide,
   onOpenAdmin,
   onOpenDrive,
@@ -367,6 +369,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               onOpen={onOpenCard}
               onToggleCovered={onToggleCovered}
               onToggleFavorite={onToggleFavorite}
+              onPrint={onPrintCard}
             />
           ))}
         </div>

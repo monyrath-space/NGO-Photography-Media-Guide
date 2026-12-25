@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Heart, Maximize2 } from 'lucide-react';
+import { Check, Heart, Maximize2, Printer } from 'lucide-react';
 import { Language } from '../types/hub';
 import { SHOT_CATEGORY_LABELS, UI_COPY } from '../data/translations';
 import { EffectivePhotoReference } from '../utils/catalogueLogic';
@@ -13,6 +13,7 @@ interface ReferenceCardProps {
   onOpen: (card: EffectivePhotoReference) => void;
   onToggleCovered: (id: string) => void;
   onToggleFavorite: (id: string) => void;
+  onPrint?: (card: EffectivePhotoReference) => void;
 }
 
 export const ReferenceCard: React.FC<ReferenceCardProps> = ({
@@ -23,6 +24,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
   onOpen,
   onToggleCovered,
   onToggleFavorite,
+  onPrint,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const copy = UI_COPY[language];
@@ -132,19 +134,36 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
             <span>{isCovered ? copy.covered : copy.markCovered}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => onToggleFavorite(card.id)}
-            aria-pressed={isFavorite}
-            aria-label={`${isFavorite ? copy.favorited : copy.favorite}: ${card.title[language]}`}
-            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-              isFavorite
-                ? 'text-[#9A4A2E] bg-[#F7EFEA]'
-                : 'text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC]'
-            }`}
-          >
-            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
-          </button>
+          <div className="flex items-center gap-1">
+            {onPrint && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPrint(card);
+                }}
+                aria-label={`${language === 'km' ? 'បោះពុម្ព' : 'Print'}: ${card.title[language]}`}
+                title={language === 'km' ? 'បោះពុម្ពរូបភាព HD មួយសន្លឹក' : 'Print this HD reference photo'}
+                className="p-1.5 rounded-md text-[#5A5851] hover:text-[#0F5C5C] hover:bg-[#EEF5F5] transition-colors cursor-pointer"
+              >
+                <Printer className="w-4 h-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(card.id)}
+              aria-pressed={isFavorite}
+              aria-label={`${isFavorite ? copy.favorited : copy.favorite}: ${card.title[language]}`}
+              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                isFavorite
+                  ? 'text-[#9A4A2E] bg-[#F7EFEA]'
+                  : 'text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC]'
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
+            </button>
+          </div>
         </div>
       </div>
     </article>

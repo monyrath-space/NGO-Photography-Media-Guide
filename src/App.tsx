@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { User } from 'firebase/auth';
 import {
   ActiveView,
@@ -527,51 +528,42 @@ export default function App() {
     }, 3200);
   };
 
-  const waitAndPrintSingleSheet = () => {
-    window.requestAnimationFrame(() => {
-      window.setTimeout(() => {
-        const hdImg = document.querySelector<HTMLImageElement>('img[data-print-hd-img="true"]');
-        if (!hdImg || (hdImg.complete && hdImg.naturalWidth > 0)) {
-          window.print();
-          return;
-        }
-        let started = false;
-        const finish = () => {
-          if (started) return;
-          started = true;
-          window.print();
-        };
-        const safetyTimer = window.setTimeout(finish, 1500);
-        hdImg.addEventListener(
-          'load',
-          () => {
-            window.clearTimeout(safetyTimer);
-            finish();
-          },
-          { once: true }
-        );
-        hdImg.addEventListener(
-          'error',
-          () => {
-            window.clearTimeout(safetyTimer);
-            finish();
-          },
-          { once: true }
-        );
-      }, 60);
-    });
+  const triggerNativePrint = () => {
+    try {
+      window.print();
+    } catch {
+      showProtectionNotice(
+        state.language === 'km'
+          ? 'កម្មវិធីរុករកនេះបានរារាំងការបោះពុម្ព។ សូមបើកគេហទំព័រក្នុងផ្ទាំងពេញ ហើយសាកល្បងម្ដងទៀត។'
+          : 'Printing is blocked in this embedded view. Open the site in a full browser tab and try again.'
+      );
+    }
   };
 
+  // Call window.print() synchronously inside the user click gesture so browsers
+  // and mobile devices never drop the print dialog due to async timeouts.
   const handlePrintSingleCard = (card: EffectivePhotoReference) => {
-    setPrintGuideExample(null);
-    setPrintCardId(card.id);
-    waitAndPrintSingleSheet();
+    flushSync(() => {
+      setPrintGuideExample(null);
+      setPrintCardId(card.id);
+    });
+    triggerNativePrint();
   };
 
   const handlePrintGuideExample = (example: PrintableGuideExample) => {
-    setPrintCardId(null);
-    setPrintGuideExample(example);
-    waitAndPrintSingleSheet();
+    flushSync(() => {
+      setPrintCardId(null);
+      setPrintGuideExample(example);
+    });
+    triggerNativePrint();
+  };
+
+  const handlePrintOwnerGuide = () => {
+    flushSync(() => {
+      setPrintCardId(null);
+      setPrintGuideExample(null);
+    });
+    triggerNativePrint();
   };
 
   useEffect(() => {
@@ -975,7 +967,8 @@ export default function App() {
             onOpenCard={logReferenceView}
             onToggleCovered={handleToggleCovered}
             onToggleFavorite={handleToggleFavorite}
-            onPrintGuide={() => window.print()}
+            onPrintCard={handlePrintSingleCard}
+            onPrintGuide={handlePrintOwnerGuide}
             onOpenAdmin={(tab = 'edit') => {
               if (canEdit) setAdminState({ open: true, tab, cardId: undefined });
             }}
