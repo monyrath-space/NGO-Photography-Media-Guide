@@ -37,7 +37,6 @@ import {
 import { resolveAccessRole } from './utils/authAccess';
 import {
   clearAccessToken,
-  emailRegister,
   emailSignIn,
   googleSignIn,
   initAuth,
@@ -46,7 +45,13 @@ import {
   sendPasswordReset,
 } from './services/googleAuth';
 import { getPostAuthView, mapAuthErrorMessage } from './utils/authValidation';
-import { hasSharedAccess, recordActivity } from './services/accessControl';
+import {
+  AccessRequest,
+  getMyAccessRequest,
+  hasSharedAccess,
+  recordActivity,
+  submitAccessRequest,
+} from './services/accessControl';
 import {
   formatProjectActivityDetail,
   formatReferenceActivityDetail,
@@ -61,7 +66,11 @@ import { LightboxModal } from './components/LightboxModal';
 import { CompositionGuideView } from './components/CompositionGuideView';
 import { EthicsView } from './components/EthicsView';
 import { AdminStudioModal, AdminTab } from './components/AdminStudioModal';
-import { PrintableGuide } from './components/PrintableGuide';
+import { PrintableGuide, PrintableGuideExample } from './components/PrintableGuide';
+import {
+  isProtectedImageEventTarget,
+  shouldBlockSaveOrPrintShortcut,
+} from './utils/imageProtection';
 import { AuthLoadingScreen, SignedOutScreen } from './components/SignedOutScreen';
 import { GoogleDriveModal } from './components/GoogleDriveModal';
 import { AccessManagementModal } from './components/AccessManagementModal';
@@ -101,11 +110,19 @@ export default function App() {
   const [authNoticeTone, setAuthNoticeTone] = useState<'warning' | 'success' | 'info'>('warning');
   const [pendingVerificationUser, setPendingVerificationUser] = useState<User | null>(null);
   const [isResendingVerification, setIsResendingVerification] = useState(false);
+  const [needsAccessRequest, setNeedsAccessRequest] = useState(false);
+  const [myAccessRequest, setMyAccessRequest] = useState<AccessRequest | null>(null);
+  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
+  const [isCheckingAccessAgain, setIsCheckingAccessAgain] = useState(false);
   const hasLoggedViewRef = useRef(false);
   const hasRedirectedAfterAuthRef = useRef(false);
 
-  // Modals
+  // Modals & single-photo printing state
   const [lightboxCardId, setLightboxCardId] = useState<string | null>(null);
+  const [printCardId, setPrintCardId] = useState<string | null>(null);
+  const [printGuideExample, setPrintGuideExample] = useState<PrintableGuideExample | null>(null);
+  const [protectionToast, setProtectionToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [driveModalOpen, setDriveModalOpen] = useState(false);
   const [driveModalMinimized, setDriveModalMinimized] = useState(false);
   const [accessModalOpen, setAccessModalOpen] = useState(false);
@@ -133,12 +150,15 @@ export default function App() {
 
   const establishAccess = async (
     session: { user: User; accessToken: string | null },
-    shouldRedirect = false
+    shouldRedirect = false,
+    forceAccessRefresh = false
   ) => {
     setAuthUser(session.user);
     setAccessToken(session.accessToken);
     if (!session.user.emailVerified) {
       setPendingVerificationUser(session.user);
+      setNeedsAccessRequest(false);
+      setMyAccessRequest(null);
       setNeedsAuth(true);
       setAuthNoticeTone('info');
       setAuthNotice(
@@ -151,25 +171,30 @@ export default function App() {
     }
 
     try {
-      const approved = await hasSharedAccess(session.user);
+      const approved = await hasSharedAccess(session.user, forceAccessRefresh);
       if (!approved) {
-        await logout();
-        clearAccessToken();
-        setAuthUser(null);
-        setAccessToken(null);
         setPendingVerificationUser(null);
+        setNeedsAccessRequest(true);
         setNeedsAuth(true);
-        setAuthNoticeTone('info');
-        setAuthNotice(
-          state.language === 'km'
-            ? 'គណនីរបស់អ្នកត្រូវបានផ្ទៀងផ្ទាត់រួចហើយ។ សូមរង់ចាំការអនុញ្ញាតចូលប្រើពីក្រុមការងារ។'
-            : 'Your account is verified and awaiting access approval from the guide team.'
-        );
+        const existingRequest = await getMyAccessRequest(session.user).catch(() => null);
+        setMyAccessRequest(existingRequest);
+        if (forceAccessRefresh) {
+          setAuthNoticeTone('info');
+          setAuthNotice(
+            state.language === 'km'
+              ? 'សិទ្ធិចូលប្រើមិនទាន់ត្រូវបានអនុម័តទេ។ សូមរង់ចាំបន្តិច ហើយពិនិត្យម្ដងទៀត។'
+              : 'Access has not been shared yet. Your request is still awaiting approval.'
+          );
+        } else {
+          setAuthNotice(null);
+        }
         return;
       }
 
       const resolvedRole = resolveAccessRole(session.user.email, session.user.emailVerified);
       setPendingVerificationUser(null);
+      setNeedsAccessRequest(false);
+      setMyAccessRequest(null);
       setNeedsAuth(false);
       setAuthNotice(null);
       if (shouldRedirect || !hasRedirectedAfterAuthRef.current) {
@@ -183,6 +208,8 @@ export default function App() {
       setAuthUser(null);
       setAccessToken(null);
       setPendingVerificationUser(null);
+      setNeedsAccessRequest(false);
+      setMyAccessRequest(null);
       setNeedsAuth(true);
       setAuthNoticeTone('warning');
       setAuthNotice(
@@ -207,6 +234,8 @@ export default function App() {
       () => {
         setAuthUser(null);
         setAccessToken(null);
+        setNeedsAccessRequest(false);
+        setMyAccessRequest(null);
         setNeedsAuth(true);
         setIsCheckingAuth(false);
         hasRedirectedAfterAuthRef.current = false;
@@ -249,29 +278,43 @@ export default function App() {
     }
   };
 
-  const handleRegister = async (
-    fullName: string,
-    email: string,
-    password: string
-  ): Promise<boolean> => {
-    setIsSigningIn(true);
+  const handleSubmitAccessRequest = async (note: string) => {
+    if (!authUser || isSubmittingRequest) return;
+    setIsSubmittingRequest(true);
     setAuthNotice(null);
     try {
-      const createdUser = await emailRegister(fullName, email, password);
-      setPendingVerificationUser(createdUser);
+      const saved = await submitAccessRequest(authUser, note);
+      setMyAccessRequest(saved);
       setAuthNoticeTone('success');
       setAuthNotice(
         state.language === 'km'
-          ? 'បានបង្កើតគណនីរួចរាល់! សូមពិនិត្យអ៊ីមែលរបស់អ្នក ដើម្បីចុចតំណផ្ទៀងផ្ទាត់មុនពេលចូលប្រើ។'
-          : 'Account created! Please check your inbox and verify your email address before signing in.'
+          ? 'សំណើសុំចូលប្រើរបស់អ្នកត្រូវបានផ្ញើរួចហើយ។ អ្នកនឹងអាចចូលប្រើបាននៅពេលម្ចាស់អនុម័ត។'
+          : 'Your access request has been sent. You will be able to enter once approved.'
       );
-      return true;
-    } catch (err) {
+    } catch (error) {
       setAuthNoticeTone('warning');
-      setAuthNotice(mapAuthErrorMessage(err, state.language, 'register'));
-      return false;
+      setAuthNotice(
+        isFirestoreQuotaError(error)
+          ? state.language === 'km'
+            ? 'សេវាទិន្នន័យឈានដល់កម្រិតប្រើប្រាស់បណ្ដោះអាសន្ន។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។'
+            : 'The data service reached its temporary limit. Please try again later.'
+          : state.language === 'km'
+            ? 'មិនអាចផ្ញើសំណើបានទេ។ សូមសាកល្បងម្ដងទៀត។'
+            : 'Could not send your request right now. Please try again.'
+      );
     } finally {
-      setIsSigningIn(false);
+      setIsSubmittingRequest(false);
+    }
+  };
+
+  const handleCheckAccessAgain = async () => {
+    if (!authUser || isCheckingAccessAgain) return;
+    setIsCheckingAccessAgain(true);
+    setAuthNotice(null);
+    try {
+      await establishAccess({ user: authUser, accessToken }, true, true);
+    } finally {
+      setIsCheckingAccessAgain(false);
     }
   };
 
@@ -315,6 +358,8 @@ export default function App() {
     setAuthUser(null);
     setAccessToken(null);
     setPendingVerificationUser(null);
+    setNeedsAccessRequest(false);
+    setMyAccessRequest(null);
     setAuthNotice(null);
     setNeedsAuth(true);
     setActiveView('dashboard');
@@ -437,9 +482,133 @@ export default function App() {
   const activeLightboxCard = lightboxCardId
     ? catalogue.find((c) => c.id === lightboxCardId) ?? null
     : null;
+  const activePrintCard = printCardId
+    ? catalogue.find((c) => c.id === printCardId) ?? null
+    : null;
   const activeLightboxIndex = lightboxCardId
     ? filteredList.findIndex((c) => c.id === lightboxCardId)
     : -1;
+
+  const showProtectionNotice = (message: string) => {
+    setProtectionToast(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setProtectionToast(null);
+      toastTimerRef.current = null;
+    }, 3200);
+  };
+
+  const waitAndPrintSingleSheet = () => {
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        const hdImg = document.querySelector<HTMLImageElement>('img[data-print-hd-img="true"]');
+        if (!hdImg || (hdImg.complete && hdImg.naturalWidth > 0)) {
+          window.print();
+          return;
+        }
+        let started = false;
+        const finish = () => {
+          if (started) return;
+          started = true;
+          window.print();
+        };
+        const safetyTimer = window.setTimeout(finish, 1500);
+        hdImg.addEventListener(
+          'load',
+          () => {
+            window.clearTimeout(safetyTimer);
+            finish();
+          },
+          { once: true }
+        );
+        hdImg.addEventListener(
+          'error',
+          () => {
+            window.clearTimeout(safetyTimer);
+            finish();
+          },
+          { once: true }
+        );
+      }, 60);
+    });
+  };
+
+  const handlePrintSingleCard = (card: EffectivePhotoReference) => {
+    setPrintGuideExample(null);
+    setPrintCardId(card.id);
+    waitAndPrintSingleSheet();
+  };
+
+  const handlePrintGuideExample = (example: PrintableGuideExample) => {
+    setPrintCardId(null);
+    setPrintGuideExample(example);
+    waitAndPrintSingleSheet();
+  };
+
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      setPrintCardId(null);
+      setPrintGuideExample(null);
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('afterprint', handleAfterPrint);
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Global image anti-download & single-photo print shortcut guard
+  useEffect(() => {
+    const handleContextMenu = (event: MouseEvent) => {
+      if (isProtectedImageEventTarget(event.target as Element | null)) {
+        event.preventDefault();
+      }
+    };
+    const handleDragStart = (event: DragEvent) => {
+      if (isProtectedImageEventTarget(event.target as Element | null)) {
+        event.preventDefault();
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const action = shouldBlockSaveOrPrintShortcut({
+        key: event.key,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        canEdit,
+        hasSingleItemOpen: Boolean(activeLightboxCard),
+      });
+      if (!action) return;
+      event.preventDefault();
+      if (action === 'save') {
+        showProtectionNotice(
+          state.language === 'km'
+            ? 'រូបភាពទាំងអស់ត្រូវបានការពារ និងមិនអនុញ្ញាតឱ្យទាញយកទេ។'
+            : 'Images are protected and cannot be downloaded.'
+        );
+      } else if (action === 'bulk_print') {
+        showProtectionNotice(
+          state.language === 'km'
+            ? 'សូមបើករូបភាពមួយសន្លឹក ហើយចុច “បោះពុម្ព” ដើម្បីបោះពុម្ពម្ដងមួយ។'
+            : 'Open one reference photo and click Print to print photos one by one.'
+        );
+      } else if (action === 'single_print' && activeLightboxCard) {
+        handlePrintSingleCard(activeLightboxCard);
+      }
+    };
+
+    document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('dragstart', handleDragStart);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('dragstart', handleDragStart);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [canEdit, activeLightboxCard, state.language]);
 
   const copy = UI_COPY[state.language];
 
@@ -639,6 +808,27 @@ export default function App() {
   }
 
   if (needsAuth || !authUser) {
+    const accessRequestState =
+      needsAccessRequest && authUser && authUser.email
+        ? {
+            email: authUser.email,
+            displayName: authUser.displayName ?? '',
+            existingRequest: myAccessRequest
+              ? {
+                  note: myAccessRequest.note,
+                  requestedAtMs: myAccessRequest.requestedAt
+                    ? myAccessRequest.requestedAt.toMillis()
+                    : null,
+                }
+              : null,
+            isSubmitting: isSubmittingRequest,
+            isChecking: isCheckingAccessAgain,
+            onSubmit: handleSubmitAccessRequest,
+            onCheckAgain: handleCheckAccessAgain,
+            onSignOut: handleSignOut,
+          }
+        : null;
+
     return (
       <SignedOutScreen
         language={state.language}
@@ -647,9 +837,9 @@ export default function App() {
         noticeTone={authNoticeTone}
         pendingVerificationEmail={pendingVerificationUser?.email ?? null}
         isResendingVerification={isResendingVerification}
+        accessRequest={accessRequestState}
         onGoogleSignIn={() => void handleSignIn()}
         onEmailSignIn={handleEmailSignIn}
-        onRegister={handleRegister}
         onResetPassword={handleResetPassword}
         onResendVerification={handleResendVerification}
         onClearNotice={() => {
@@ -761,12 +951,18 @@ export default function App() {
           />
         )}
 
-        {activeView === 'guide' && <CompositionGuideView language={state.language} />}
+        {activeView === 'guide' && (
+          <CompositionGuideView
+            language={state.language}
+            onPrintExample={handlePrintGuideExample}
+          />
+        )}
 
         {activeView === 'ethics' && (
           <EthicsView
             language={state.language}
             consentChecks={consentChecksSet}
+            canEdit={canEdit}
             onToggleConsentCheck={handleToggleConsentCheck}
           />
         )}
@@ -780,14 +976,27 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Printable project field guide (visible only when printing) */}
+      {/* Printable output: HD single photo + description for shared users, bulk table owner-only */}
       <PrintableGuide
         language={state.language}
         projects={projects}
         selectedProject={selectedProject}
         catalogue={catalogue}
         coveredIds={coveredSet}
+        canEdit={canEdit}
+        singleCard={activePrintCard}
+        singleGuideExample={printGuideExample}
       />
+
+      {/* Quiet protection feedback toast */}
+      {protectionToast && (
+        <div
+          role="status"
+          className="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] rounded-lg bg-[#141413] text-white px-4 py-2.5 text-xs font-medium shadow-lg max-w-[92vw] text-center"
+        >
+          {protectionToast}
+        </div>
+      )}
 
       {/* Full-screen Lightbox Viewer */}
       {activeLightboxCard && (
@@ -815,6 +1024,7 @@ export default function App() {
           onToggleCovered={handleToggleCovered}
           onToggleFavorite={handleToggleFavorite}
           onToggleChecklistItem={handleToggleChecklistItem}
+          onPrintCard={handlePrintSingleCard}
           onEdit={handleOpenEditFromLightbox}
         />
       )}

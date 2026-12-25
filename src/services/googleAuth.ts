@@ -2,14 +2,12 @@ import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
   User,
-  createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
-  updateProfile,
 } from 'firebase/auth';
 import {
   getFirestore,
@@ -95,25 +93,6 @@ export async function emailSignIn(email: string, password: string): Promise<Auth
       user: result.user,
       accessToken: null,
     };
-  } finally {
-    isSigningIn = false;
-  }
-}
-
-export async function emailRegister(
-  fullName: string,
-  email: string,
-  password: string
-): Promise<User> {
-  isSigningIn = true;
-  try {
-    const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
-    const trimmedName = fullName.trim().slice(0, 100);
-    if (trimmedName) {
-      await updateProfile(result.user, { displayName: trimmedName });
-    }
-    await sendEmailVerification(result.user);
-    return result.user;
   } finally {
     isSigningIn = false;
   }

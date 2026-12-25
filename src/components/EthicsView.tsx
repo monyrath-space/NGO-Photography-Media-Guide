@@ -7,12 +7,14 @@ import { UI_COPY } from '../data/translations';
 interface EthicsViewProps {
   language: Language;
   consentChecks: Set<string>;
+  canEdit: boolean;
   onToggleConsentCheck: (id: string) => void;
 }
 
 export const EthicsView: React.FC<EthicsViewProps> = ({
   language,
   consentChecks,
+  canEdit,
   onToggleConsentCheck,
 }) => {
   const copy = UI_COPY[language];
@@ -62,14 +64,16 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
             </h2>
             <p className="text-sm text-[#5A5851]">{copy.preShootIntro}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="px-4 py-2 text-xs font-medium text-[#141413] bg-[#FAFAF8] border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>{copy.printGuide}</span>
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="px-4 py-2 text-xs font-medium text-[#141413] bg-[#FAFAF8] border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>{copy.printGuide}</span>
+            </button>
+          )}
         </div>
 
         <ul className="divide-y divide-[#F2F1EC]">

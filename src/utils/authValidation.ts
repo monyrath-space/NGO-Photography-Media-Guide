@@ -1,7 +1,7 @@
 import { ActiveView, Language } from '../types/hub';
 import { AccessRole } from './authAccess';
 
-export type PasswordStrength = 'weak' | 'fair' | 'strong';
+export const MAX_REQUEST_NOTE_LENGTH = 240;
 
 export interface FieldValidationResult {
   valid: boolean;
@@ -40,18 +40,6 @@ export function validateEmailField(email: string): FieldValidationResult {
   return { valid: true };
 }
 
-export function getPasswordStrength(password: string): PasswordStrength {
-  if (password.length < 8) return 'weak';
-  let score = 0;
-  if (password.length >= 10) score += 1;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
-  if (/\d/.test(password)) score += 1;
-  if (/[^a-zA-Z\d]/.test(password)) score += 1;
-  if (score >= 3) return 'strong';
-  if (score >= 1) return 'fair';
-  return 'weak';
-}
-
 export function validateSignInForm(email: string, password: string): FieldValidationResult {
   const emailCheck = validateEmailField(email);
   if (!emailCheck.valid) return emailCheck;
@@ -67,62 +55,15 @@ export function validateSignInForm(email: string, password: string): FieldValida
   return { valid: true };
 }
 
-export function validateRegistrationForm(input: {
-  fullName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-  acceptedTerms: boolean;
-}): FieldValidationResult {
-  const name = input.fullName.trim();
-  if (name.length < 2) {
-    return {
-      valid: false,
-      error: {
-        en: 'Enter your full name.',
-        km: 'សូមបញ្ចូលឈ្មោះពេញរបស់អ្នក។',
-      },
-    };
-  }
-  if (name.length > 100) {
-    return {
-      valid: false,
-      error: {
-        en: 'Name must be 100 characters or fewer.',
-        km: 'ឈ្មោះត្រូវមានតិចជាង ឬស្មើ ១០០ តួអក្សរ។',
-      },
-    };
-  }
-  const emailCheck = validateEmailField(input.email);
-  if (!emailCheck.valid) return emailCheck;
-  if (input.password.length < 8) {
-    return {
-      valid: false,
-      error: {
-        en: 'Use at least 8 characters for your password.',
-        km: 'សូមប្រើពាក្យសម្ងាត់យ៉ាងតិច ៨ តួអក្សរ។',
-      },
-    };
-  }
-  if (input.password !== input.confirmPassword) {
-    return {
-      valid: false,
-      error: {
-        en: 'Passwords do not match.',
-        km: 'ពាក្យសម្ងាត់ទាំងពីរមិនត្រូវគ្នាទេ។',
-      },
-    };
-  }
-  if (!input.acceptedTerms) {
-    return {
-      valid: false,
-      error: {
-        en: 'Please agree to the Terms of Use and Privacy Policy.',
-        km: 'សូមយល់ព្រមលើលក្ខខណ្ឌប្រើប្រាស់ និងគោលការណ៍ឯកជនភាព។',
-      },
-    };
-  }
-  return { valid: true };
+/**
+ * Collapses whitespace and bounds an optional access-request note to match
+ * Firestore security rules (<= 240 characters, or null when blank).
+ */
+export function sanitizeAccessRequestNote(note: string | null | undefined): string | null {
+  if (typeof note !== 'string') return null;
+  const normalized = note.replace(/\s+/g, ' ').trim();
+  if (!normalized) return null;
+  return normalized.slice(0, MAX_REQUEST_NOTE_LENGTH);
 }
 
 /**
@@ -147,7 +88,7 @@ function extractAuthCode(error: unknown): string {
 export function mapAuthErrorMessage(
   error: unknown,
   language: Language,
-  context: 'signin' | 'register' | 'reset' | 'google' = 'signin'
+  context: 'signin' | 'reset' | 'google' = 'signin'
 ): string {
   const isKm = language === 'km';
   const code = extractAuthCode(error);
@@ -187,22 +128,6 @@ export function mapAuthErrorMessage(
     return isKm
       ? 'មិនអាចចូលដោយប្រើ Google បានទេ។ សូមសាកល្បងម្ដងទៀត។'
       : 'Could not sign in with Google. Please try again.';
-  }
-
-  if (context === 'register') {
-    if (code === 'auth/email-already-in-use') {
-      return isKm
-        ? 'អ៊ីមែលនេះមានគណនីរួចហើយ។ សូមចូលគណនី ឬកំណត់ពាក្យសម្ងាត់ឡើងវិញ។'
-        : 'An account with this email already exists. Try signing in or resetting your password.';
-    }
-    if (code === 'auth/weak-password') {
-      return isKm
-        ? 'ពាក្យសម្ងាត់ខ្សោយពេក។ សូមប្រើអក្សរ លេខ និងនិមិត្តសញ្ញាយ៉ាងតិច ៨ តួអក្សរ។'
-        : 'Please choose a stronger password with at least 8 characters.';
-    }
-    return isKm
-      ? 'មិនអាចបង្កើតគណនីបានទេ។ សូមសាកល្បងម្ដងទៀត។'
-      : 'Could not create your account. Please try again.';
   }
 
   if (context === 'reset') {

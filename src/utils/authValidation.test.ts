@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  getPasswordStrength,
   getPostAuthView,
   isValidAuthEmail,
   mapAuthErrorMessage,
+  MAX_REQUEST_NOTE_LENGTH,
+  sanitizeAccessRequestNote,
   validateEmailField,
-  validateRegistrationForm,
   validateSignInForm,
 } from './authValidation';
 
@@ -19,60 +19,18 @@ test('validates email addresses accurately', () => {
   assert.equal(validateEmailField('team@ngo.org').valid, true);
 });
 
-test('calculates password strength accurately', () => {
-  assert.equal(getPasswordStrength('short'), 'weak');
-  assert.equal(getPasswordStrength('abcdefgh'), 'weak');
-  assert.equal(getPasswordStrength('abcdefg1'), 'fair');
-  assert.equal(getPasswordStrength('StrongPass1!'), 'strong');
-});
-
-test('validates sign-in and registration forms cleanly', () => {
+test('validates sign-in form cleanly', () => {
   assert.equal(validateSignInForm('user@ngo.org', 'secret').valid, true);
   assert.equal(validateSignInForm('user@ngo.org', '').valid, false);
+  assert.equal(validateSignInForm('bad', 'secret').valid, false);
+});
 
-  assert.equal(
-    validateRegistrationForm({
-      fullName: 'Sok Dara',
-      email: 'sok@ngo.org',
-      password: 'Password1!',
-      confirmPassword: 'Password1!',
-      acceptedTerms: true,
-    }).valid,
-    true
-  );
-
-  assert.equal(
-    validateRegistrationForm({
-      fullName: 'A',
-      email: 'sok@ngo.org',
-      password: 'Password1!',
-      confirmPassword: 'Password1!',
-      acceptedTerms: true,
-    }).valid,
-    false
-  );
-
-  assert.equal(
-    validateRegistrationForm({
-      fullName: 'Sok Dara',
-      email: 'sok@ngo.org',
-      password: 'Password1!',
-      confirmPassword: 'DifferentPassword1!',
-      acceptedTerms: true,
-    }).valid,
-    false
-  );
-
-  assert.equal(
-    validateRegistrationForm({
-      fullName: 'Sok Dara',
-      email: 'sok@ngo.org',
-      password: 'Password1!',
-      confirmPassword: 'Password1!',
-      acceptedTerms: false,
-    }).valid,
-    false
-  );
+test('sanitizes and bounds optional access-request notes', () => {
+  assert.equal(sanitizeAccessRequestNote('   '), null);
+  assert.equal(sanitizeAccessRequestNote(undefined), null);
+  assert.equal(sanitizeAccessRequestNote('  Need access   for   CLD field shoot  '), 'Need access for CLD field shoot');
+  const longNote = 'x'.repeat(MAX_REQUEST_NOTE_LENGTH + 40);
+  assert.equal(sanitizeAccessRequestNote(longNote)?.length, MAX_REQUEST_NOTE_LENGTH);
 });
 
 test('routes owner to private admin dashboard and regular users to main content', () => {

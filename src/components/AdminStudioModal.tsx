@@ -343,7 +343,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={copy.adminTitle}
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      className="no-print fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();

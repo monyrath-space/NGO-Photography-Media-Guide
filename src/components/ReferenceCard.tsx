@@ -37,8 +37,11 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
       <button
         type="button"
         onClick={() => onOpen(card)}
+        onContextMenu={(e) => e.preventDefault()}
+        onDragStart={(e) => e.preventDefault()}
+        data-protected-image="true"
         aria-label={`${copy.viewFull}: ${card.title[language]}`}
-        className={`relative ${visualAspectRatio} w-full overflow-hidden bg-[#F2F1EC] cursor-pointer block text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
+        className={`relative ${visualAspectRatio} w-full overflow-hidden bg-[#F2F1EC] cursor-pointer block text-left select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
       >
         {hasRealImage ? (
           <>
@@ -47,12 +50,14 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
               alt={card.title[language]}
               loading="lazy"
               decoding="async"
+              draggable={false}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-            <span className="absolute bottom-2.5 left-3 text-[11px] font-medium text-white/95">
+            <div aria-hidden="true" className="absolute inset-0 z-[1]" />
+            <div className="absolute inset-x-0 bottom-0 z-[2] h-14 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+            <span className="absolute bottom-2.5 left-3 z-[2] text-[11px] font-medium text-white/95">
               {card.imageSource === 'uploaded'
                 ? copy.uploadedPhotoBadge
                 : copy.referencePhotoBadge}

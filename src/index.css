@@ -58,6 +58,19 @@
   textarea {
     outline-color: var(--color-accent);
   }
+
+  /* Discourage casual drag-saving and mobile long-press image saving */
+  img,
+  [data-protected-image] {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  img {
+    pointer-events: none;
+  }
 }
 
 .tabular-nums {
@@ -76,7 +89,7 @@
   }
 }
 
-/* Printable field project guide */
+/* Printable field project guide & HD single-photo reference sheet */
 @media print {
   @page {
     size: A4 portrait;
@@ -86,6 +99,8 @@
   body {
     background: #ffffff !important;
     color: #000000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .no-print {
@@ -99,6 +114,12 @@
   .print-break-avoid {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .print-hd-image {
+    image-rendering: auto;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 

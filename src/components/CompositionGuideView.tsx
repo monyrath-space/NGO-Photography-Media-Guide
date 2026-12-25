@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Maximize2, X } from 'lucide-react';
+import { Check, Maximize2, Printer, X } from 'lucide-react';
 import { CompositionGuideItem, GoodPoorComparison, Language } from '../types/hub';
 import {
   COMPOSITION_GUIDE_ITEMS,
@@ -7,9 +7,11 @@ import {
   GOOD_POOR_COMPARISONS,
 } from '../data/guides';
 import { UI_COPY } from '../data/translations';
+import type { PrintableGuideExample } from './PrintableGuide';
 
 interface CompositionGuideViewProps {
   language: Language;
+  onPrintExample?: (example: PrintableGuideExample) => void;
 }
 
 function resolveReferenceImageUrl(imageUrl: string): string {
@@ -22,10 +24,12 @@ function GuideReferenceModal({
   item,
   language,
   onClose,
+  onPrintExample,
 }: {
   item: CompositionGuideItem;
   language: Language;
   onClose: () => void;
+  onPrintExample?: (example: PrintableGuideExample) => void;
 }) {
   const examples = COMPOSITION_REFERENCE_EXAMPLES[item.id] ?? [];
   const isKm = language === 'km';
@@ -46,7 +50,7 @@ function GuideReferenceModal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      className="no-print fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
     >
       <div className="w-full max-w-6xl max-h-[94vh] overflow-y-auto bg-white rounded-xl shadow-2xl">
         <div className="sticky top-0 z-10 bg-white border-b border-[#E4E2DC] px-5 py-4 flex items-start justify-between gap-4">
@@ -71,15 +75,41 @@ function GuideReferenceModal({
         <div className={`grid gap-4 p-4 sm:p-6 ${examples.length > 1 ? 'md:grid-cols-2' : ''}`}>
           {examples.map((example) => (
             <figure key={example.image} className="min-w-0">
-              <div className="bg-[#141413] rounded-lg overflow-hidden min-h-64 flex items-center justify-center">
+              <div
+                data-protected-image="true"
+                onContextMenu={(e) => e.preventDefault()}
+                onDragStart={(e) => e.preventDefault()}
+                className="relative bg-[#141413] rounded-lg overflow-hidden min-h-64 flex items-center justify-center select-none"
+              >
                 <img
                   src={resolveReferenceImageUrl(example.image)}
                   alt={example.title[language]}
+                  draggable={false}
+                  referrerPolicy="no-referrer"
                   className="w-full max-h-[68vh] object-contain"
                 />
+                <div aria-hidden="true" className="absolute inset-0 z-[1]" />
               </div>
-              <figcaption className="mt-2 text-sm font-medium text-[#141413]">
-                {example.title[language]}
+              <figcaption className="mt-2.5 flex items-center justify-between gap-3">
+                <span className="text-sm font-medium text-[#141413]">
+                  {example.title[language]}
+                </span>
+                {onPrintExample && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onPrintExample({
+                        title: example.title,
+                        description: item.description,
+                        imageUrl: resolveReferenceImageUrl(example.image),
+                      })
+                    }
+                    className="px-3 py-1.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>{isKm ? 'បោះពុម្ព' : 'Print'}</span>
+                  </button>
+                )}
               </figcaption>
             </figure>
           ))}
@@ -326,7 +356,10 @@ function ComparisonDiagram({
   );
 }
 
-export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ language }) => {
+export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
+  language,
+  onPrintExample,
+}) => {
   const copy = UI_COPY[language];
   const [activeCompId, setActiveCompId] = useState<string>(GOOD_POOR_COMPARISONS[0].id);
   const [activeGuideItem, setActiveGuideItem] = useState<CompositionGuideItem | null>(null);
@@ -489,6 +522,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({ lang
           item={activeGuideItem}
           language={language}
           onClose={() => setActiveGuideItem(null)}
+          onPrintExample={onPrintExample}
         />
       )}
     </div>

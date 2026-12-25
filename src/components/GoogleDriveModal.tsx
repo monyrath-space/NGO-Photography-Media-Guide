@@ -553,7 +553,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={isKm ? 'Google Drive និងការចែករំលែក' : 'Google Drive & Sharing'}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      className="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           if (isBusy) {

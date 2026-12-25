@@ -44,14 +44,17 @@ import {
   buildActivityThrottleKey,
   pruneThrottleMap,
 } from '../utils/activityLog';
+import { sanitizeAccessRequestNote } from '../utils/authValidation';
 import { db } from './googleAuth';
 
 export type { ActivityAction };
 
 const SHARED_USERS_COLLECTION = 'hubSharedUsers';
+const ACCESS_REQUESTS_COLLECTION = 'hubAccessRequests';
 const ACTIVITY_COLLECTION = 'hubActivity';
 const OWNER_LIST_CACHE_TTL_MS = 2 * 60 * 1000;
 const SHARED_USERS_PAGE_SIZE = 50;
+const ACCESS_REQUESTS_PAGE_SIZE = 50;
 const ACTIVITY_PAGE_SIZE = 25;
 const ACTIVITY_DELTA_LIMIT = 25;
 const ACTIVITY_THROTTLE_KEY = 'ngo-photo-guide-activity-throttle-v2';
@@ -89,6 +92,22 @@ export interface ActivityPage {
   quotaLimited: boolean;
 }
 
+export interface AccessRequest {
+  email: string;
+  userId: string;
+  displayName: string;
+  note: string | null;
+  requestedAt: Timestamp | null;
+}
+
+export interface AccessRequestsPage {
+  items: AccessRequest[];
+  cursor: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
+  source: FirestoreDataSource;
+  quotaLimited: boolean;
+}
+
 interface TimedValue<T> {
   value: T;
   expiresAt: number;
@@ -97,8 +116,10 @@ interface TimedValue<T> {
 const accessChecksInFlight = new Map<string, Promise<boolean>>();
 const approvedAccessCache = new Map<string, PersistedAccessGrant>();
 let sharedUsersPageCache: TimedValue<SharedUsersPage> | null = null;
+let accessRequestsPageCache: TimedValue<AccessRequestsPage> | null = null;
 let firstActivityPageCache: TimedValue<ActivityPage> | null = null;
 let sharedUsersInFlight: Promise<SharedUsersPage> | null = null;
+let accessRequestsInFlight: Promise<AccessRequestsPage> | null = null;
 let activityFirstPageInFlight: Promise<ActivityPage> | null = null;
 let activityDeltaInFlight: Promise<ActivityPage> | null = null;
 let memoryWriteCircuitUntil = 0;
@@ -283,9 +304,21 @@ function toTimestampedActivity(item: UserActivity): UserActivity & { occurredAtM
   };
 }
 
-/** Invalidates only owner-management list caches after a sharing change. */
+function mapAccessRequest(item: QueryDocumentSnapshot<DocumentData>): AccessRequest {
+  const data = item.data();
+  return {
+    email: String(data.email ?? item.id),
+    userId: String(data.userId ?? ''),
+    displayName: String(data.displayName ?? ''),
+    note: typeof data.note === 'string' ? data.note : null,
+    requestedAt: data.requestedAt instanceof Timestamp ? data.requestedAt : null,
+  };
+}
+
+/** Invalidates only owner-management list caches after a sharing or request change. */
 export function invalidateAccessControlCache(): void {
   sharedUsersPageCache = null;
+  accessRequestsPageCache = null;
   firstActivityPageCache = null;
 }
 
@@ -347,6 +380,110 @@ export async function removeSharedUser(email: string): Promise<void> {
   await deleteDoc(doc(db, SHARED_USERS_COLLECTION, normalizedEmail));
   clearPersistedGrant(normalizedEmail);
   invalidateAccessControlCache();
+}
+
+/**
+ * Checks whether the signed-in verified user already has a pending access request
+ * keyed by their normalized email (at most 1 document per user).
+ */
+export async function getMyAccessRequest(user: User): Promise<AccessRequest | null> {
+  const email = requireVerifiedEmail(user);
+  const { snapshot } = await getDocumentWithCachedFallback(
+    doc(db, ACCESS_REQUESTS_COLLECTION, email)
+  );
+  if (!snapshot.exists()) return null;
+  const data = snapshot.data();
+  return {
+    email: String(data.email ?? snapshot.id),
+    userId: String(data.userId ?? user.uid),
+    displayName: String(data.displayName ?? ''),
+    note: typeof data.note === 'string' ? data.note : null,
+    requestedAt: data.requestedAt instanceof Timestamp ? data.requestedAt : null,
+  };
+}
+
+/**
+ * Submits or updates the signed-in verified user's single access request document.
+ * Never auto-retries to protect free-tier write quotas.
+ */
+export async function submitAccessRequest(
+  user: User,
+  note: string | null = null
+): Promise<AccessRequest> {
+  const email = requireVerifiedEmail(user);
+  const safeDisplayName = sanitizeActivityText(user.displayName, DEFAULT_DISPLAY_NAME_MAX_LENGTH) ?? '';
+  const safeNote = sanitizeAccessRequestNote(note);
+
+  await setDoc(doc(db, ACCESS_REQUESTS_COLLECTION, email), {
+    email,
+    userId: user.uid,
+    displayName: safeDisplayName,
+    note: safeNote,
+    requestedAt: serverTimestamp(),
+  });
+  return {
+    email,
+    userId: user.uid,
+    displayName: safeDisplayName,
+    note: safeNote,
+    requestedAt: Timestamp.now(),
+  };
+}
+
+/** Owner-only deletion of a pending access request after approval or decline. */
+export async function deleteAccessRequest(email: string): Promise<void> {
+  const normalizedEmail = normalizeEmail(email);
+  await deleteDoc(doc(db, ACCESS_REQUESTS_COLLECTION, normalizedEmail));
+  accessRequestsPageCache = null;
+}
+
+/**
+ * Owner-only paginated pending access requests query with in-flight deduplication
+ * and IndexedDB offline fallback.
+ */
+export async function listAccessRequestsPage(
+  after: QueryDocumentSnapshot<DocumentData> | null = null,
+  forceRefresh = false
+): Promise<AccessRequestsPage> {
+  if (
+    !after &&
+    !forceRefresh &&
+    accessRequestsPageCache &&
+    accessRequestsPageCache.expiresAt > Date.now()
+  ) {
+    return accessRequestsPageCache.value;
+  }
+  if (!after && !forceRefresh && accessRequestsInFlight) {
+    return accessRequestsInFlight;
+  }
+
+  const fetchPromise = (async (): Promise<AccessRequestsPage> => {
+    const constraints: QueryConstraint[] = [orderBy('requestedAt', 'desc')];
+    if (after) constraints.push(startAfter(after));
+    constraints.push(limit(ACCESS_REQUESTS_PAGE_SIZE));
+    const { snapshot, source, quotaLimited } = await getQueryWithCachedFallback(
+      query(collection(db, ACCESS_REQUESTS_COLLECTION), ...constraints)
+    );
+    const page: AccessRequestsPage = {
+      items: snapshot.docs.map(mapAccessRequest),
+      cursor: snapshot.docs.at(-1) ?? null,
+      hasMore: snapshot.docs.length === ACCESS_REQUESTS_PAGE_SIZE,
+      source,
+      quotaLimited,
+    };
+    if (!after) {
+      accessRequestsPageCache = { value: page, expiresAt: Date.now() + OWNER_LIST_CACHE_TTL_MS };
+    }
+    return page;
+  })();
+
+  if (!after && !forceRefresh) {
+    accessRequestsInFlight = fetchPromise.finally(() => {
+      accessRequestsInFlight = null;
+    });
+    return accessRequestsInFlight;
+  }
+  return fetchPromise;
 }
 
 /**

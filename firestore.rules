@@ -56,11 +56,44 @@ service cloud.firestore {
         ];
     }
 
+    function isValidAccessRequestWrite(email) {
+      return request.resource.data.keys().hasOnly([
+          'email',
+          'userId',
+          'displayName',
+          'note',
+          'requestedAt'
+        ])
+        && request.resource.data.email is string
+        && request.resource.data.email == email
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.email.size() > 3
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 100
+        && (
+          request.resource.data.note == null
+          || (request.resource.data.note is string && request.resource.data.note.size() <= 240)
+        )
+        && request.resource.data.requestedAt == request.time;
+    }
+
     match /hubSharedUsers/{email} {
       allow get: if isOwner()
         || (signedInWithVerifiedEmail() && email == request.auth.token.email);
       allow list: if isOwner();
       allow create, update: if isOwner() && isValidSharedUserWrite(email);
+      allow delete: if isOwner();
+    }
+
+    match /hubAccessRequests/{email} {
+      allow get: if isOwner()
+        || (signedInWithVerifiedEmail() && email == request.auth.token.email);
+      allow list: if isOwner();
+      allow create, update: if signedInWithVerifiedEmail()
+        && email == request.auth.token.email
+        && isValidAccessRequestWrite(email);
       allow delete: if isOwner();
     }
 

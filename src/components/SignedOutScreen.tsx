@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -8,21 +8,36 @@ import {
   EyeOff,
   Loader2,
   Lock,
+  LogOut,
   Mail,
+  RefreshCw,
+  Send,
   ShieldCheck,
-  UserRound,
 } from 'lucide-react';
 import { Language } from '../types/hub';
 import {
-  getPasswordStrength,
+  MAX_REQUEST_NOTE_LENGTH,
   validateEmailField,
-  validateRegistrationForm,
   validateSignInForm,
 } from '../utils/authValidation';
 import { BrandMark } from './BrandMark';
 import { LegalDocumentType, LegalModal } from './LegalModal';
 
-export type AuthMode = 'signin' | 'register' | 'reset';
+export type AuthMode = 'signin' | 'reset';
+
+export interface AccessRequestViewState {
+  email: string;
+  displayName: string;
+  existingRequest: {
+    note: string | null;
+    requestedAtMs: number | null;
+  } | null;
+  isSubmitting: boolean;
+  isChecking: boolean;
+  onSubmit: (note: string) => Promise<void>;
+  onCheckAgain: () => Promise<void>;
+  onSignOut: () => Promise<void>;
+}
 
 export interface SignedOutScreenProps {
   language: Language;
@@ -31,9 +46,9 @@ export interface SignedOutScreenProps {
   noticeTone?: 'warning' | 'success' | 'info';
   pendingVerificationEmail?: string | null;
   isResendingVerification?: boolean;
+  accessRequest?: AccessRequestViewState | null;
   onGoogleSignIn: () => void;
   onEmailSignIn: (email: string, password: string) => Promise<void>;
-  onRegister: (fullName: string, email: string, password: string) => Promise<boolean>;
   onResetPassword: (email: string) => Promise<boolean>;
   onResendVerification?: () => Promise<void>;
   onClearNotice: () => void;
@@ -68,9 +83,9 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
   noticeTone = 'warning',
   pendingVerificationEmail = null,
   isResendingVerification = false,
+  accessRequest = null,
   onGoogleSignIn,
   onEmailSignIn,
-  onRegister,
   onResetPassword,
   onResendVerification,
   onClearNotice,
@@ -81,42 +96,25 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocumentType | null>(null);
 
-  // Form states
-  const [fullName, setFullName] = useState('');
+  // Sign-in / reset form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
 
-  const passwordStrength = getPasswordStrength(password);
-  const strengthConfig = {
-    weak: {
-      label: isKm ? 'ខ្សោយ' : 'Weak',
-      barClass: 'w-1/3 bg-[#B4533C]',
-      textClass: 'text-[#9A4A2E]',
-    },
-    fair: {
-      label: isKm ? 'មធ្យម' : 'Fair',
-      barClass: 'w-2/3 bg-[#B5762C]',
-      textClass: 'text-[#9C5918]',
-    },
-    strong: {
-      label: isKm ? 'រឹងមាំ' : 'Strong',
-      barClass: 'w-full bg-[#0F5C5C]',
-      textClass: 'text-[#0F5C5C]',
-    },
-  }[passwordStrength];
+  // Access request note state
+  const [requestNote, setRequestNote] = useState(accessRequest?.existingRequest?.note ?? '');
+
+  useEffect(() => {
+    setRequestNote(accessRequest?.existingRequest?.note ?? '');
+  }, [accessRequest?.email, accessRequest?.existingRequest?.note]);
 
   const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
     setLocalError(null);
     setResetSent(false);
     setShowPassword(false);
-    setShowConfirmPassword(false);
     onClearNotice();
   };
 
@@ -132,29 +130,6 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
     await onEmailSignIn(email, password);
   };
 
-  const handleSubmitRegister = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setLocalError(null);
-    onClearNotice();
-    const check = validateRegistrationForm({
-      fullName,
-      email,
-      password,
-      confirmPassword,
-      acceptedTerms,
-    });
-    if (!check.valid) {
-      setLocalError(check.error ? check.error[language] : null);
-      return;
-    }
-    const ok = await onRegister(fullName, email, password);
-    if (ok) {
-      setPassword('');
-      setConfirmPassword('');
-      setMode('signin');
-    }
-  };
-
   const handleSubmitReset = async (event: React.FormEvent) => {
     event.preventDefault();
     setLocalError(null);
@@ -168,6 +143,14 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
     if (ok) {
       setResetSent(true);
     }
+  };
+
+  const handleSubmitRequestAccess = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!accessRequest) return;
+    setLocalError(null);
+    onClearNotice();
+    await accessRequest.onSubmit(requestNote);
   };
 
   const activeMessage = localError ?? notice;
@@ -239,7 +222,10 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
           {/* Visual & Welcome Panel */}
           <section
             aria-label={isKm ? 'សារស្វាគមន៍' : 'Welcome'}
-            className="lg:col-span-6 relative rounded-2xl overflow-hidden bg-[#163434] text-white min-h-[260px] sm:min-h-[300px] lg:min-h-[600px] flex flex-col justify-between p-6 sm:p-8 lg:p-10"
+            data-protected-image="true"
+            onContextMenu={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
+            className="lg:col-span-6 relative rounded-2xl overflow-hidden bg-[#163434] text-white min-h-[260px] sm:min-h-[300px] lg:min-h-[600px] flex flex-col justify-between p-6 sm:p-8 lg:p-10 select-none"
           >
             {!heroImgFailed ? (
               <img
@@ -250,6 +236,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                     : 'Community storytelling documentary photograph'
                 }
                 decoding="async"
+                draggable={false}
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
                 className="absolute inset-0 w-full h-full object-cover object-center"
@@ -318,13 +305,13 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
             </div>
           </section>
 
-          {/* Authentication Card Column */}
+          {/* Authentication / Request Access Card Column */}
           <section
             aria-label={
-              mode === 'register'
+              accessRequest
                 ? isKm
-                  ? 'បង្កើតគណនី'
-                  : 'Create account'
+                  ? 'ស្នើសុំការចូលប្រើ'
+                  : 'Request access'
                 : mode === 'reset'
                   ? isKm
                     ? 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ'
@@ -336,485 +323,294 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
             className="lg:col-span-6 bg-white border border-[#E4E2DC] rounded-2xl p-6 sm:p-8 lg:p-10 flex flex-col justify-center"
           >
             <div className="w-full max-w-md mx-auto space-y-6 transition-opacity duration-200">
-              {/* Mode Switcher (Sign in / Create account) */}
-              {mode !== 'reset' ? (
-                <div className="space-y-5">
-                  <div className="space-y-1.5">
-                    <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#141413]">
-                      {mode === 'signin'
-                        ? isKm
-                          ? 'ចូលគណនីរបស់អ្នក'
-                          : 'Sign in to your account'
-                        : isKm
-                          ? 'បង្កើតគណនីថ្មី'
-                          : 'Create your account'}
-                    </h2>
-                    <p className="text-sm text-[#5A5851]">
-                      {mode === 'signin'
-                        ? isKm
-                          ? 'ជ្រើសរើស Google ឬអ៊ីមែលរបស់អ្នកដើម្បីបន្ត។'
-                          : 'Continue with Google or use your email address.'
-                        : isKm
-                          ? 'ចុះឈ្មោះដោយសុវត្ថិភាពដើម្បីចាប់ផ្ដើមស្វែងរក។'
-                          : 'Register securely to get started right away.'}
-                    </p>
-                  </div>
-
-                  <div
-                    className="grid grid-cols-2 gap-1 p-1 bg-[#F2F1EC] rounded-lg"
-                    role="tablist"
-                    aria-label={isKm ? 'ជម្រើសគណនី' : 'Account options'}
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={mode === 'signin'}
-                      onClick={() => switchMode('signin')}
-                      className={`py-2.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[40px] ${
-                        mode === 'signin'
-                          ? 'bg-white text-[#141413] shadow-xs'
-                          : 'text-[#5A5851] hover:text-[#141413]'
-                      }`}
-                    >
-                      {isKm ? 'ចូលគណនី' : 'Sign in'}
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={mode === 'register'}
-                      onClick={() => switchMode('register')}
-                      className={`py-2.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[40px] ${
-                        mode === 'register'
-                          ? 'bg-white text-[#141413] shadow-xs'
-                          : 'text-[#5A5851] hover:text-[#141413]'
-                      }`}
-                    >
-                      {isKm ? 'បង្កើតគណនី' : 'Create account'}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => switchMode('signin')}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F5C5C] hover:text-[#0A4646] cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>{isKm ? 'ត្រឡប់ទៅការចូលគណនី' : 'Back to sign in'}</span>
-                  </button>
-                  <div className="space-y-1.5">
-                    <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#141413]">
-                      {isKm ? 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ' : 'Reset your password'}
-                    </h2>
-                    <p className="text-sm text-[#5A5851]">
-                      {isKm
-                        ? 'បញ្ចូលអ៊ីមែលរបស់អ្នក ហើយយើងនឹងផ្ញើតំណដើម្បីបង្កើតពាក្យសម្ងាត់ថ្មី។'
-                        : 'Enter your email address and we will send you a link to set a new password.'}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Feedback Banner */}
-              {activeMessage && (
-                <div
-                  role={activeTone === 'success' ? 'status' : 'alert'}
-                  className={`rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2.5 ${alertStyles}`}
-                >
-                  {activeTone === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                  ) : (
-                    <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
-                  )}
-                  <div className="space-y-1.5 flex-1">
-                    <p>{activeMessage}</p>
-                    {pendingVerificationEmail && onResendVerification && (
-                      <button
-                        type="button"
-                        onClick={() => void onResendVerification()}
-                        disabled={isResendingVerification}
-                        className="text-xs font-semibold underline underline-offset-2 text-[#0F5C5C] hover:text-[#0A4646] cursor-pointer disabled:opacity-50"
-                      >
-                        {isResendingVerification
-                          ? isKm
-                            ? 'កំពុងផ្ញើ…'
-                            : 'Sending…'
-                          : isKm
-                            ? 'ផ្ញើអ៊ីមែលផ្ទៀងផ្ទាត់ម្ដងទៀត'
-                            : 'Resend verification email'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Google Sign-In button for sign-in & register modes */}
-              {mode !== 'reset' && (
+              {accessRequest ? (
                 <>
-                  <button
-                    type="button"
-                    onClick={onGoogleSignIn}
-                    disabled={isSigningIn}
-                    className="gsi-material-button !max-w-none !w-full"
-                  >
-                    <div className="gsi-material-button-content-wrapper">
-                      {isSigningIn ? (
-                        <Loader2 className="w-4 h-4 text-[#0F5C5C] animate-spin" />
-                      ) : (
-                        <div className="gsi-material-button-icon" aria-hidden="true">
-                          <svg
-                            version="1.1"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 48 48"
-                            className="block w-full h-full"
-                          >
-                            <path
-                              fill="#EA4335"
-                              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                            />
-                            <path
-                              fill="#4285F4"
-                              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                            />
-                            <path
-                              fill="#FBBC05"
-                              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                            />
-                            <path
-                              fill="#34A853"
-                              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                            />
-                            <path fill="none" d="M0 0h48v48H0z" />
-                          </svg>
-                        </div>
-                      )}
-                      <span className="gsi-material-button-contents">
-                        {mode === 'register'
-                          ? isKm
-                            ? 'បន្តដោយប្រើ Google'
-                            : 'Continue with Google'
-                          : isKm
-                            ? 'ចូលដោយប្រើ Google'
-                            : 'Sign in with Google'}
-                      </span>
-                    </div>
-                  </button>
-
-                  <div className="relative flex items-center" aria-hidden="true">
-                    <div className="flex-grow border-t border-[#E4E2DC]" />
-                    <span className="px-3 text-xs text-[#5A5851] whitespace-nowrap">
-                      {isKm ? 'ឬបន្តដោយប្រើអ៊ីមែល' : 'or continue with email'}
-                    </span>
-                    <div className="flex-grow border-t border-[#E4E2DC]" />
-                  </div>
-                </>
-              )}
-
-              {/* Sign-In Form */}
-              {mode === 'signin' && (
-                <form onSubmit={(e) => void handleSubmitSignIn(e)} className="space-y-4" noValidate>
                   <div className="space-y-1.5">
-                    <label
-                      htmlFor="auth-email"
-                      className="block text-xs font-medium text-[#141413]"
-                    >
-                      {isKm ? 'អាសយដ្ឋានអ៊ីមែល' : 'Email address'}
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="auth-email"
-                        type="email"
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder={isKm ? 'name@example.com' : 'name@example.com'}
-                        className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="auth-password"
-                        className="block text-xs font-medium text-[#141413]"
-                      >
-                        {isKm ? 'ពាក្យសម្ងាត់' : 'Password'}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => switchMode('reset')}
-                        className="text-xs font-medium text-[#0F5C5C] hover:text-[#0A4646] cursor-pointer whitespace-nowrap"
-                      >
-                        {isKm ? 'ភ្លេចពាក្យសម្ងាត់?' : 'Forgot password?'}
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="auth-password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder={isKm ? 'បញ្ចូលពាក្យសម្ងាត់របស់អ្នក' : 'Enter your password'}
-                        className="w-full min-h-[44px] pl-9 pr-11 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={
-                          showPassword
-                            ? isKm
-                              ? 'លាក់ពាក្យសម្ងាត់'
-                              : 'Hide password'
-                            : isKm
-                              ? 'បង្ហាញពាក្យសម្ងាត់'
-                              : 'Show password'
-                        }
-                        aria-pressed={showPassword}
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-md text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] cursor-pointer"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSigningIn}
-                    className="w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
-                  >
-                    {isSigningIn && <Loader2 className="w-4 h-4 animate-spin" />}
-                    <span>{isSigningIn ? (isKm ? 'កំពុងចូល…' : 'Signing in…') : isKm ? 'ចូលគណនី' : 'Sign in'}</span>
-                  </button>
-                </form>
-              )}
-
-              {/* Registration Form */}
-              {mode === 'register' && (
-                <form onSubmit={(e) => void handleSubmitRegister(e)} className="space-y-4" noValidate>
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="register-name"
-                      className="block text-xs font-medium text-[#141413]"
-                    >
-                      {isKm ? 'ឈ្មោះពេញ' : 'Full name'}
-                    </label>
-                    <div className="relative">
-                      <UserRound className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="register-name"
-                        type="text"
-                        autoComplete="name"
-                        maxLength={100}
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder={isKm ? 'ឈ្មោះ និងនាមត្រកូល' : 'Your full name'}
-                        className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="register-email"
-                      className="block text-xs font-medium text-[#141413]"
-                    >
-                      {isKm ? 'អាសយដ្ឋានអ៊ីមែល' : 'Email address'}
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="register-email"
-                        type="email"
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="name@example.com"
-                        className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="register-password"
-                      className="block text-xs font-medium text-[#141413]"
-                    >
-                      {isKm ? 'ពាក្យសម្ងាត់' : 'Password'}
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="register-password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder={isKm ? 'យ៉ាងតិច ៨ តួអក្សរ' : 'At least 8 characters'}
-                        className="w-full min-h-[44px] pl-9 pr-11 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={
-                          showPassword
-                            ? isKm
-                              ? 'លាក់ពាក្យសម្ងាត់'
-                              : 'Hide password'
-                            : isKm
-                              ? 'បង្ហាញពាក្យសម្ងាត់'
-                              : 'Show password'
-                        }
-                        aria-pressed={showPassword}
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-md text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] cursor-pointer"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    {password.length > 0 && (
-                      <div className="space-y-1 pt-0.5">
-                        <div className="h-1 w-full bg-[#F2F1EC] rounded-full overflow-hidden">
-                          <div
-                            className={`h-full transition-all duration-200 ${strengthConfig.barClass}`}
-                          />
-                        </div>
-                        <p className={`text-[11px] font-medium ${strengthConfig.textClass}`}>
-                          {isKm ? 'កម្រិតសុវត្ថិភាពពាក្យសម្ងាត់៖ ' : 'Password strength: '}
-                          {strengthConfig.label}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="register-confirm-password"
-                      className="block text-xs font-medium text-[#141413]"
-                    >
-                      {isKm ? 'បញ្ជាក់ពាក្យសម្ងាត់' : 'Confirm password'}
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="register-confirm-password"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder={isKm ? 'បញ្ចូលពាក្យសម្ងាត់ម្ដងទៀត' : 'Re-enter your password'}
-                        className="w-full min-h-[44px] pl-9 pr-11 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword((prev) => !prev)}
-                        aria-label={
-                          showConfirmPassword
-                            ? isKm
-                              ? 'លាក់ពាក្យសម្ងាត់បញ្ជាក់'
-                              : 'Hide confirm password'
-                            : isKm
-                              ? 'បង្ហាញពាក្យសម្ងាត់បញ្ជាក់'
-                              : 'Show confirm password'
-                        }
-                        aria-pressed={showConfirmPassword}
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-md text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] cursor-pointer"
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff className="w-4 h-4" />
-                        ) : (
-                          <Eye className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <label className="flex items-start gap-2.5 text-xs text-[#5A5851] cursor-pointer leading-relaxed pt-0.5">
-                    <input
-                      type="checkbox"
-                      checked={acceptedTerms}
-                      onChange={(e) => setAcceptedTerms(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-[#C8C5BC] accent-[#0F5C5C] cursor-pointer shrink-0"
-                    />
-                    <span>
-                      {isKm ? 'ខ្ញុំយល់ព្រមលើ ' : 'I agree to the '}
-                      <button
-                        type="button"
-                        onClick={() => setLegalDoc('terms')}
-                        className="font-medium text-[#0F5C5C] underline underline-offset-2 hover:text-[#0A4646] cursor-pointer"
-                      >
-                        {isKm ? 'លក្ខខណ្ឌប្រើប្រាស់' : 'Terms of Use'}
-                      </button>
-                      {isKm ? ' និង ' : ' and '}
-                      <button
-                        type="button"
-                        onClick={() => setLegalDoc('privacy')}
-                        className="font-medium text-[#0F5C5C] underline underline-offset-2 hover:text-[#0A4646] cursor-pointer"
-                      >
-                        {isKm ? 'គោលការណ៍ឯកជនភាព' : 'Privacy Policy'}
-                      </button>
-                      {isKm ? '។' : '.'}
-                    </span>
-                  </label>
-
-                  <button
-                    type="submit"
-                    disabled={isSigningIn}
-                    className="w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
-                  >
-                    {isSigningIn && <Loader2 className="w-4 h-4 animate-spin" />}
-                    <span>
-                      {isSigningIn
+                    <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#141413]">
+                      {accessRequest.existingRequest
                         ? isKm
-                          ? 'កំពុងបង្កើតគណនី…'
-                          : 'Creating account…'
+                          ? 'បានផ្ញើសំណើសុំចូលប្រើ'
+                          : 'Access request sent'
                         : isKm
-                          ? 'បង្កើតគណនី'
-                          : 'Create account'}
-                    </span>
-                  </button>
-                </form>
-              )}
+                          ? 'ស្នើសុំការចូលប្រើ'
+                          : 'Request access'}
+                    </h2>
+                    <p className="text-sm text-[#5A5851] leading-relaxed">
+                      {accessRequest.existingRequest
+                        ? isKm
+                          ? 'គណនីរបស់អ្នកមិនទាន់ត្រូវបានចែករំលែកទេ។ សំណើរបស់អ្នកកំពុងរង់ចាំការពិនិត្យ។'
+                          : 'Your account has not been shared yet. Your request is waiting for review.'
+                        : isKm
+                          ? 'គណនីរបស់អ្នកមិនទាន់ត្រូវបានចែករំលែកទេ។ សូមផ្ញើសំណើដើម្បីទទួលបានសិទ្ធិចូលប្រើ។'
+                          : 'Your account does not have access yet. Send a quick request to ask for access.'}
+                    </p>
+                  </div>
 
-              {/* Password Recovery Form */}
-              {mode === 'reset' && (
-                <form onSubmit={(e) => void handleSubmitReset(e)} className="space-y-4" noValidate>
-                  {resetSent ? (
+                  {/* Signed-in account summary */}
+                  <div className="rounded-lg border border-[#E4E2DC] bg-[#FAFAF8] px-3.5 py-2.5 flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-[#0F5C5C] shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      {accessRequest.displayName && (
+                        <p className="text-xs font-semibold text-[#141413] truncate">
+                          {accessRequest.displayName}
+                        </p>
+                      )}
+                      <p className="text-xs text-[#5A5851] truncate">{accessRequest.email}</p>
+                    </div>
+                  </div>
+
+                  {/* Feedback Banner */}
+                  {activeMessage && (
+                    <div
+                      role={activeTone === 'success' ? 'status' : 'alert'}
+                      className={`rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2.5 ${alertStyles}`}
+                    >
+                      {activeTone === 'success' ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                      ) : (
+                        <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+                      )}
+                      <p className="flex-1">{activeMessage}</p>
+                    </div>
+                  )}
+
+                  {accessRequest.existingRequest && !activeMessage && (
                     <div
                       role="status"
-                      className="rounded-lg border border-[#CFE0E0] bg-[#EEF5F5] px-4 py-3.5 text-xs text-[#0F5C5C] space-y-2 leading-relaxed"
+                      className="rounded-lg border border-[#CFE0E0] bg-[#EEF5F5] px-3.5 py-3 text-xs text-[#0F5C5C] flex items-start gap-2.5 leading-relaxed"
                     >
-                      <div className="flex items-center gap-2 font-semibold">
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        <span>{isKm ? 'សូមពិនិត្យអ៊ីមែលរបស់អ្នក' : 'Check your inbox'}</span>
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <p className="font-medium">
+                          {isKm
+                            ? 'សំណើរបស់អ្នកត្រូវបានកត់ត្រារួចហើយ។'
+                            : 'We received your request.'}
+                        </p>
+                        {accessRequest.existingRequest.requestedAtMs && (
+                          <p className="text-[11px] opacity-85">
+                            {new Date(accessRequest.existingRequest.requestedAtMs).toLocaleString(
+                              isKm ? 'km-KH' : 'en-US',
+                              { dateStyle: 'medium', timeStyle: 'short' }
+                            )}
+                          </p>
+                        )}
                       </div>
-                      <p>
+                    </div>
+                  )}
+
+                  <form
+                    onSubmit={(e) => void handleSubmitRequestAccess(e)}
+                    className="space-y-4"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="request-note"
+                          className="block text-xs font-medium text-[#141413]"
+                        >
+                          {isKm ? 'សារខ្លី (ជាជម្រើស)' : 'Message (optional)'}
+                        </label>
+                        <span className="text-[11px] text-[#5A5851] tabular-nums">
+                          {requestNote.length}/{MAX_REQUEST_NOTE_LENGTH}
+                        </span>
+                      </div>
+                      <textarea
+                        id="request-note"
+                        rows={3}
+                        maxLength={MAX_REQUEST_NOTE_LENGTH}
+                        value={requestNote}
+                        onChange={(e) => setRequestNote(e.target.value)}
+                        placeholder={
+                          isKm
+                            ? 'ឧ. ក្រុមការងារ ឬគម្រោងដែលអ្នកត្រូវការ…'
+                            : 'Share your team or project so we can review quickly…'
+                        }
+                        className="w-full px-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors resize-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={accessRequest.isSubmitting || accessRequest.isChecking}
+                      className="w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+                    >
+                      {accessRequest.isSubmitting ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4" />
+                      )}
+                      <span>
+                        {accessRequest.isSubmitting
+                          ? isKm
+                            ? 'កំពុងផ្ញើ…'
+                            : 'Sending request…'
+                          : accessRequest.existingRequest
+                            ? isKm
+                              ? 'ធ្វើបច្ចុប្បន្នភាពសំណើ'
+                              : 'Update request'
+                            : isKm
+                              ? 'ស្នើសុំការចូលប្រើ'
+                              : 'Request access'}
+                      </span>
+                    </button>
+                  </form>
+
+                  <div className="pt-4 border-t border-[#E4E2DC] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => void accessRequest.onCheckAgain()}
+                      disabled={accessRequest.isChecking || accessRequest.isSubmitting}
+                      className="px-3.5 py-2 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-lg hover:bg-[#E1EFEF] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-55"
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${accessRequest.isChecking ? 'animate-spin' : ''}`}
+                      />
+                      <span>{isKm ? 'ពិនិត្យសិទ្ធិម្ដងទៀត' : 'Check access again'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void accessRequest.onSignOut()}
+                      disabled={accessRequest.isChecking || accessRequest.isSubmitting}
+                      className="px-3.5 py-2 text-xs font-medium text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-lg transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-55"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>{isKm ? 'ចាកចេញ' : 'Sign out'}</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Card Heading (Sign in only / Password Reset) */}
+                  {mode !== 'reset' ? (
+                    <div className="space-y-1.5">
+                      <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#141413]">
+                        {isKm ? 'ចូលគណនីរបស់អ្នក' : 'Sign in to your account'}
+                      </h2>
+                      <p className="text-sm text-[#5A5851]">
                         {isKm
-                          ? 'ប្រសិនបើមានគណនីភ្ជាប់ជាមួយអ៊ីមែលនេះ តំណកំណត់ពាក្យសម្ងាត់ឡើងវិញត្រូវបានផ្ញើទៅហើយ។'
-                          : 'If an account exists for this email address, a password reset link has been sent.'}
+                          ? 'ជ្រើសរើស Google ឬអ៊ីមែលរបស់អ្នក។ ប្រសិនបើមិនទាន់ត្រូវបានចែករំលែក អ្នកអាចស្នើសុំការចូលប្រើបាន។'
+                          : 'Sign in with Google or email. If your account is not shared yet, you can request access.'}
                       </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
                       <button
                         type="button"
                         onClick={() => switchMode('signin')}
-                        className="mt-1 inline-flex items-center gap-1.5 font-semibold underline underline-offset-2 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F5C5C] hover:text-[#0A4646] cursor-pointer"
                       >
-                        {isKm ? 'ត្រឡប់ទៅការចូលគណនី' : 'Return to sign in'}
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>{isKm ? 'ត្រឡប់ទៅការចូលគណនី' : 'Back to sign in'}</span>
                       </button>
+                      <div className="space-y-1.5">
+                        <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#141413]">
+                          {isKm ? 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ' : 'Reset your password'}
+                        </h2>
+                        <p className="text-sm text-[#5A5851]">
+                          {isKm
+                            ? 'បញ្ចូលអ៊ីមែលរបស់អ្នក ហើយយើងនឹងផ្ញើតំណដើម្បីបង្កើតពាក្យសម្ងាត់ថ្មី។'
+                            : 'Enter your email address and we will send you a link to set a new password.'}
+                        </p>
+                      </div>
                     </div>
-                  ) : (
+                  )}
+
+                  {/* Feedback Banner */}
+                  {activeMessage && (
+                    <div
+                      role={activeTone === 'success' ? 'status' : 'alert'}
+                      className={`rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2.5 ${alertStyles}`}
+                    >
+                      {activeTone === 'success' ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                      ) : (
+                        <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+                      )}
+                      <div className="space-y-1.5 flex-1">
+                        <p>{activeMessage}</p>
+                        {pendingVerificationEmail && onResendVerification && (
+                          <button
+                            type="button"
+                            onClick={() => void onResendVerification()}
+                            disabled={isResendingVerification}
+                            className="text-xs font-semibold underline underline-offset-2 text-[#0F5C5C] hover:text-[#0A4646] cursor-pointer disabled:opacity-50"
+                          >
+                            {isResendingVerification
+                              ? isKm
+                                ? 'កំពុងផ្ញើ…'
+                                : 'Sending…'
+                              : isKm
+                                ? 'ផ្ញើអ៊ីមែលផ្ទៀងផ្ទាត់ម្ដងទៀត'
+                                : 'Resend verification email'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Google Sign-In button */}
+                  {mode !== 'reset' && (
                     <>
+                      <button
+                        type="button"
+                        onClick={onGoogleSignIn}
+                        disabled={isSigningIn}
+                        className="gsi-material-button !max-w-none !w-full"
+                      >
+                        <div className="gsi-material-button-content-wrapper">
+                          {isSigningIn ? (
+                            <Loader2 className="w-4 h-4 text-[#0F5C5C] animate-spin" />
+                          ) : (
+                            <div className="gsi-material-button-icon" aria-hidden="true">
+                              <svg
+                                version="1.1"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 48 48"
+                                className="block w-full h-full"
+                              >
+                                <path
+                                  fill="#EA4335"
+                                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                                />
+                                <path
+                                  fill="#4285F4"
+                                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                                />
+                                <path
+                                  fill="#FBBC05"
+                                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                                />
+                                <path
+                                  fill="#34A853"
+                                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                                />
+                                <path fill="none" d="M0 0h48v48H0z" />
+                              </svg>
+                            </div>
+                          )}
+                          <span className="gsi-material-button-contents">
+                            {isKm ? 'ចូលដោយប្រើ Google' : 'Sign in with Google'}
+                          </span>
+                        </div>
+                      </button>
+
+                      <div className="relative flex items-center" aria-hidden="true">
+                        <div className="flex-grow border-t border-[#E4E2DC]" />
+                        <span className="px-3 text-xs text-[#5A5851] whitespace-nowrap">
+                          {isKm ? 'ឬបន្តដោយប្រើអ៊ីមែល' : 'or continue with email'}
+                        </span>
+                        <div className="flex-grow border-t border-[#E4E2DC]" />
+                      </div>
+                    </>
+                  )}
+
+                  {/* Sign-In Form */}
+                  {mode === 'signin' && (
+                    <form onSubmit={(e) => void handleSubmitSignIn(e)} className="space-y-4" noValidate>
                       <div className="space-y-1.5">
                         <label
-                          htmlFor="reset-email"
+                          htmlFor="auth-email"
                           className="block text-xs font-medium text-[#141413]"
                         >
                           {isKm ? 'អាសយដ្ឋានអ៊ីមែល' : 'Email address'}
@@ -822,7 +618,7 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                         <div className="relative">
                           <Mail className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
-                            id="reset-email"
+                            id="auth-email"
                             type="email"
                             autoComplete="email"
                             value={email}
@@ -831,6 +627,54 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                             className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
                             required
                           />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label
+                            htmlFor="auth-password"
+                            className="block text-xs font-medium text-[#141413]"
+                          >
+                            {isKm ? 'ពាក្យសម្ងាត់' : 'Password'}
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => switchMode('reset')}
+                            className="text-xs font-medium text-[#0F5C5C] hover:text-[#0A4646] cursor-pointer whitespace-nowrap"
+                          >
+                            {isKm ? 'ភ្លេចពាក្យសម្ងាត់?' : 'Forgot password?'}
+                          </button>
+                        </div>
+                        <div className="relative">
+                          <Lock className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            id="auth-password"
+                            type={showPassword ? 'text' : 'password'}
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder={isKm ? 'បញ្ចូលពាក្យសម្ងាត់របស់អ្នក' : 'Enter your password'}
+                            className="w-full min-h-[44px] pl-9 pr-11 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
+                            required
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={
+                              showPassword
+                                ? isKm
+                                  ? 'លាក់ពាក្យសម្ងាត់'
+                                  : 'Hide password'
+                                : isKm
+                                  ? 'បង្ហាញពាក្យសម្ងាត់'
+                                  : 'Show password'
+                            }
+                            aria-pressed={showPassword}
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-md text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] cursor-pointer"
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
                         </div>
                       </div>
 
@@ -843,46 +687,114 @@ export const SignedOutScreen: React.FC<SignedOutScreenProps> = ({
                         <span>
                           {isSigningIn
                             ? isKm
-                              ? 'កំពុងផ្ញើ…'
-                              : 'Sending link…'
+                              ? 'កំពុងចូល…'
+                              : 'Signing in…'
                             : isKm
-                              ? 'ផ្ញើតំណកំណត់ឡើងវិញ'
-                              : 'Send reset link'}
+                              ? 'ចូលគណនី'
+                              : 'Sign in'}
                         </span>
                       </button>
-                    </>
+                    </form>
                   )}
-                </form>
-              )}
 
-              {/* Quiet security reassurance & legal notice (no admin hints or stats) */}
-              {mode !== 'register' && (
-                <div className="pt-4 border-t border-[#E4E2DC] space-y-2 text-xs text-[#5A5851]">
-                  <div className="flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#0F5C5C] shrink-0 mt-0.5" />
-                    <p className="leading-relaxed">
-                      {isKm
-                        ? 'ការផ្ទៀងផ្ទាត់មានសុវត្ថិភាព និងការការពារឯកជនភាព។ ដោយបន្ត អ្នកយល់ព្រមលើ '
-                        : 'Protected sign-in and private browsing. By continuing, you agree to our '}
-                      <button
-                        type="button"
-                        onClick={() => setLegalDoc('terms')}
-                        className="font-medium text-[#141413] underline underline-offset-2 hover:text-[#0F5C5C] cursor-pointer"
-                      >
-                        {isKm ? 'លក្ខខណ្ឌប្រើប្រាស់' : 'Terms of Use'}
-                      </button>
-                      {isKm ? ' និង ' : ' and '}
-                      <button
-                        type="button"
-                        onClick={() => setLegalDoc('privacy')}
-                        className="font-medium text-[#141413] underline underline-offset-2 hover:text-[#0F5C5C] cursor-pointer"
-                      >
-                        {isKm ? 'គោលការណ៍ឯកជនភាព' : 'Privacy Policy'}
-                      </button>
-                      {isKm ? '។' : '.'}
-                    </p>
+                  {/* Password Recovery Form */}
+                  {mode === 'reset' && (
+                    <form onSubmit={(e) => void handleSubmitReset(e)} className="space-y-4" noValidate>
+                      {resetSent ? (
+                        <div
+                          role="status"
+                          className="rounded-lg border border-[#CFE0E0] bg-[#EEF5F5] px-4 py-3.5 text-xs text-[#0F5C5C] space-y-2 leading-relaxed"
+                        >
+                          <div className="flex items-center gap-2 font-semibold">
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            <span>{isKm ? 'សូមពិនិត្យអ៊ីមែលរបស់អ្នក' : 'Check your inbox'}</span>
+                          </div>
+                          <p>
+                            {isKm
+                              ? 'ប្រសិនបើមានគណនីភ្ជាប់ជាមួយអ៊ីមែលនេះ តំណកំណត់ពាក្យសម្ងាត់ឡើងវិញត្រូវបានផ្ញើទៅហើយ។'
+                              : 'If an account exists for this email address, a password reset link has been sent.'}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => switchMode('signin')}
+                            className="mt-1 inline-flex items-center gap-1.5 font-semibold underline underline-offset-2 cursor-pointer"
+                          >
+                            {isKm ? 'ត្រឡប់ទៅការចូលគណនី' : 'Return to sign in'}
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="space-y-1.5">
+                            <label
+                              htmlFor="reset-email"
+                              className="block text-xs font-medium text-[#141413]"
+                            >
+                              {isKm ? 'អាសយដ្ឋានអ៊ីមែល' : 'Email address'}
+                            </label>
+                            <div className="relative">
+                              <Mail className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                              <input
+                                id="reset-email"
+                                type="email"
+                                autoComplete="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="name@example.com"
+                                className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-lg text-[#141413] placeholder:text-[#86837A] focus:border-[#0F5C5C] transition-colors"
+                                required
+                              />
+                            </div>
+                          </div>
+
+                          <button
+                            type="submit"
+                            disabled={isSigningIn}
+                            className="w-full min-h-[44px] px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+                          >
+                            {isSigningIn && <Loader2 className="w-4 h-4 animate-spin" />}
+                            <span>
+                              {isSigningIn
+                                ? isKm
+                                  ? 'កំពុងផ្ញើ…'
+                                  : 'Sending link…'
+                                : isKm
+                                  ? 'ផ្ញើតំណកំណត់ឡើងវិញ'
+                                  : 'Send reset link'}
+                            </span>
+                          </button>
+                        </>
+                      )}
+                    </form>
+                  )}
+
+                  {/* Quiet security reassurance & legal notice (no admin hints or stats) */}
+                  <div className="pt-4 border-t border-[#E4E2DC] space-y-2 text-xs text-[#5A5851]">
+                    <div className="flex items-start gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#0F5C5C] shrink-0 mt-0.5" />
+                      <p className="leading-relaxed">
+                        {isKm
+                          ? 'ការផ្ទៀងផ្ទាត់មានសុវត្ថិភាព និងការការពារឯកជនភាព។ ដោយបន្ត អ្នកយល់ព្រមលើ '
+                          : 'Protected sign-in and private browsing. By continuing, you agree to our '}
+                        <button
+                          type="button"
+                          onClick={() => setLegalDoc('terms')}
+                          className="font-medium text-[#141413] underline underline-offset-2 hover:text-[#0F5C5C] cursor-pointer"
+                        >
+                          {isKm ? 'លក្ខខណ្ឌប្រើប្រាស់' : 'Terms of Use'}
+                        </button>
+                        {isKm ? ' និង ' : ' and '}
+                        <button
+                          type="button"
+                          onClick={() => setLegalDoc('privacy')}
+                          className="font-medium text-[#141413] underline underline-offset-2 hover:text-[#0F5C5C] cursor-pointer"
+                        >
+                          {isKm ? 'គោលការណ៍ឯកជនភាព' : 'Privacy Policy'}
+                        </button>
+                        {isKm ? '។' : '.'}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                </>
               )}
             </div>
           </section>

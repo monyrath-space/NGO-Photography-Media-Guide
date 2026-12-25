@@ -21,8 +21,12 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AccessRequest,
+  AccessRequestsPage,
   addSharedUser,
   ActivityPage,
+  deleteAccessRequest,
+  listAccessRequestsPage,
   listRecentActivityPage,
   listSharedUsersPage,
   recordActivity,
@@ -122,6 +126,12 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
   const [hasMoreUsers, setHasMoreUsers] = useState(false);
   const [isLoadingMoreUsers, setIsLoadingMoreUsers] = useState(false);
 
+  const [accessRequests, setAccessRequests] = useState<AccessRequest[]>([]);
+  const [requestsCursor, setRequestsCursor] = useState<AccessRequestsPage['cursor']>(null);
+  const [hasMoreRequests, setHasMoreRequests] = useState(false);
+  const [isLoadingMoreRequests, setIsLoadingMoreRequests] = useState(false);
+  const [activeRequestEmail, setActiveRequestEmail] = useState<string | null>(null);
+
   const [activity, setActivity] = useState<UserActivity[]>([]);
   const [activityCursor, setActivityCursor] = useState<ActivityPage['cursor']>(null);
   const [hasMoreActivity, setHasMoreActivity] = useState(false);
@@ -157,9 +167,10 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
     setIsLoading(true);
     setMessage(null);
     try {
-      const [usersPage, activityPage] = await Promise.all([
+      const [usersPage, activityPage, requestsResult] = await Promise.all([
         listSharedUsersPage(null, false),
         listRecentActivityPage(null, false),
+        listAccessRequestsPage(null, false).catch(() => null),
       ]);
       setSharedUsers(usersPage.items);
       setUsersCursor(usersPage.cursor);
@@ -167,6 +178,11 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
       setActivity(activityPage.items);
       setActivityCursor(activityPage.cursor);
       setHasMoreActivity(activityPage.hasMore);
+      if (requestsResult) {
+        setAccessRequests(requestsResult.items);
+        setRequestsCursor(requestsResult.cursor);
+        setHasMoreRequests(requestsResult.hasMore);
+      }
       applyCacheStatus(usersPage, activityPage);
     } catch {
       setMessage(
@@ -180,14 +196,15 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
   };
 
   const handleRefresh = async () => {
-    if (isRefreshing || isLoading || isSaving) return;
+    if (isRefreshing || isLoading || isSaving || activeRequestEmail) return;
     setIsRefreshing(true);
     setMessage(null);
     try {
       // Refresh uses incremental delta sync for activity so only newer records are read.
-      const [usersPage, activityPage] = await Promise.all([
+      const [usersPage, activityPage, requestsResult] = await Promise.all([
         listSharedUsersPage(null, true),
         syncNewActivitySince(activity, activityCursor, hasMoreActivity),
+        listAccessRequestsPage(null, true).catch(() => null),
       ]);
       setSharedUsers(usersPage.items);
       setUsersCursor(usersPage.cursor);
@@ -195,6 +212,11 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
       setActivity(activityPage.items);
       setActivityCursor(activityPage.cursor);
       setHasMoreActivity(activityPage.hasMore);
+      if (requestsResult) {
+        setAccessRequests(requestsResult.items);
+        setRequestsCursor(requestsResult.cursor);
+        setHasMoreRequests(requestsResult.hasMore);
+      }
       applyCacheStatus(usersPage, activityPage);
     } catch {
       setMessage(
@@ -260,6 +282,76 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
       setMessage(err instanceof Error ? err.message : 'Could not remove access.');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleApproveRequest = async (request: AccessRequest) => {
+    if (activeRequestEmail || isSaving) return;
+    setActiveRequestEmail(request.email);
+    setMessage(null);
+    try {
+      const sharedUser = await addSharedUser(request.email, user);
+      await deleteAccessRequest(request.email);
+      await recordActivity(user, 'shared_user', request.email);
+      setSharedUsers((current) => {
+        if (current.some((item) => item.email === sharedUser.email)) return current;
+        return [...current, sharedUser].sort((a, b) => a.email.localeCompare(b.email));
+      });
+      setAccessRequests((current) => current.filter((item) => item.email !== request.email));
+      appendLocalActivity('shared_user', request.email);
+    } catch (err) {
+      setMessage(
+        err instanceof Error
+          ? err.message
+          : isKm
+            ? 'មិនអាចអនុម័តសំណើបានទេ។'
+            : 'Could not approve this request.'
+      );
+    } finally {
+      setActiveRequestEmail(null);
+    }
+  };
+
+  const handleDeclineRequest = async (request: AccessRequest) => {
+    if (activeRequestEmail || isSaving) return;
+    setActiveRequestEmail(request.email);
+    setMessage(null);
+    try {
+      await deleteAccessRequest(request.email);
+      setAccessRequests((current) => current.filter((item) => item.email !== request.email));
+    } catch (err) {
+      setMessage(
+        err instanceof Error
+          ? err.message
+          : isKm
+            ? 'មិនអាចបដិសេធសំណើបានទេ។'
+            : 'Could not decline this request.'
+      );
+    } finally {
+      setActiveRequestEmail(null);
+    }
+  };
+
+  const handleLoadMoreRequests = async () => {
+    if (!requestsCursor || isLoadingMoreRequests) return;
+    setIsLoadingMoreRequests(true);
+    setMessage(null);
+    try {
+      const nextPage = await listAccessRequestsPage(requestsCursor);
+      setAccessRequests((current) => {
+        const seen = new Set(current.map((item) => item.email));
+        return [...current, ...nextPage.items.filter((item) => !seen.has(item.email))];
+      });
+      setRequestsCursor(nextPage.cursor);
+      setHasMoreRequests(nextPage.hasMore);
+    } catch {
+      setMessage(
+        isKm
+          ? 'មិនអាចផ្ទុកសំណើបន្ថែមបានទេ។'
+          : 'Could not load more requests. Check your connection and try again.'
+      );
+    } finally {
+      setIsLoadingMoreRequests(false);
     }
   };
 
@@ -388,7 +480,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={isKm ? 'អ្នកប្រើដែលបានចែករំលែក និងសកម្មភាព' : 'Shared users and activity'}
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+      className="no-print fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -435,6 +527,90 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     : 'Showing saved device data while offline or reconnecting.'}
               </p>
             </div>
+          )}
+
+          {/* Pending Access Requests Section (shown when requests exist) */}
+          {!isLoading && (accessRequests.length > 0 || hasMoreRequests) && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Clock3 className="w-4 h-4 text-[#9C5918]" />
+                  <h2 className="text-sm font-semibold text-[#141413]">
+                    {isKm ? 'សំណើសុំចូលប្រើដែលកំពុងរង់ចាំ' : 'Pending access requests'}
+                  </h2>
+                  <span className="font-mono text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded bg-[#FBF6F0] border border-[#EADBC8] text-[#9C5918]">
+                    {accessRequests.length}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#EADBC8] bg-[#FCF9F4] divide-y divide-[#EADBC8]">
+                {accessRequests.map((req) => {
+                  const isBusy = activeRequestEmail === req.email;
+                  return (
+                    <div
+                      key={req.email}
+                      className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <p className="font-medium text-[#141413] truncate">
+                            {req.displayName || req.email}
+                          </p>
+                          {req.displayName && (
+                            <p className="text-[11px] text-[#5A5851] truncate">{req.email}</p>
+                          )}
+                        </div>
+                        {req.note && (
+                          <p className="text-[#141413] bg-white border border-[#EADBC8] rounded-md px-2.5 py-1.5 leading-relaxed">
+                            {req.note}
+                          </p>
+                        )}
+                        <p className="text-[11px] text-[#5A5851]">
+                          {isKm ? 'បានស្នើសុំ៖ ' : 'Requested: '}
+                          {formatDate(req.requestedAt?.toDate() ?? null, language)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => void handleDeclineRequest(req)}
+                          disabled={isBusy || isSaving}
+                          className="px-3 py-1.5 rounded-md border border-[#E4E2DC] bg-white text-[#5A5851] hover:text-[#9A4A2E] hover:border-[#D7BFB4] cursor-pointer disabled:opacity-50"
+                        >
+                          {isKm ? 'បដិសេធ' : 'Decline'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleApproveRequest(req)}
+                          disabled={isBusy || isSaving}
+                          className="px-3 py-1.5 rounded-md bg-[#0F5C5C] text-white hover:bg-[#0A4646] cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+                        >
+                          {isBusy ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <UserPlus className="w-3.5 h-3.5" />
+                          )}
+                          <span>{isKm ? 'អនុម័ត' : 'Approve'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {hasMoreRequests && (
+                <button
+                  type="button"
+                  onClick={() => void handleLoadMoreRequests()}
+                  disabled={isLoadingMoreRequests}
+                  className="w-full px-4 py-2 text-xs font-medium text-[#9C5918] bg-[#FBF6F0] border border-[#EADBC8] rounded-md hover:bg-[#F6EDE0] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                >
+                  {isLoadingMoreRequests && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{isKm ? 'ផ្ទុកសំណើបន្ថែម' : 'Load more requests'}</span>
+                </button>
+              )}
+            </section>
           )}
 
           {/* Shared Users Section */}

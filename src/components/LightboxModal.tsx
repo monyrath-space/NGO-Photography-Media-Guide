@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Edit3,
   Heart,
+  Printer,
   ShieldAlert,
   X,
   ZoomIn,
@@ -31,6 +32,7 @@ interface LightboxModalProps {
   onToggleCovered: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   onToggleChecklistItem: (key: string) => void;
+  onPrintCard: (card: EffectivePhotoReference) => void;
   onEdit: (card: EffectivePhotoReference) => void;
 }
 
@@ -50,6 +52,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
   onToggleCovered,
   onToggleFavorite,
   onToggleChecklistItem,
+  onPrintCard,
   onEdit,
 }) => {
   const [zoomed, setZoomed] = useState(false);
@@ -85,7 +88,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={card.title[language]}
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 lg:p-6"
+      className="no-print fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 lg:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -94,20 +97,38 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
     >
       <div className="bg-white rounded-xl overflow-hidden w-full max-w-6xl max-h-[94vh] flex flex-col lg:flex-row shadow-2xl">
         {/* Visual Preview Area (~65-70% desktop width) */}
-        <div className="relative bg-[#141413] flex-1 min-h-[260px] lg:min-h-[540px] flex items-center justify-center overflow-auto">
+        <div
+          data-protected-image="true"
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
+          className="relative bg-[#141413] flex-1 min-h-[260px] lg:min-h-[540px] flex items-center justify-center overflow-auto select-none"
+        >
           {hasImage ? (
-            <img
-              src={card.resolvedImage}
-              alt={card.title[language]}
-              referrerPolicy="no-referrer"
-              onError={() => setImgFailed(true)}
-              className={`transition-transform duration-200 ${
-                zoomed
-                  ? 'max-w-none w-[150%] cursor-zoom-out'
-                  : 'max-w-full max-h-[78vh] object-contain cursor-zoom-in'
-              }`}
+            <div
               onClick={() => setZoomed((z) => !z)}
-            />
+              onContextMenu={(e) => e.preventDefault()}
+              className={`relative flex items-center justify-center ${
+                zoomed ? 'w-[150%] cursor-zoom-out' : 'max-w-full max-h-[78vh] cursor-zoom-in'
+              }`}
+            >
+              <img
+                src={card.resolvedImage}
+                alt={card.title[language]}
+                draggable={false}
+                referrerPolicy="no-referrer"
+                onError={() => setImgFailed(true)}
+                className={`transition-transform duration-200 select-none ${
+                  zoomed ? 'w-full h-auto' : 'max-w-full max-h-[78vh] object-contain'
+                }`}
+              />
+              {/* Transparent shield intercepts right-click / drag / mobile long-press */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 z-[1]"
+                onContextMenu={(e) => e.preventDefault()}
+                onDragStart={(e) => e.preventDefault()}
+              />
+            </div>
           ) : (
             <div className="w-full h-full max-w-3xl aspect-[4/3] p-4 sm:p-8 flex items-center justify-center">
               <CompositionFrame
@@ -269,7 +290,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           </div>
 
           {/* Sticky footer actions */}
-          <div className="px-5 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8] flex items-center justify-between gap-2">
+          <div className="px-5 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8] flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -298,16 +319,27 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               </button>
             </div>
 
-            {canEdit && (
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => onEdit(card)}
-                className="px-3 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer"
+                onClick={() => onPrintCard(card)}
+                className="px-3 py-2 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <Edit3 className="w-3.5 h-3.5" />
-                <span>{copy.editCard}</span>
+                <Printer className="w-3.5 h-3.5" />
+                <span>{language === 'km' ? 'បោះពុម្ព' : 'Print'}</span>
               </button>
-            )}
+
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={() => onEdit(card)}
+                  className="px-3 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>{copy.editCard}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

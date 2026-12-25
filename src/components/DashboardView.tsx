@@ -86,11 +86,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Hero Visual Anchor (matching height) */}
-        <div className="lg:col-span-6 relative rounded-xl overflow-hidden bg-[#E7E4DC] min-h-[300px] lg:min-h-[420px]">
+        <div
+          data-protected-image="true"
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
+          className="lg:col-span-6 relative rounded-xl overflow-hidden bg-[#E7E4DC] min-h-[300px] lg:min-h-[420px] select-none"
+        >
           {heroImage && !heroImgFailed ? (
             <img
               src={heroImage}
               alt={heroProject.coverAlt[language]}
+              draggable={false}
               referrerPolicy="no-referrer"
               onError={() => setHeroImgFailed(true)}
               className="w-full h-full lg:h-full object-cover object-center"
@@ -100,7 +106,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="font-display text-lg">{heroProject?.name[language]}</span>
             </div>
           )}
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none" />
+          <div aria-hidden="true" className="absolute inset-0 z-[1]" />
+          <div className="absolute inset-x-0 bottom-0 z-[2] h-28 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none" />
           <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4 text-white">
             <div>
               <p className="text-xs font-medium text-white/90">
@@ -184,13 +191,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 className="group text-left bg-white border border-[#E4E2DC] rounded-xl overflow-hidden hover:border-[#0F5C5C]/60 transition-colors flex flex-col cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {/* Media frame (~78% visual weight) */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E7E4DC]">
+                <div
+                  data-protected-image="true"
+                  onContextMenu={(e) => e.preventDefault()}
+                  onDragStart={(e) => e.preventDefault()}
+                  className="relative aspect-[4/3] w-full overflow-hidden bg-[#E7E4DC] select-none"
+                >
                   {project.coverImage && !isFailed ? (
                     <img
                       src={resolveProjectImageUrl(project.coverImage)}
                       alt={project.coverAlt[language]}
                       loading="lazy"
                       decoding="async"
+                      draggable={false}
                       referrerPolicy="no-referrer"
                       onError={() =>
                         setFailedCovers((prev) => ({ ...prev, [project.id]: true }))
@@ -210,7 +223,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </span>
                     </div>
                   )}
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
+                  <div aria-hidden="true" className="absolute inset-0 z-[1]" />
+                  <div className="absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
                   <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-white">
                     <span className="font-mono text-xs tabular-nums text-white/90">
                       {project.shortName} · {prog.total} {copy.resultsCount}

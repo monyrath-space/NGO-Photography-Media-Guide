@@ -133,17 +133,17 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={onPrintGuide}
-            className="px-4 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>{copy.printGuide}</span>
-          </button>
-
           {canEdit ? (
             <>
+              <button
+                type="button"
+                onClick={onPrintGuide}
+                className="px-4 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>{copy.printGuide}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={onOpenDrive}
@@ -165,7 +165,11 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
           ) : (
             <span className="px-3 py-2 text-xs font-medium text-[#5A5851] bg-[#F2F1EC] border border-[#E4E2DC] rounded-md inline-flex items-center gap-1.5 whitespace-nowrap">
               <Lock className="w-3.5 h-3.5" />
-              <span>{language === 'km' ? 'មើលតែប៉ុណ្ណោះ' : 'View only'}</span>
+              <span>
+                {language === 'km'
+                  ? 'មើលតែប៉ុណ្ណោះ · បោះពុម្ពម្ដងមួយ'
+                  : 'View only · Print one by one'}
+              </span>
             </span>
           )}
         </div>
