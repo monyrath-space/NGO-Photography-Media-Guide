@@ -40,7 +40,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
       }}
     >
       <div className="animate-modal-panel glass-modal w-full max-w-2xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-[#E4E2DC] bg-[#FAFAF8] flex items-center justify-between gap-4">
+        <div className="px-5 sm:px-6 py-4 border-b border-[#E4E2DC] bg-[#FAFAF8]/70 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             {isPrivacy ? (
               <ShieldCheck className="w-5 h-5 text-[#0F5C5C] shrink-0" />
@@ -65,7 +65,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={isKm ? 'បិទ' : 'Close'}
-            className="p-2 rounded-md text-[#5A5851] hover:bg-[#F2F1EC] hover:text-[#141413] transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-lg text-[#5A5851] hover:bg-[#F2F1EC] hover:text-[#141413] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -207,11 +207,11 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           )}
         </div>
 
-        <div className="px-5 sm:px-6 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8] flex justify-end">
+        <div className="px-5 sm:px-6 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8]/70 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] transition-colors cursor-pointer"
+            className="glass-btn-primary px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] cursor-pointer"
           >
             {isKm ? 'យល់ព្រម' : 'Got it'}
           </button>

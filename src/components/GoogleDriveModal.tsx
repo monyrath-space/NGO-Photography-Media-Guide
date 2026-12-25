@@ -410,7 +410,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       <aside
         role="status"
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))] bg-white border border-[#CFE0E0] rounded-xl shadow-xl p-4"
+        className="animate-fade-in-up fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))] glass-modal rounded-xl p-4"
       >
         <div className="flex items-start gap-3">
           <button
@@ -566,9 +566,9 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
     >
       <div className="animate-modal-panel glass-modal rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#E4E2DC] flex items-center justify-between gap-4 bg-[#FAFAF8]">
+        <div className="px-6 py-4 border-b border-[#E4E2DC] flex items-center justify-between gap-4 bg-[#FAFAF8]/70">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#EEF5F5] text-[#0F5C5C] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#EEF5F5] border border-[#CFE0E0] text-[#0F5C5C] flex items-center justify-center shrink-0">
               <FolderSync className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -627,7 +627,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
               <button
                 type="button"
                 onClick={onReauth}
-                className="px-3.5 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] whitespace-nowrap cursor-pointer"
+                className="glass-btn-primary px-3.5 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] whitespace-nowrap cursor-pointer"
               >
                 {isKm ? 'ចូលម្តងទៀត' : 'Re-sign in with Google'}
               </button>
@@ -637,7 +637,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
           {errorMsg && (
             <div
               role="alert"
-              className="bg-[#FDF2EF] border border-[#EBCBC3] rounded-lg px-4 py-3 text-xs text-[#9A4A2E]"
+              className="bg-[#FDF2EF] border border-[#EBCBC3] rounded-xl px-4 py-3 text-xs text-[#9A4A2E]"
             >
               {errorMsg}
             </div>
@@ -646,7 +646,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
           {statusMsg && (
             <div
               role="status"
-              className="bg-[#EEF5F5] border border-[#CFE0E0] rounded-lg px-4 py-3 text-xs text-[#0F5C5C] flex items-center gap-2"
+              className="bg-[#EEF5F5] border border-[#CFE0E0] rounded-xl px-4 py-3 text-xs text-[#0F5C5C] flex items-center gap-2"
             >
               <Check className="w-4 h-4 shrink-0" />
               <span>{statusMsg}</span>
@@ -655,7 +655,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
           {/* Confirmation dialog panel inside modal */}
           {confirmAction && (
-            <div className="bg-[#FBF6F0] border border-[#E2CFAF] rounded-xl p-4 space-y-3">
+            <div className="bg-[#FBF6F0] border border-[#E2CFAF] rounded-xl p-4 space-y-3 shadow-sm">
               <div className="space-y-1">
                 <h3 className="text-sm font-semibold text-[#141413]">
                   {renderConfirmCopy(confirmAction).title}
@@ -669,7 +669,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                   type="button"
                   onClick={() => void executeConfirmedAction()}
                   disabled={isBusy}
-                  className="px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] cursor-pointer disabled:opacity-50"
+                  className="glass-btn-primary px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] cursor-pointer disabled:opacity-50"
                 >
                   {renderConfirmCopy(confirmAction).cta}
                 </button>
@@ -677,7 +677,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                   type="button"
                   onClick={() => setConfirmAction(null)}
                   disabled={isBusy}
-                  className="px-4 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] cursor-pointer"
+                  className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg hover:bg-[#F2F1EC] cursor-pointer"
                 >
                   {isKm ? 'បោះបង់' : 'Cancel'}
                 </button>
@@ -687,7 +687,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
           {/* Progress indicator during upload */}
           {syncProgress && (
-            <div className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-xl p-4 space-y-2">
+            <div className="glass-panel rounded-xl p-4 space-y-2">
               <div className="flex items-center justify-between text-xs text-[#141413]">
                 <span className="font-medium inline-flex items-center gap-2">
                   {isBusy && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0F5C5C]" />}
@@ -750,7 +750,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       href={rootShareUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="glass-btn px-3 py-1.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-lg hover:bg-[#E1EFEF] inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>{isKm ? 'បើកថតមេ' : 'Open root folder'}</span>
@@ -774,7 +774,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     return (
                       <div
                         key={project.id}
-                        className="border border-[#E4E2DC] rounded-xl p-3.5 bg-[#FAFAF8] flex items-start justify-between gap-2"
+                        className="glass-panel rounded-xl p-3.5 flex items-start justify-between gap-2 transition-colors hover:border-[#CFE0E0]"
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-1.5 text-xs font-semibold text-[#141413]">
@@ -798,7 +798,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open ${project.shortName} folder in Google Drive`}
-                            className="p-1.5 text-[#5A5851] hover:text-[#0F5C5C] rounded hover:bg-white shrink-0"
+                            className="p-1.5 text-[#5A5851] hover:text-[#0F5C5C] rounded-lg hover:bg-white transition-colors shrink-0"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
@@ -810,14 +810,14 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
                 {/* Sync controls (Owner only) */}
                 {canEdit && (
-                  <div className="border border-[#E4E2DC] rounded-xl p-4 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="glass-panel rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
                       <select
                         value={syncScope}
                         onChange={(e) => setSyncScope(e.target.value as ProjectId | 'ALL')}
                         disabled={isBusy}
                         aria-label={isKm ? 'ជ្រើសរើសគម្រោង' : 'Select project scope'}
-                        className="px-3 py-2 text-xs bg-[#FAFAF8] border border-[#E4E2DC] rounded-md text-[#141413]"
+                        className="glass-input px-3 py-2 text-xs rounded-lg text-[#141413]"
                       >
                         <option value="ALL">
                           {isKm
@@ -854,7 +854,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       type="button"
                       onClick={requestSync}
                       disabled={isBusy || authExpired || scopeUploadTargets.length === 0}
-                      className="px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
+                      className="glass-btn-primary px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
                     >
                       <CloudUpload className="w-4 h-4" />
                       <span>
@@ -886,7 +886,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                   </div>
 
                   {/* Link sharing row */}
-                  <div className="border border-[#E4E2DC] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAFAF8]">
+                  <div className="glass-panel rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-start gap-3">
                       <div className="w-8 h-8 rounded-lg bg-white border border-[#E4E2DC] flex items-center justify-center text-[#0F5C5C] shrink-0">
                         {isAnyoneViewOnly ? (
@@ -926,10 +926,10 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                           enabled: !isAnyoneViewOnly,
                         })
                       }
-                      className={`px-3.5 py-2 text-xs font-medium rounded-md border whitespace-nowrap cursor-pointer disabled:opacity-50 ${
+                      className={`px-3.5 py-2 text-xs font-medium rounded-lg border whitespace-nowrap cursor-pointer disabled:opacity-50 ${
                         isAnyoneViewOnly
-                          ? 'bg-white border-[#E4E2DC] text-[#9A4A2E] hover:bg-[#FBF6F0]'
-                          : 'bg-[#0F5C5C] border-[#0F5C5C] text-white hover:bg-[#0A4646]'
+                          ? 'glass-btn text-[#9A4A2E] hover:bg-[#FBF6F0]'
+                          : 'glass-btn-primary bg-[#0F5C5C] border-[#0F5C5C] text-white hover:bg-[#0A4646]'
                       }`}
                     >
                       {isAnyoneViewOnly
@@ -947,7 +947,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     <button
                       type="button"
                       onClick={() => void handleCopy(appShareUrl, 'app')}
-                      className="px-4 py-2.5 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-lg hover:bg-[#F2F1EC] flex items-center justify-between gap-2 cursor-pointer"
+                      className="glass-btn px-4 py-2.5 text-xs font-medium text-[#141413] rounded-xl hover:bg-[#F2F1EC] flex items-center justify-between gap-2 cursor-pointer"
                     >
                       <span className="truncate">
                         {isKm ? 'ចម្លងតំណកម្មវិធី (មើលតែប៉ុណ្ណោះ)' : 'Copy Hub view-only app link'}
@@ -963,7 +963,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       type="button"
                       disabled={!rootShareUrl}
                       onClick={() => void handleCopy(rootShareUrl, 'drive')}
-                      className="px-4 py-2.5 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-lg hover:bg-[#F2F1EC] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-40"
+                      className="glass-btn px-4 py-2.5 text-xs font-medium text-[#141413] rounded-xl hover:bg-[#F2F1EC] flex items-center justify-between gap-2 cursor-pointer disabled:opacity-40"
                     >
                       <span className="truncate">
                         {isKm ? 'ចម្លងតំណថត Google Drive' : 'Copy Drive folder link'}
@@ -988,12 +988,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                           ? 'បញ្ចូលអ៊ីមែលអ្នកមើល (មើលតែប៉ុណ្ណោះ)…'
                           : 'Invite viewer by email (view only)…'
                       }
-                      className="flex-1 px-3 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md text-[#141413] placeholder:text-[#86837A]"
+                      className="glass-input flex-1 px-3 py-2 text-xs rounded-lg text-[#141413] placeholder:text-[#86837A]"
                     />
                     <button
                       type="submit"
                       disabled={isBusy || authExpired || !shareEmail.trim()}
-                      className="px-4 py-2 text-xs font-medium bg-white border border-[#0F5C5C] text-[#0F5C5C] rounded-md hover:bg-[#EEF5F5] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
+                      className="glass-btn px-4 py-2 text-xs font-medium border-[#0F5C5C] text-[#0F5C5C] rounded-lg hover:bg-[#EEF5F5] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
                       <span>{isKm ? 'ចែករំលែកមើល' : 'Add viewer'}</span>
@@ -1001,7 +1001,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                   </form>
 
                   {sharedUserPerms.length > 0 && (
-                    <div className="border border-[#E4E2DC] rounded-xl divide-y divide-[#E4E2DC]">
+                    <div className="glass-panel rounded-xl divide-y divide-[#E4E2DC]">
                       {sharedUserPerms.map((perm) => (
                         <div
                           key={perm.id}
@@ -1029,7 +1029,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                               })
                             }
                             aria-label={`Remove ${perm.emailAddress || 'viewer'}`}
-                            className="p-1.5 text-[#5A5851] hover:text-[#9A4A2E] hover:bg-[#FBF6F0] rounded cursor-pointer"
+                            className="p-1.5 text-[#5A5851] hover:text-[#9A4A2E] hover:bg-[#FBF6F0] rounded-lg transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1059,7 +1059,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       type="button"
                       disabled={isBusy || authExpired}
                       onClick={() => setConfirmAction({ kind: 'save_manifest' })}
-                      className="px-4 py-2 text-xs font-medium bg-white border border-[#E4E2DC] text-[#141413] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <CloudUpload className="w-3.5 h-3.5 text-[#0F5C5C]" />
                       <span>{isKm ? 'រក្សាទុកការបម្រុងទុក' : 'Save backup to Drive'}</span>
@@ -1069,7 +1069,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       type="button"
                       disabled={isBusy || authExpired || !rootFolder}
                       onClick={() => setConfirmAction({ kind: 'load_manifest' })}
-                      className="px-4 py-2 text-xs font-medium bg-white border border-[#E4E2DC] text-[#141413] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       <Download className="w-3.5 h-3.5 text-[#0F5C5C]" />
                       <span>{isKm ? 'ទាញយកពី Drive' : 'Restore backup from Drive'}</span>

@@ -144,7 +144,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           )}
 
           {/* Subtle source disclosure label */}
-          <div className="absolute top-4 left-4 text-xs font-medium text-white bg-black/65 px-2.5 py-1 rounded">
+          <div className="absolute top-4 left-4 text-xs font-medium text-white bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1 rounded-lg shadow-sm">
             {hasImage
               ? card.imageSource === 'uploaded'
                 ? copy.uploadedPhotoBadge
@@ -158,7 +158,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               type="button"
               onClick={() => setZoomed((z) => !z)}
               aria-label={zoomed ? copy.zoomOut : copy.zoomIn}
-              className="absolute bottom-4 right-4 px-3 py-1.5 text-xs font-medium text-white bg-black/65 hover:bg-black/85 rounded-md inline-flex items-center gap-1.5 cursor-pointer"
+              className="absolute bottom-4 right-4 px-3 py-1.5 text-xs font-medium text-white bg-black/55 hover:bg-black/75 backdrop-blur-md border border-white/20 rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 shadow-sm"
             >
               {zoomed ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
               <span>{zoomed ? copy.zoomOut : copy.zoomIn}</span>
@@ -171,7 +171,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               type="button"
               onClick={onPrev}
               aria-label={copy.previous}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center cursor-pointer"
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md border border-white/20 text-white flex items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 shadow-md"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -181,7 +181,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               type="button"
               onClick={onNext}
               aria-label={copy.next}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center cursor-pointer"
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md border border-white/20 text-white flex items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 shadow-md"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -189,7 +189,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         </div>
 
         {/* Field Guidance Panel */}
-        <div className="w-full lg:w-[390px] xl:w-[420px] flex flex-col min-h-0 max-h-[52vh] lg:max-h-[94vh] bg-white border-t lg:border-t-0 lg:border-l border-[#E4E2DC]">
+        <div className="w-full lg:w-[390px] xl:w-[420px] flex flex-col min-h-0 max-h-[52vh] lg:max-h-[94vh] bg-white/75 border-t lg:border-t-0 lg:border-l border-[#E4E2DC]">
           {/* Panel header */}
           <div className="shrink-0 px-5 py-4 border-b border-[#E4E2DC] flex items-start justify-between gap-3">
             <div className="space-y-1">
@@ -290,15 +290,15 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
           </div>
 
           {/* Sticky footer actions */}
-          <div className="shrink-0 relative z-10 px-5 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8] flex flex-wrap items-center justify-between gap-2">
+          <div className="shrink-0 relative z-10 px-5 py-3.5 border-t border-[#E4E2DC] bg-[#FAFAF8]/75 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => onToggleCovered(card.id)}
-                className={`px-3.5 py-2 text-xs font-medium rounded-md inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 text-xs font-medium rounded-lg inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                   isCovered
-                    ? 'bg-[#0F5C5C] text-white hover:bg-[#0A4646]'
-                    : 'bg-white text-[#141413] border border-[#E4E2DC] hover:bg-[#F2F1EC]'
+                    ? 'glass-btn-primary bg-[#0F5C5C] text-white hover:bg-[#0A4646]'
+                    : 'glass-btn text-[#141413] hover:bg-[#F2F1EC]'
                 }`}
               >
                 <Check className="w-3.5 h-3.5" />
@@ -309,10 +309,10 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 type="button"
                 onClick={() => onToggleFavorite(card.id)}
                 aria-label={isFavorite ? copy.favorited : copy.favorite}
-                className={`p-2 rounded-md border transition-colors cursor-pointer ${
+                className={`p-2 rounded-lg border transition-all cursor-pointer ${
                   isFavorite
                     ? 'bg-[#F7EFEA] border-[#E4CFC4] text-[#9A4A2E]'
-                    : 'bg-white border-[#E4E2DC] text-[#5A5851] hover:text-[#141413]'
+                    : 'glass-btn text-[#5A5851] hover:text-[#141413]'
                 }`}
               >
                 <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
@@ -323,7 +323,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
               <button
                 type="button"
                 onClick={() => onPrintCard(card)}
-                className="px-3 py-2 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="glass-btn px-3 py-2 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-lg hover:bg-[#E1EFEF] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>{language === 'km' ? 'បោះពុម្ព' : 'Print'}</span>
@@ -333,7 +333,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onEdit(card)}
-                  className="px-3 py-2 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="glass-btn px-3 py-2 text-xs font-medium text-[#141413] rounded-lg hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>{copy.editCard}</span>

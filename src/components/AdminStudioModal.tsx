@@ -352,7 +352,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     >
       <div className="animate-modal-panel glass-modal rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Top bar */}
-        <div className="px-6 py-4 border-b border-[#E4E2DC] flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-[#E4E2DC] bg-[#FAFAF8]/70 flex items-center justify-between gap-4">
           <h2 className="font-display text-xl font-semibold text-[#141413]">
             {copy.adminTitle}
           </h2>
@@ -360,14 +360,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={copy.close}
-            className="p-2 -mr-2 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-md cursor-pointer"
+            className="p-2 -mr-2 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="px-6 pt-3 border-b border-[#E4E2DC] flex items-center gap-6 overflow-x-auto">
+        <div className="px-6 pt-3 border-b border-[#E4E2DC] bg-[#FAFAF8]/40 flex items-center gap-6 overflow-x-auto">
           {(
             [
               ['edit', copy.adminTabEdit],
@@ -423,7 +423,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     const next = catalogue.find((c) => c.id === e.target.value);
                     if (next) syncFormToCard(next);
                   }}
-                  className="w-full px-3 py-2.5 text-sm bg-[#FAFAF8] border border-[#E4E2DC] rounded-md"
+                  className="glass-input w-full px-3 py-2.5 text-sm rounded-lg"
                 >
                   {catalogue.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -434,7 +434,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
               </div>
 
               {/* Photo replacement box */}
-              <div className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="glass-panel rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-[#141413]">
                     {activeCard.imageSource === 'uploaded'
@@ -446,7 +446,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <p className="text-xs text-[#5A5851]">{copy.adminUploadHint}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="px-3.5 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer">
+                  <label className="glass-btn-primary px-3.5 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{copy.adminUploadPhoto}</span>
                     <input
@@ -465,7 +465,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                           void onRemoveImage(key, activeCard.id);
                         }
                       }}
-                      className="px-3 py-2 text-xs font-medium bg-white border border-[#E4E2DC] text-[#9A4A2E] rounded-md hover:bg-[#F8EFEA] inline-flex items-center gap-1 cursor-pointer"
+                      className="glass-btn px-3 py-2 text-xs font-medium text-[#9A4A2E] rounded-lg hover:bg-[#F8EFEA] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>{copy.adminRemovePhoto}</span>
@@ -480,7 +480,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <input
                     value={editTitleEn}
                     onChange={(e) => setEditTitleEn(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -488,7 +488,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <input
                     value={editTitleKm}
                     onChange={(e) => setEditTitleKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -496,7 +496,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value as ShotCategory)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -510,7 +510,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <select
                     value={editOrientation}
                     onChange={(e) => setEditOrientation(e.target.value as Orientation)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   >
                     <option value="landscape">{copy.orientationLandscape}</option>
                     <option value="portrait">{copy.orientationPortrait}</option>
@@ -525,7 +525,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={3}
                     value={editWhatEn}
                     onChange={(e) => setEditWhatEn(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -534,7 +534,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={3}
                     value={editWhatKm}
                     onChange={(e) => setEditWhatKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -543,7 +543,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={2}
                     value={editWhyEn}
                     onChange={(e) => setEditWhyEn(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -552,7 +552,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={2}
                     value={editWhyKm}
                     onChange={(e) => setEditWhyKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -560,7 +560,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <input
                     value={editAngleEn}
                     onChange={(e) => setEditAngleEn(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -568,7 +568,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <input
                     value={editAngleKm}
                     onChange={(e) => setEditAngleKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -577,7 +577,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={2}
                     value={editTipsEn}
                     onChange={(e) => setEditTipsEn(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -586,7 +586,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={2}
                     value={editTipsKm}
                     onChange={(e) => setEditTipsKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -595,7 +595,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={2}
                     value={editConsentEn}
                     onChange={(e) => setEditConsentEn(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -604,7 +604,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={2}
                     value={editConsentKm}
                     onChange={(e) => setEditConsentKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
               </div>
@@ -615,14 +615,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   rows={3}
                   value={editChecklistText}
                   onChange={(e) => setEditChecklistText(e.target.value)}
-                  className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                  className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                 />
               </label>
 
               <div className="pt-2 flex justify-end">
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] cursor-pointer"
+                  className="glass-btn-primary px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] cursor-pointer"
                 >
                   {copy.adminSaveChanges}
                 </button>
@@ -646,14 +646,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   return (
                     <div
                       key={num}
-                      className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-lg p-4 space-y-3"
+                      className="glass-panel rounded-xl p-4 space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs font-medium text-[#3B6348]">
                           FEP Lesson {String(num).padStart(2, '0')}
                         </span>
                         <div className="flex items-center gap-2">
-                          <label className="px-3 py-1.5 text-xs font-medium bg-white border border-[#E4E2DC] rounded hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer">
+                          <label className="glass-btn px-3 py-1.5 text-xs font-medium rounded-lg hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer">
                             <Upload className="w-3.5 h-3.5" />
                             <span>
                               {hasPhoto ? 'Replace image' : copy.adminUploadPhoto}
@@ -697,7 +697,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                               customImageKey: cfg?.customImageKey,
                             })
                           }
-                          className="w-full px-3 py-2 text-sm bg-white border border-[#E4E2DC] rounded-md"
+                          className="glass-input w-full px-3 py-2 text-sm rounded-lg"
                         />
                         <input
                           type="text"
@@ -714,7 +714,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                               customImageKey: cfg?.customImageKey,
                             })
                           }
-                          className="w-full px-3 py-2 text-sm bg-white border border-[#E4E2DC] rounded-md"
+                          className="glass-input w-full px-3 py-2 text-sm rounded-lg"
                         />
                         <input
                           type="text"
@@ -734,7 +734,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                               customImageKey: cfg?.customImageKey,
                             })
                           }
-                          className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md"
+                          className="glass-input w-full px-3 py-2 text-xs rounded-lg"
                         />
                         <input
                           type="text"
@@ -754,7 +754,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                               customImageKey: cfg?.customImageKey,
                             })
                           }
-                          className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md"
+                          className="glass-input w-full px-3 py-2 text-xs rounded-lg"
                         />
                       </div>
                     </div>
@@ -772,7 +772,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <select
                     value={newProject}
                     onChange={(e) => setNewProject(e.target.value as ProjectId)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   >
                     {projects.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -787,7 +787,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as ShotCategory)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -802,7 +802,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <select
                     value={newOrientation}
                     onChange={(e) => setNewOrientation(e.target.value as Orientation)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   >
                     <option value="landscape">{copy.orientationLandscape}</option>
                     <option value="portrait">{copy.orientationPortrait}</option>
@@ -817,7 +817,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     required
                     value={newTitleEn}
                     onChange={(e) => setNewTitleEn(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -825,7 +825,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <input
                     value={newTitleKm}
                     onChange={(e) => setNewTitleKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -835,7 +835,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={3}
                     value={newWhatEn}
                     onChange={(e) => setNewWhatEn(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -844,7 +844,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     rows={3}
                     value={newWhatKm}
                     onChange={(e) => setNewWhatKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
               </div>
@@ -852,7 +852,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
               <div className="pt-2 flex justify-end">
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="glass-btn-primary px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{copy.adminAddCardBtn}</span>
@@ -870,7 +870,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 </p>
               </div>
 
-              <form onSubmit={handleCreateProject} className="space-y-4 border border-[#E4E2DC] rounded-xl p-4 sm:p-5 bg-[#FAFAF8]">
+              <form onSubmit={handleCreateProject} className="glass-panel space-y-4 rounded-xl p-4 sm:p-5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <label className="space-y-1 text-xs font-medium text-[#5A5851]">
                     <span>Project code</span>
@@ -880,7 +880,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                       value={newProjectCode}
                       onChange={(e) => setNewProjectCode(e.target.value.toUpperCase())}
                       placeholder="HEALTH"
-                      className="w-full px-3 py-2 text-sm uppercase text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                      className="glass-input w-full px-3 py-2 text-sm uppercase text-[#141413] rounded-lg"
                     />
                     <span className="block text-[10px] font-normal text-[#7A7870]">2–16 letters, numbers, or hyphens</span>
                   </label>
@@ -891,7 +891,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                       value={newProjectNameEn}
                       onChange={(e) => setNewProjectNameEn(e.target.value)}
                       placeholder="Health and Nutrition Project"
-                      className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                      className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                     />
                   </label>
                 </div>
@@ -902,7 +902,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     <input
                       value={newProjectNameKm}
                       onChange={(e) => setNewProjectNameKm(e.target.value)}
-                      className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                      className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                     />
                   </label>
                   <label className="space-y-1 text-xs font-medium text-[#5A5851]">
@@ -911,7 +911,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                       value={newProjectSummaryEn}
                       onChange={(e) => setNewProjectSummaryEn(e.target.value)}
                       placeholder="What photos this project needs"
-                      className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                      className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                     />
                   </label>
                 </div>
@@ -920,13 +920,13 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <input
                     value={newProjectSummaryKm}
                     onChange={(e) => setNewProjectSummaryKm(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-[#141413] bg-white border border-[#E4E2DC] rounded-md"
+                    className="glass-input w-full px-3 py-2 text-sm text-[#141413] rounded-lg"
                   />
                 </label>
                 <div className="pt-1 flex justify-end">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer"
+                    className="glass-btn-primary px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Create project</span>
@@ -936,9 +936,9 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
 
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-[#5A5851] uppercase tracking-wide">Current project galleries</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {projects.map((project) => (
-                    <div key={project.id} className="bg-white border border-[#E4E2DC] rounded-lg px-3.5 py-3">
+                    <div key={project.id} className="glass-panel rounded-xl px-3.5 py-3">
                       <p className="text-sm font-semibold text-[#141413]">{project.name[language]}</p>
                       <p className="mt-0.5 text-xs font-mono text-[#5A5851]">{project.shortName}</p>
                     </div>
@@ -956,7 +956,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 <button
                   type="button"
                   onClick={handleExport}
-                  className="px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center gap-2 cursor-pointer"
+                  className="glass-btn-primary px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>{copy.adminExportBtn}</span>
@@ -965,7 +965,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 <button
                   type="button"
                   onClick={() => importInputRef.current?.click()}
-                  className="px-4 py-2.5 text-sm font-medium bg-white border border-[#E4E2DC] text-[#141413] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-2 cursor-pointer"
+                  className="glass-btn px-4 py-2.5 text-sm font-medium text-[#141413] rounded-lg hover:bg-[#F2F1EC] inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   <span>{copy.adminImportBtn}</span>
@@ -984,14 +984,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     void onResetAll();
                     notify('Reset complete.');
                   }}
-                  className="px-4 py-2.5 text-sm font-medium text-[#9A4A2E] bg-[#F8EFEA] border border-[#EBD5CC] rounded-md hover:bg-[#F2E3DC] inline-flex items-center gap-2 cursor-pointer"
+                  className="glass-btn px-4 py-2.5 text-sm font-medium text-[#9A4A2E] bg-[#F8EFEA] border border-[#EBD5CC] rounded-lg hover:bg-[#F2E3DC] inline-flex items-center gap-2 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>{copy.adminResetAllBtn}</span>
                 </button>
               </div>
 
-              <div className="bg-[#FAFAF8] border border-[#E4E2DC] rounded-lg p-4 text-xs text-[#5A5851] leading-relaxed">
+              <div className="glass-panel rounded-xl p-4 text-xs text-[#5A5851] leading-relaxed">
                 {copy.adminIsolationNote}
               </div>
             </div>

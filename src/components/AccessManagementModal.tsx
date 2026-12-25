@@ -486,7 +486,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
       }}
     >
       <div className="animate-modal-panel glass-modal w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-2xl flex flex-col">
-        <div className="px-5 sm:px-6 py-4 border-b border-[#E4E2DC] bg-[#FAFAF8] flex items-start justify-between gap-4">
+        <div className="px-5 sm:px-6 py-4 border-b border-[#E4E2DC] bg-[#FAFAF8]/70 flex items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-[#0F5C5C]">
               <ShieldCheck className="w-5 h-5" />
@@ -503,7 +503,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-md text-[#5A5851] hover:bg-[#F2F1EC] hover:text-[#141413] cursor-pointer"
+            className="p-2 rounded-lg text-[#5A5851] hover:bg-[#F2F1EC] hover:text-[#141413] transition-colors cursor-pointer"
             aria-label={isKm ? 'បិទ' : 'Close'}
           >
             <X className="w-5 h-5" />
@@ -576,7 +576,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                           type="button"
                           onClick={() => void handleDeclineRequest(req)}
                           disabled={isBusy || isSaving}
-                          className="px-3 py-1.5 rounded-md border border-[#E4E2DC] bg-white text-[#5A5851] hover:text-[#9A4A2E] hover:border-[#D7BFB4] cursor-pointer disabled:opacity-50"
+                          className="glass-btn px-3 py-1.5 rounded-lg text-[#5A5851] hover:text-[#9A4A2E] hover:border-[#D7BFB4] cursor-pointer disabled:opacity-50"
                         >
                           {isKm ? 'បដិសេធ' : 'Decline'}
                         </button>
@@ -584,7 +584,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                           type="button"
                           onClick={() => void handleApproveRequest(req)}
                           disabled={isBusy || isSaving}
-                          className="px-3 py-1.5 rounded-md bg-[#0F5C5C] text-white hover:bg-[#0A4646] cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+                          className="glass-btn-primary px-3 py-1.5 rounded-lg bg-[#0F5C5C] text-white hover:bg-[#0A4646] cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
                         >
                           {isBusy ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -604,7 +604,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                   type="button"
                   onClick={() => void handleLoadMoreRequests()}
                   disabled={isLoadingMoreRequests}
-                  className="w-full px-4 py-2 text-xs font-medium text-[#9C5918] bg-[#FBF6F0] border border-[#EADBC8] rounded-md hover:bg-[#F6EDE0] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                  className="glass-btn w-full px-4 py-2 text-xs font-medium text-[#9C5918] bg-[#FBF6F0] border border-[#EADBC8] rounded-lg hover:bg-[#F6EDE0] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
                   {isLoadingMoreRequests && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{isKm ? 'ផ្ទុកសំណើបន្ថែម' : 'Load more requests'}</span>
@@ -639,13 +639,13 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder={isKm ? 'បញ្ចូលអ៊ីមែល Google របស់អ្នកប្រើ…' : 'Enter the user’s email address…'}
-                className="flex-1 px-3 py-2.5 text-sm bg-white border border-[#E4E2DC] rounded-md text-[#141413] placeholder:text-[#86837A]"
+                className="glass-input flex-1 px-3 py-2.5 text-sm rounded-lg text-[#141413] placeholder:text-[#86837A]"
                 required
               />
               <button
                 type="submit"
                 disabled={isSaving || !email.trim()}
-                className="px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-md hover:bg-[#0A4646] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
+                className="glass-btn-primary px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                 <span>{isKm ? 'ចែករំលែកការចូលប្រើ' : 'Share access'}</span>
@@ -663,7 +663,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
               </p>
             )}
 
-            <div className="rounded-xl border border-[#E4E2DC] divide-y divide-[#E4E2DC]">
+            <div className="glass-panel rounded-xl divide-y divide-[#E4E2DC]">
               {isLoading ? (
                 <div className="px-4 py-5 flex items-center gap-2 text-xs text-[#5A5851]">
                   <Loader2 className="w-4 h-4 animate-spin text-[#0F5C5C]" />
@@ -737,7 +737,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 type="button"
                 onClick={() => void handleLoadMoreUsers()}
                 disabled={isLoadingMoreUsers}
-                className="w-full px-4 py-2.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                className="glass-btn w-full px-4 py-2.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-lg hover:bg-[#E1EFEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {isLoadingMoreUsers && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{isKm ? 'ផ្ទុកអ្នកប្រើបន្ថែម' : 'Load more users'}</span>
@@ -789,7 +789,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                   type="button"
                   onClick={handleExportCsv}
                   disabled={filteredActivity.length === 0}
-                  className="px-2.5 py-1.5 text-xs font-medium text-[#141413] bg-white border border-[#E4E2DC] rounded-md hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap"
+                  className="glass-btn px-2.5 py-1.5 text-xs font-medium text-[#141413] rounded-lg hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>{isKm ? 'នាំចេញ CSV' : 'Export CSV'}</span>
@@ -846,7 +846,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     onChange={(event) => setActivitySearch(event.target.value)}
                     placeholder={isKm ? 'ស្វែងរកឈ្មោះ អ៊ីមែល ឬរូបភាព…' : 'Search user, email, or item…'}
                     aria-label={isKm ? 'ស្វែងរកសកម្មភាព' : 'Search activity'}
-                    className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md text-[#141413] placeholder:text-[#86837A]"
+                    className="glass-input w-full pl-8 pr-3 py-2 text-xs rounded-lg text-[#141413] placeholder:text-[#86837A]"
                   />
                 </div>
 
@@ -855,7 +855,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     value={userFilter}
                     onChange={(event) => setUserFilter(event.target.value)}
                     aria-label={isKm ? 'តម្រងតាមអ្នកប្រើ' : 'Filter by user'}
-                    className="w-full px-2.5 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md text-[#141413]"
+                    className="glass-input w-full px-2.5 py-2 text-xs rounded-lg text-[#141413]"
                   >
                     <option value="ALL">{isKm ? 'អ្នកប្រើទាំងអស់' : 'All users'}</option>
                     {uniqueUsersInActivity.map((entry) => (
@@ -871,7 +871,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     value={actionFilter}
                     onChange={(event) => setActionFilter(event.target.value as ActivityFilterCategory)}
                     aria-label={isKm ? 'តម្រងតាមសកម្មភាព' : 'Filter by action'}
-                    className="w-full px-2.5 py-2 text-xs bg-white border border-[#E4E2DC] rounded-md text-[#141413]"
+                    className="glass-input w-full px-2.5 py-2 text-xs rounded-lg text-[#141413]"
                   >
                     <option value="all">{isKm ? 'សកម្មភាពទាំងអស់' : 'All actions'}</option>
                     <option value="viewed">{isKm ? 'បានមើល' : 'Viewed'}</option>
@@ -884,7 +884,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
             )}
 
             {/* Activity Timeline OR Per-User Summary */}
-            <div className="rounded-xl border border-[#E4E2DC] divide-y divide-[#E4E2DC]">
+            <div className="glass-panel rounded-xl divide-y divide-[#E4E2DC]">
               {isLoading ? (
                 <div className="px-4 py-5 flex items-center gap-2 text-xs text-[#5A5851]">
                   <Loader2 className="w-4 h-4 animate-spin text-[#0F5C5C]" />
@@ -974,7 +974,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 type="button"
                 onClick={() => void handleLoadMoreActivity()}
                 disabled={isLoadingMore}
-                className="w-full px-4 py-2.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                className="glass-btn w-full px-4 py-2.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-lg hover:bg-[#E1EFEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {isLoadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{isKm ? 'ផ្ទុកសកម្មភាពបន្ថែម' : 'Load more activity'}</span>
