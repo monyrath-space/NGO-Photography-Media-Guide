@@ -52,17 +52,17 @@ export const PrintableGuide: React.FC<PrintableGuideProps> = ({
 
     return (
       <div className="hidden print-only p-2 text-black" data-testid="single-print-sheet">
-        <div className="border-b-2 border-[#141413] pb-3 mb-4 flex items-end justify-between gap-4">
+        <div className="border-b-2 border-[#102B3F] pb-3 mb-4 flex items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-[11px] font-mono uppercase tracking-wider text-[#5A5851]">
+            <p className="text-[11px] font-mono uppercase tracking-wider text-[#536773]">
               {copy.printHeaderOrg} · {project.shortName} {String(singleCard.order).padStart(2, '0')}
             </p>
-            <h1 className="text-2xl font-bold leading-tight text-[#141413]">
+            <h1 className="text-2xl font-bold leading-tight text-[#102B3F]">
               {singleCard.title[language]}
             </h1>
           </div>
-          <div className="text-right text-xs text-[#5A5851] shrink-0">
-            <p className="font-medium text-[#141413]">
+          <div className="text-right text-xs text-[#536773] shrink-0">
+            <p className="font-medium text-[#102B3F]">
               {SHOT_CATEGORY_LABELS[singleCard.shotCategory][language]}
             </p>
             <p>{orientationLabel}</p>
@@ -71,7 +71,7 @@ export const PrintableGuide: React.FC<PrintableGuideProps> = ({
 
         {/* Full-resolution HD AI reference photo with zero cropping or dark overlays */}
         <figure className="mb-5 print-break-avoid">
-          <div className="w-full rounded-lg border border-[#D8D5CD] bg-[#FAFAF8] p-2 flex items-center justify-center">
+          <div className="w-full rounded-lg border border-[#D4E1E4] bg-[#F4F7F5] p-2 flex items-center justify-center">
             {singleCard.resolvedImage ? (
               <img
                 src={singleCard.resolvedImage}
@@ -95,7 +95,7 @@ export const PrintableGuide: React.FC<PrintableGuideProps> = ({
               </div>
             )}
           </div>
-          <figcaption className="mt-1.5 flex items-center justify-between text-[11px] text-[#5A5851]">
+          <figcaption className="mt-1.5 flex items-center justify-between text-[11px] text-[#536773]">
             <span>
               {singleCard.resolvedImage
                 ? singleCard.imageSource === 'uploaded'
@@ -110,55 +110,55 @@ export const PrintableGuide: React.FC<PrintableGuideProps> = ({
         {/* Description & field guidance */}
         <div className="space-y-3.5 text-sm print-break-avoid">
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#0F5C5C] mb-1">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#167D91] mb-1">
               {copy.whatToCapture}
             </h2>
-            <p className="text-[#141413] leading-relaxed">
+            <p className="text-[#18303D] leading-relaxed">
               {singleCard.whatToCapture[language]}
             </p>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#5A5851] mb-1">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#536773] mb-1">
               {copy.whyItMatters}
             </h2>
-            <p className="text-[#3C3B36] leading-relaxed">
+            <p className="text-[#536773] leading-relaxed">
               {singleCard.whyItMatters[language]}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 py-2.5 border-y border-[#E4E2DC] text-xs">
+          <div className="grid grid-cols-2 gap-4 py-2.5 border-y border-[#D4E1E4] text-xs">
             <div>
-              <p className="font-semibold text-[#5A5851]">{copy.cameraAngle}</p>
-              <p className="text-[#141413] mt-0.5">{singleCard.cameraAngle[language]}</p>
+              <p className="font-semibold text-[#536773]">{copy.cameraAngle}</p>
+              <p className="text-[#18303D] mt-0.5">{singleCard.cameraAngle[language]}</p>
             </div>
             <div>
-              <p className="font-semibold text-[#5A5851]">{copy.orientationLabel}</p>
-              <p className="text-[#141413] mt-0.5">{orientationLabel}</p>
+              <p className="font-semibold text-[#536773]">{copy.orientationLabel}</p>
+              <p className="text-[#18303D] mt-0.5">{orientationLabel}</p>
             </div>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#5A5851] mb-1">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#536773] mb-1">
               {copy.practicalTips}
             </h2>
-            <p className="text-[#141413] leading-relaxed text-xs">
+            <p className="text-[#18303D] leading-relaxed text-xs">
               {singleCard.tips[language]}
             </p>
           </div>
 
-          <div className="rounded-lg border border-[#EADBC8] bg-[#FBF6F0] px-3.5 py-2.5 text-xs">
-            <p className="font-semibold text-[#9C5918]">{copy.consentGuidance}</p>
-            <p className="text-[#5E4730] mt-0.5 leading-relaxed">
+          <div className="rounded-lg border border-[#EED7A3] bg-[#FDF8EC] px-3.5 py-2.5 text-xs">
+            <p className="font-semibold text-[#7D5609]">{copy.consentGuidance}</p>
+            <p className="text-[#5E4514] mt-0.5 leading-relaxed">
               {singleCard.consentGuidance[language]}
             </p>
           </div>
         </div>
 
-        <p className="mt-5 pt-2.5 border-t border-[#E4E2DC] text-[10px] text-[#5A5851]">
+        <p className="mt-5 pt-2.5 border-t border-[#D4E1E4] text-[10px] text-[#536773]">
           {isKm
-            ? 'សម្រាប់ជាឯកសារយោងបោះពុម្ពតែមួយសន្លឹកប៉ុណ្ណោះ។ សូមកុំទាញយក ឬចែកចាយបន្តដោយគ្មានការអនុញ្ញាត។'
-            : 'Single-photo HD reference sheet. For internal guidance only — do not download or redistribute.'}
+            ? 'ឯកសារយោងបោះពុម្ពមួយសន្លឹកកម្រិត HD សម្រាប់ការណែនាំផ្ទៃក្នុងតែប៉ុណ្ណោះ — សូមកុំទាញយក ឬចែកចាយបន្តដោយគ្មានការអនុញ្ញាត។'
+            : 'Single-photo HD reference sheet for internal guidance only — do not download or redistribute.'}
         </p>
       </div>
     );
@@ -167,17 +167,17 @@ export const PrintableGuide: React.FC<PrintableGuideProps> = ({
   if (mode === 'single' && singleGuideExample) {
     return (
       <div className="hidden print-only p-2 text-black" data-testid="single-guide-print-sheet">
-        <div className="border-b-2 border-[#141413] pb-3 mb-4">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-[#5A5851]">
+        <div className="border-b-2 border-[#102B3F] pb-3 mb-4">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[#536773]">
             {copy.printHeaderOrg} · {isKm ? 'រូបភាពគំរូ AI' : 'AI reference photo'}
           </p>
-          <h1 className="text-2xl font-bold leading-tight text-[#141413] mt-1">
+          <h1 className="text-2xl font-bold leading-tight text-[#102B3F] mt-1">
             {singleGuideExample.title[language]}
           </h1>
         </div>
 
         <figure className="mb-5 print-break-avoid">
-          <div className="w-full rounded-lg border border-[#D8D5CD] bg-[#FAFAF8] p-2 flex items-center justify-center">
+          <div className="w-full rounded-lg border border-[#D4E1E4] bg-[#F4F7F5] p-2 flex items-center justify-center">
             <img
               src={singleGuideExample.imageUrl}
               alt={singleGuideExample.title[language]}
@@ -188,24 +188,24 @@ export const PrintableGuide: React.FC<PrintableGuideProps> = ({
               className="print-hd-image w-full max-h-[180mm] object-contain rounded"
             />
           </div>
-          <figcaption className="mt-1.5 text-[11px] text-[#5A5851]">
+          <figcaption className="mt-1.5 text-[11px] text-[#536773]">
             {isKm ? 'រូបភាពគំរូ AI (កម្រិត HD)' : 'AI reference photo (HD)'}
           </figcaption>
         </figure>
 
         <div className="space-y-1.5 text-sm print-break-avoid">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-[#0F5C5C]">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[#167D91]">
             {isKm ? 'ការពិពណ៌នា' : 'Description'}
           </h2>
-          <p className="text-[#141413] leading-relaxed">
+          <p className="text-[#18303D] leading-relaxed">
             {singleGuideExample.description[language]}
           </p>
         </div>
 
-        <p className="mt-5 pt-2.5 border-t border-[#E4E2DC] text-[10px] text-[#5A5851]">
+        <p className="mt-5 pt-2.5 border-t border-[#D4E1E4] text-[10px] text-[#536773]">
           {isKm
-            ? 'សម្រាប់ជាឯកសារយោងបោះពុម្ពតែមួយសន្លឹកប៉ុណ្ណោះ។ សូមកុំទាញយក ឬចែកចាយបន្តដោយគ្មានការអនុញ្ញាត។'
-            : 'Single-photo HD reference sheet. For internal guidance only — do not download or redistribute.'}
+            ? 'ឯកសារយោងបោះពុម្ពមួយសន្លឹកកម្រិត HD សម្រាប់ការណែនាំផ្ទៃក្នុងតែប៉ុណ្ណោះ — សូមកុំទាញយក ឬចែកចាយបន្តដោយគ្មានការអនុញ្ញាត។'
+            : 'Single-photo HD reference sheet for internal guidance only — do not download or redistribute.'}
         </p>
       </div>
     );
@@ -215,15 +215,15 @@ export const PrintableGuide: React.FC<PrintableGuideProps> = ({
   if (mode === 'blocked') {
     return (
       <div className="hidden print-only p-10 text-center text-black" data-testid="bulk-print-blocked">
-        <p className="text-xs font-mono uppercase tracking-wider text-[#5A5851]">
+        <p className="text-xs font-mono uppercase tracking-wider text-[#536773]">
           {copy.printHeaderOrg}
         </p>
-        <h1 className="text-xl font-bold mt-3 text-[#141413]">
+        <h1 className="text-xl font-bold mt-3 text-[#102B3F]">
           {isKm
             ? 'អនុញ្ញាតឱ្យបោះពុម្ពរូបភាពម្ដងមួយសន្លឹកប៉ុណ្ណោះ'
             : 'Single-photo printing only'}
         </h1>
-        <p className="text-sm text-[#5A5851] mt-2 max-w-md mx-auto leading-relaxed">
+        <p className="text-sm text-[#536773] mt-2 max-w-md mx-auto leading-relaxed">
           {isKm
             ? 'សូមបើករូបភាពគំរូមួយសន្លឹក ហើយចុចប៊ូតុង “បោះពុម្ព” ដើម្បីបោះពុម្ពរូបភាពកម្រិត HD ជាមួយការពិពណ៌នា។'
             : 'Open one reference photo and click Print to print it in HD along with its description.'}

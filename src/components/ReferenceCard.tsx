@@ -43,7 +43,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
         onDragStart={(e) => e.preventDefault()}
         data-protected-image="true"
         aria-label={`${copy.viewFull}: ${card.title[language]}`}
-        className={`relative ${visualAspectRatio} w-full overflow-hidden bg-[#F2F1EC] border-b border-[#E4E2DC] cursor-pointer block text-left select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
+        className={`relative ${visualAspectRatio} w-full overflow-hidden bg-[#EAF1F2] border-b border-[#D4E1E4] cursor-pointer block text-left select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
       >
         {hasRealImage ? (
           <>
@@ -58,7 +58,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
             <div aria-hidden="true" className="absolute inset-0 z-[1]" />
-            <div className="absolute inset-x-0 bottom-0 z-[2] h-14 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 z-[2] h-14 bg-gradient-to-t from-[#102B3F]/65 to-transparent pointer-events-none" />
             <span className="absolute bottom-2.5 left-3 z-[2] text-[11px] font-medium text-white/95">
               {card.imageSource === 'uploaded'
                 ? copy.uploadedPhotoBadge
@@ -77,7 +77,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
         )}
 
         {/* Quiet expand affordance on hover */}
-        <span className="absolute bottom-2.5 right-2.5 z-[2] w-7 h-7 rounded-lg bg-black/55 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <span className="absolute bottom-2.5 right-2.5 z-[2] w-7 h-7 rounded-lg bg-[#102B3F]/65 backdrop-blur-sm border border-white/20 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           <Maximize2 className="w-3.5 h-3.5" />
         </span>
       </button>
@@ -88,13 +88,13 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
           <button
             type="button"
             onClick={() => onOpen(card)}
-            className="text-left text-sm font-semibold text-[#141413] leading-snug line-clamp-2 group-hover:text-[#0F5C5C] transition-colors cursor-pointer"
+            className="text-left text-sm font-semibold text-[#102B3F] leading-snug line-clamp-2 group-hover:text-[#167D91] transition-colors cursor-pointer"
           >
             {card.title[language]}
           </button>
 
           {/* Zero-pill metadata line with typographic separators */}
-          <p className="text-xs text-[#5A5851] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+          <p className="text-xs text-[#536773] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span className="font-mono tabular-nums">{card.projectId}</span>
             <span aria-hidden="true">·</span>
             <span>{SHOT_CATEGORY_LABELS[card.shotCategory][language]}</span>
@@ -103,14 +103,14 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
             {card.fepLessonNumber && !card.lessonConfigured && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#9C5918]">{copy.configurableBadge}</span>
+                <span className="text-[#7D5609]">{copy.configurableBadge}</span>
               </>
             )}
           </p>
         </div>
 
         {/* Bottom action row: Covered checkbox + Favorite heart */}
-        <div className="pt-2 border-t border-[#F2F1EC] flex items-center justify-between gap-2">
+        <div className="pt-2 border-t border-[#EAF1F2] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => onToggleCovered(card.id)}
@@ -118,15 +118,15 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
             aria-label={`${isCovered ? copy.covered : copy.markCovered}: ${card.title[language]}`}
             className={`inline-flex items-center gap-1.5 text-xs font-medium py-1 px-1.5 -ml-1.5 rounded transition-colors cursor-pointer ${
               isCovered
-                ? 'text-[#0F5C5C]'
-                : 'text-[#5A5851] hover:text-[#141413]'
+                ? 'text-[#167D91]'
+                : 'text-[#536773] hover:text-[#102B3F]'
             }`}
           >
             <span
               className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
                 isCovered
-                  ? 'bg-[#0F5C5C] border-[#0F5C5C] text-white'
-                  : 'bg-white border-[#C8C5BC]'
+                  ? 'bg-[#167D91] border-[#167D91] text-white'
+                  : 'bg-white border-[#B8CBD0]'
               }`}
             >
               {isCovered && <Check className="w-3 h-3 stroke-[2.5]" />}
@@ -143,8 +143,8 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
                   onPrint(card);
                 }}
                 aria-label={`${language === 'km' ? 'បោះពុម្ព' : 'Print'}: ${card.title[language]}`}
-                title={language === 'km' ? 'បោះពុម្ពរូបភាព HD មួយសន្លឹក' : 'Print this HD reference photo'}
-                className="p-1.5 rounded-md text-[#5A5851] hover:text-[#0F5C5C] hover:bg-[#EEF5F5] transition-colors cursor-pointer"
+                title={language === 'km' ? 'បោះពុម្ពរូបភាព HD មួយសន្លឹក' : 'Print this HD photo'}
+                className="p-1.5 rounded-md text-[#536773] hover:text-[#167D91] hover:bg-[#E6F4F6] transition-colors cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
               </button>
@@ -157,8 +157,8 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
               aria-label={`${isFavorite ? copy.favorited : copy.favorite}: ${card.title[language]}`}
               className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                 isFavorite
-                  ? 'text-[#9A4A2E] bg-[#F7EFEA]'
-                  : 'text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC]'
+                  ? 'text-[#A94438] bg-[#FDF1EF]'
+                  : 'text-[#536773] hover:text-[#102B3F] hover:bg-[#EAF1F2]'
               }`}
             >
               <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />

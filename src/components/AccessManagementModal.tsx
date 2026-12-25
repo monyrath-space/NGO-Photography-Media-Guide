@@ -95,22 +95,22 @@ function getActionMeta(action: UserActivity['action']): {
 } {
   switch (action) {
     case 'covered_reference':
-      return { Icon: CheckCircle2, className: 'text-[#0F5C5C]' };
+      return { Icon: CheckCircle2, className: 'text-[#167D91]' };
     case 'uncovered_reference':
-      return { Icon: RotateCcw, className: 'text-[#9C5918]' };
+      return { Icon: RotateCcw, className: 'text-[#7D5609]' };
     case 'viewed_reference':
-      return { Icon: Eye, className: 'text-[#1D5B79]' };
+      return { Icon: Eye, className: 'text-[#1E6B8C]' };
     case 'viewed_project':
-      return { Icon: FolderOpen, className: 'text-[#3B6348]' };
+      return { Icon: FolderOpen, className: 'text-[#2D7E74]' };
     case 'signed_in':
-      return { Icon: LogIn, className: 'text-[#3A436B]' };
+      return { Icon: LogIn, className: 'text-[#102B3F]' };
     case 'shared_user':
-      return { Icon: UserPlus, className: 'text-[#0F5C5C]' };
+      return { Icon: UserPlus, className: 'text-[#167D91]' };
     case 'revoked_user':
-      return { Icon: UserMinus, className: 'text-[#9A4A2E]' };
+      return { Icon: UserMinus, className: 'text-[#A94438]' };
     case 'opened_view':
     default:
-      return { Icon: Clock3, className: 'text-[#5A5851]' };
+      return { Icon: Clock3, className: 'text-[#536773]' };
   }
 }
 
@@ -486,24 +486,24 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
       }}
     >
       <div className="animate-modal-panel glass-modal w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-2xl flex flex-col">
-        <div className="px-5 sm:px-6 py-4 border-b border-[#E4E2DC] bg-[#FAFAF8]/70 flex items-start justify-between gap-4">
+        <div className="px-5 sm:px-6 py-4 border-b border-[#D4E1E4] bg-[#F4F7F5]/75 flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-[#0F5C5C]">
+            <div className="flex items-center gap-2 text-[#167D91]">
               <ShieldCheck className="w-5 h-5" />
-              <p className="text-sm font-semibold text-[#141413]">
+              <p className="text-sm font-semibold text-[#102B3F]">
                 {isKm ? 'អ្នកប្រើដែលបានចែករំលែក និងសកម្មភាព' : 'Shared Users & Activity'}
               </p>
             </div>
-            <p className="text-xs text-[#5A5851] leading-relaxed">
+            <p className="text-xs text-[#536773] leading-relaxed">
               {isKm
-                ? 'មានតែអ្នកប៉ុណ្ណោះដែលអាចគ្រប់គ្រងការចូលប្រើ និងមើលសកម្មភាពលម្អិតរបស់អ្នកប្រើ។'
-                : 'Only you can manage access and inspect who viewed items, clicked complete, and when.'}
+                ? 'មានតែអ្នកប៉ុណ្ណោះដែលអាចគ្រប់គ្រងសិទ្ធិចូលប្រើ និងមើលកំណត់ត្រាអ្នកមើល ឬអ្នកចុចបញ្ចប់។'
+                : 'Manage viewer access and review who opened items, clicked complete, and when.'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-[#5A5851] hover:bg-[#F2F1EC] hover:text-[#141413] transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-[#536773] hover:bg-[#EAF1F2] hover:text-[#102B3F] transition-colors cursor-pointer"
             aria-label={isKm ? 'បិទ' : 'Close'}
           >
             <X className="w-5 h-5" />
@@ -514,9 +514,9 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
           {cacheNotice && (
             <div
               role="status"
-              className="rounded-lg border border-[#EADBC8] bg-[#FBF6F0] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#9C5918]"
+              className="rounded-lg border border-[#EED7A3] bg-[#FDF8EC] px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-[#7D5609]"
             >
-              <WifiOff className="w-4 h-4 shrink-0 mt-0.5" />
+              <WifiOff className="w-4 h-4 shrink-0 mt-0.5 text-[#E6B85C]" />
               <p>
                 {cacheNotice === 'quota'
                   ? isKm
@@ -534,17 +534,17 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Clock3 className="w-4 h-4 text-[#9C5918]" />
-                  <h2 className="text-sm font-semibold text-[#141413]">
+                  <Clock3 className="w-4 h-4 text-[#E6B85C]" />
+                  <h2 className="text-sm font-semibold text-[#102B3F]">
                     {isKm ? 'សំណើសុំចូលប្រើដែលកំពុងរង់ចាំ' : 'Pending access requests'}
                   </h2>
-                  <span className="font-mono text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded bg-[#FBF6F0] border border-[#EADBC8] text-[#9C5918]">
+                  <span className="font-mono text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded bg-[#FDF8EC] border border-[#EED7A3] text-[#7D5609]">
                     {accessRequests.length}
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#EADBC8] bg-[#FCF9F4] divide-y divide-[#EADBC8]">
+              <div className="rounded-xl border border-[#EED7A3] bg-[#FEF9EE] divide-y divide-[#EED7A3]">
                 {accessRequests.map((req) => {
                   const isBusy = activeRequestEmail === req.email;
                   return (
@@ -554,19 +554,19 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     >
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-baseline gap-x-2">
-                          <p className="font-medium text-[#141413] truncate">
+                          <p className="font-medium text-[#102B3F] truncate">
                             {req.displayName || req.email}
                           </p>
                           {req.displayName && (
-                            <p className="text-[11px] text-[#5A5851] truncate">{req.email}</p>
+                            <p className="text-[11px] text-[#536773] truncate">{req.email}</p>
                           )}
                         </div>
                         {req.note && (
-                          <p className="text-[#141413] bg-white border border-[#EADBC8] rounded-md px-2.5 py-1.5 leading-relaxed">
+                          <p className="text-[#18303D] bg-white border border-[#EED7A3] rounded-md px-2.5 py-1.5 leading-relaxed">
                             {req.note}
                           </p>
                         )}
-                        <p className="text-[11px] text-[#5A5851]">
+                        <p className="text-[11px] text-[#536773]">
                           {isKm ? 'បានស្នើសុំ៖ ' : 'Requested: '}
                           {formatDate(req.requestedAt?.toDate() ?? null, language)}
                         </p>
@@ -576,7 +576,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                           type="button"
                           onClick={() => void handleDeclineRequest(req)}
                           disabled={isBusy || isSaving}
-                          className="glass-btn px-3 py-1.5 rounded-lg text-[#5A5851] hover:text-[#9A4A2E] hover:border-[#D7BFB4] cursor-pointer disabled:opacity-50"
+                          className="glass-btn px-3 py-1.5 rounded-lg text-[#536773] hover:text-[#A94438] hover:border-[#EBC8C2] cursor-pointer disabled:opacity-50"
                         >
                           {isKm ? 'បដិសេធ' : 'Decline'}
                         </button>
@@ -584,7 +584,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                           type="button"
                           onClick={() => void handleApproveRequest(req)}
                           disabled={isBusy || isSaving}
-                          className="glass-btn-primary px-3 py-1.5 rounded-lg bg-[#0F5C5C] text-white hover:bg-[#0A4646] cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+                          className="glass-btn-primary px-3 py-1.5 rounded-lg bg-[#167D91] text-white hover:bg-[#106374] cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
                         >
                           {isBusy ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -604,7 +604,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                   type="button"
                   onClick={() => void handleLoadMoreRequests()}
                   disabled={isLoadingMoreRequests}
-                  className="glass-btn w-full px-4 py-2 text-xs font-medium text-[#9C5918] bg-[#FBF6F0] border border-[#EADBC8] rounded-lg hover:bg-[#F6EDE0] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                  className="glass-btn w-full px-4 py-2 text-xs font-medium text-[#7D5609] bg-[#FDF8EC] border border-[#EED7A3] rounded-lg hover:bg-[#FAEFD6] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
                   {isLoadingMoreRequests && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{isKm ? 'ផ្ទុកសំណើបន្ថែម' : 'Load more requests'}</span>
@@ -617,8 +617,8 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#0F5C5C]" />
-                <h2 className="text-sm font-semibold text-[#141413]">
+                <Users className="w-4 h-4 text-[#167D91]" />
+                <h2 className="text-sm font-semibold text-[#102B3F]">
                   {isKm ? 'ចែករំលែកការចូលប្រើ' : 'Share access'}
                 </h2>
               </div>
@@ -626,7 +626,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 type="button"
                 onClick={() => void handleRefresh()}
                 disabled={isLoading || isRefreshing || isSaving}
-                className="p-1.5 rounded text-[#5A5851] hover:bg-[#F2F1EC] cursor-pointer disabled:opacity-40"
+                className="p-1.5 rounded text-[#536773] hover:bg-[#EAF1F2] cursor-pointer disabled:opacity-40"
                 aria-label={isKm ? 'ផ្ទុកឡើងវិញ' : 'Refresh'}
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading || isRefreshing ? 'animate-spin' : ''}`} />
@@ -639,38 +639,38 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder={isKm ? 'បញ្ចូលអ៊ីមែល Google របស់អ្នកប្រើ…' : 'Enter the user’s email address…'}
-                className="glass-input flex-1 px-3 py-2.5 text-sm rounded-lg text-[#141413] placeholder:text-[#86837A]"
+                className="glass-input flex-1 px-3 py-2.5 text-sm rounded-lg text-[#18303D] placeholder:text-[#647782]"
                 required
               />
               <button
                 type="submit"
                 disabled={isSaving || !email.trim()}
-                className="glass-btn-primary px-4 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
+                className="glass-btn-primary px-4 py-2.5 text-sm font-medium bg-[#167D91] text-white rounded-lg hover:bg-[#106374] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                 <span>{isKm ? 'ចែករំលែកការចូលប្រើ' : 'Share access'}</span>
               </button>
             </form>
-            <p className="text-[11px] text-[#5A5851]">
+            <p className="text-[11px] text-[#536773]">
               {isKm
                 ? 'អ្នកប្រើត្រូវចូលគណនីដោយប្រើអ៊ីមែលដែលបានផ្ទៀងផ្ទាត់ដូចគ្នានេះ។'
                 : 'The user must sign in with this exact verified email address.'}
             </p>
 
             {message && (
-              <p role="alert" className="rounded-lg border border-[#EADBC8] bg-[#FBF6F0] px-3 py-2 text-xs text-[#9C5918]">
+              <p role="alert" className="rounded-lg border border-[#EED7A3] bg-[#FDF8EC] px-3 py-2 text-xs text-[#7D5609]">
                 {message}
               </p>
             )}
 
-            <div className="glass-panel rounded-xl divide-y divide-[#E4E2DC]">
+            <div className="glass-panel rounded-xl divide-y divide-[#D4E1E4]">
               {isLoading ? (
-                <div className="px-4 py-5 flex items-center gap-2 text-xs text-[#5A5851]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#0F5C5C]" />
+                <div className="px-4 py-5 flex items-center gap-2 text-xs text-[#536773]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#167D91]" />
                   <span>{isKm ? 'កំពុងផ្ទុក…' : 'Loading…'}</span>
                 </div>
               ) : sharedUsers.length === 0 ? (
-                <p className="px-4 py-5 text-xs text-[#5A5851]">
+                <p className="px-4 py-5 text-xs text-[#536773]">
                   {isKm ? 'មិនទាន់មានអ្នកប្រើដែលបានចែករំលែកទេ។' : 'No users have been shared access yet.'}
                 </p>
               ) : (
@@ -680,8 +680,8 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     <div key={sharedUser.email} className="px-4 py-3 space-y-2.5 text-xs">
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-medium text-[#141413] truncate">{sharedUser.email}</p>
-                          <p className="mt-0.5 text-[#5A5851]">
+                          <p className="font-medium text-[#102B3F] truncate">{sharedUser.email}</p>
+                          <p className="mt-0.5 text-[#536773]">
                             {isKm ? 'បានចែករំលែក៖ ' : 'Shared: '}
                             {formatDate(sharedUser.invitedAt?.toDate() ?? null, language)}
                           </p>
@@ -692,15 +692,15 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                             setPendingRemoveEmail(isConfirming ? null : sharedUser.email)
                           }
                           disabled={isSaving}
-                          className="p-2 rounded text-[#5A5851] hover:bg-[#FBF6F0] hover:text-[#9A4A2E] cursor-pointer disabled:opacity-40"
+                          className="p-2 rounded text-[#536773] hover:bg-[#FDF1EF] hover:text-[#A94438] cursor-pointer disabled:opacity-40"
                           aria-label={isKm ? `ដកសិទ្ធិ ${sharedUser.email}` : `Remove ${sharedUser.email}`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                       {isConfirming && (
-                        <div className="rounded-lg border border-[#EADBC8] bg-[#FBF6F0] px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                          <p className="text-[#9C5918]">
+                        <div className="rounded-lg border border-[#EBC8C2] bg-[#FDF1EF] px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                          <p className="text-[#A94438]">
                             {isKm
                               ? `ដកសិទ្ធិចូលប្រើរបស់ ${sharedUser.email} មែនទេ?`
                               : `Remove website access for ${sharedUser.email}?`}
@@ -710,7 +710,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                               type="button"
                               onClick={() => setPendingRemoveEmail(null)}
                               disabled={isSaving}
-                              className="px-2.5 py-1.5 rounded border border-[#E4E2DC] bg-white text-[#141413] hover:bg-[#F2F1EC] cursor-pointer disabled:opacity-50"
+                              className="px-2.5 py-1.5 rounded border border-[#D4E1E4] bg-white text-[#102B3F] hover:bg-[#EAF1F2] cursor-pointer disabled:opacity-50"
                             >
                               {isKm ? 'បោះបង់' : 'Cancel'}
                             </button>
@@ -718,7 +718,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                               type="button"
                               onClick={() => void handleConfirmRemove(sharedUser.email)}
                               disabled={isSaving}
-                              className="px-2.5 py-1.5 rounded bg-[#9A4A2E] text-white hover:bg-[#7F3B23] cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
+                              className="px-2.5 py-1.5 rounded bg-[#A94438] text-white hover:bg-[#8C362B] cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5"
                             >
                               {isSaving && <Loader2 className="w-3 h-3 animate-spin" />}
                               <span>{isKm ? 'ដកសិទ្ធិ' : 'Remove'}</span>
@@ -737,7 +737,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 type="button"
                 onClick={() => void handleLoadMoreUsers()}
                 disabled={isLoadingMoreUsers}
-                className="glass-btn w-full px-4 py-2.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-lg hover:bg-[#E1EFEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                className="glass-btn w-full px-4 py-2.5 text-xs font-medium text-[#167D91] bg-[#E6F4F6] border border-[#BFE0E6] rounded-lg hover:bg-[#D8ECEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {isLoadingMoreUsers && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{isKm ? 'ផ្ទុកអ្នកប្រើបន្ថែម' : 'Load more users'}</span>
@@ -746,17 +746,17 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
           </section>
 
           {/* Detailed User Activity Section */}
-          <section className="space-y-4 pt-5 border-t border-[#E4E2DC]">
+          <section className="space-y-4 pt-5 border-t border-[#D4E1E4]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-[#0F5C5C]" />
-                <h2 className="text-sm font-semibold text-[#141413]">
+                <Activity className="w-4 h-4 text-[#167D91]" />
+                <h2 className="text-sm font-semibold text-[#102B3F]">
                   {isKm ? 'សកម្មភាពអ្នកប្រើលម្អិត' : 'Detailed user activity'}
                 </h2>
               </div>
 
               <div className="flex items-center gap-2">
-                <div className="inline-flex items-center gap-0.5 p-0.5 bg-[#F2F1EC] rounded-md" role="tablist">
+                <div className="inline-flex items-center gap-0.5 p-0.5 bg-[#EAF1F2] rounded-md" role="tablist">
                   <button
                     type="button"
                     role="tab"
@@ -764,8 +764,8 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     onClick={() => setActivityTab('feed')}
                     className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
                       activityTab === 'feed'
-                        ? 'bg-white text-[#141413] shadow-xs'
-                        : 'text-[#5A5851] hover:text-[#141413]'
+                        ? 'bg-white text-[#102B3F] shadow-xs'
+                        : 'text-[#536773] hover:text-[#102B3F]'
                     }`}
                   >
                     {isKm ? 'បញ្ជីសកម្មភាព' : 'Timeline'}
@@ -777,8 +777,8 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     onClick={() => setActivityTab('users')}
                     className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
                       activityTab === 'users'
-                        ? 'bg-white text-[#141413] shadow-xs'
-                        : 'text-[#5A5851] hover:text-[#141413]'
+                        ? 'bg-white text-[#102B3F] shadow-xs'
+                        : 'text-[#536773] hover:text-[#102B3F]'
                     }`}
                   >
                     {isKm ? 'តាមអ្នកប្រើ' : 'By user'}
@@ -789,7 +789,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                   type="button"
                   onClick={handleExportCsv}
                   disabled={filteredActivity.length === 0}
-                  className="glass-btn px-2.5 py-1.5 text-xs font-medium text-[#141413] rounded-lg hover:bg-[#F2F1EC] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap"
+                  className="glass-btn px-2.5 py-1.5 text-xs font-medium text-[#102B3F] rounded-lg hover:bg-[#EAF1F2] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>{isKm ? 'នាំចេញ CSV' : 'Export CSV'}</span>
@@ -799,36 +799,36 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
 
             {/* Compact unboxed summary counts from loaded events (zero extra reads) */}
             {!isLoading && activityRecords.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-3 border-y border-[#E4E2DC] text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-3 border-y border-[#D4E1E4] text-xs">
                 <div>
-                  <p className="font-mono text-lg font-medium tabular-nums text-[#141413]">
+                  <p className="font-mono text-lg font-medium tabular-nums text-[#102B3F]">
                     {summaryCounts.total}
                   </p>
-                  <p className="text-[#5A5851]">
+                  <p className="text-[#536773]">
                     {isKm ? 'សកម្មភាពសរុប' : 'Events loaded'}
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-lg font-medium tabular-nums text-[#1D5B79]">
+                  <p className="font-mono text-lg font-medium tabular-nums text-[#1E6B8C]">
                     {summaryCounts.views}
                   </p>
-                  <p className="text-[#5A5851]">
+                  <p className="text-[#536773]">
                     {isKm ? 'ការមើល' : 'Views'}
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-lg font-medium tabular-nums text-[#0F5C5C]">
+                  <p className="font-mono text-lg font-medium tabular-nums text-[#167D91]">
                     {summaryCounts.completions}
                   </p>
-                  <p className="text-[#5A5851]">
+                  <p className="text-[#536773]">
                     {isKm ? 'បានចុចបញ្ចប់' : 'Completed'}
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-lg font-medium tabular-nums text-[#141413]">
+                  <p className="font-mono text-lg font-medium tabular-nums text-[#102B3F]">
                     {summaryCounts.activeUsers}
                   </p>
-                  <p className="text-[#5A5851]">
+                  <p className="text-[#536773]">
                     {isKm ? 'អ្នកប្រើសកម្ម' : 'Active users'}
                   </p>
                 </div>
@@ -839,14 +839,14 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
             {!isLoading && activityRecords.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                 <div className="relative sm:col-span-5">
-                  <Search className="w-3.5 h-3.5 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#647782] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={activitySearch}
                     onChange={(event) => setActivitySearch(event.target.value)}
                     placeholder={isKm ? 'ស្វែងរកឈ្មោះ អ៊ីមែល ឬរូបភាព…' : 'Search user, email, or item…'}
                     aria-label={isKm ? 'ស្វែងរកសកម្មភាព' : 'Search activity'}
-                    className="glass-input w-full pl-8 pr-3 py-2 text-xs rounded-lg text-[#141413] placeholder:text-[#86837A]"
+                    className="glass-input w-full pl-8 pr-3 py-2 text-xs rounded-lg text-[#18303D] placeholder:text-[#647782]"
                   />
                 </div>
 
@@ -855,7 +855,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     value={userFilter}
                     onChange={(event) => setUserFilter(event.target.value)}
                     aria-label={isKm ? 'តម្រងតាមអ្នកប្រើ' : 'Filter by user'}
-                    className="glass-input w-full px-2.5 py-2 text-xs rounded-lg text-[#141413]"
+                    className="glass-input w-full px-2.5 py-2 text-xs rounded-lg text-[#18303D]"
                   >
                     <option value="ALL">{isKm ? 'អ្នកប្រើទាំងអស់' : 'All users'}</option>
                     {uniqueUsersInActivity.map((entry) => (
@@ -871,7 +871,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                     value={actionFilter}
                     onChange={(event) => setActionFilter(event.target.value as ActivityFilterCategory)}
                     aria-label={isKm ? 'តម្រងតាមសកម្មភាព' : 'Filter by action'}
-                    className="glass-input w-full px-2.5 py-2 text-xs rounded-lg text-[#141413]"
+                    className="glass-input w-full px-2.5 py-2 text-xs rounded-lg text-[#18303D]"
                   >
                     <option value="all">{isKm ? 'សកម្មភាពទាំងអស់' : 'All actions'}</option>
                     <option value="viewed">{isKm ? 'បានមើល' : 'Viewed'}</option>
@@ -884,14 +884,14 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
             )}
 
             {/* Activity Timeline OR Per-User Summary */}
-            <div className="glass-panel rounded-xl divide-y divide-[#E4E2DC]">
+            <div className="glass-panel rounded-xl divide-y divide-[#D4E1E4]">
               {isLoading ? (
-                <div className="px-4 py-5 flex items-center gap-2 text-xs text-[#5A5851]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#0F5C5C]" />
+                <div className="px-4 py-5 flex items-center gap-2 text-xs text-[#536773]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#167D91]" />
                   <span>{isKm ? 'កំពុងផ្ទុក…' : 'Loading…'}</span>
                 </div>
               ) : filteredActivity.length === 0 ? (
-                <p className="px-4 py-5 text-xs text-[#5A5851]">
+                <p className="px-4 py-5 text-xs text-[#536773]">
                   {activityRecords.length === 0
                     ? isKm
                       ? 'មិនទាន់មានសកម្មភាពដែលបានកត់ត្រាទេ។'
@@ -910,23 +910,23 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                       className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-medium text-[#141413] truncate">{summary.displayName}</p>
-                        <p className="text-[11px] text-[#5A5851] truncate">{summary.email}</p>
-                        <p className="mt-1 text-[11px] text-[#5A5851]">
+                        <p className="font-medium text-[#102B3F] truncate">{summary.displayName}</p>
+                        <p className="text-[11px] text-[#536773] truncate">{summary.email}</p>
+                        <p className="mt-1 text-[11px] text-[#536773]">
                           {isKm ? 'សកម្មភាពចុងក្រោយ៖ ' : 'Last action: '}
                           {getActionLabel(summary.lastAction, language)}
                           {summary.lastDetail ? ` · ${summary.lastDetail}` : ''}
                         </p>
                       </div>
                       <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0 tabular-nums">
-                        <p className="text-[#141413] font-medium">
+                        <p className="text-[#102B3F] font-medium">
                           {summary.viewCount} {isKm ? 'បានមើល' : 'viewed'}
                           {' · '}
-                          <span className="text-[#0F5C5C]">
+                          <span className="text-[#167D91]">
                             {summary.completedCount} {isKm ? 'បានបញ្ចប់' : 'completed'}
                           </span>
                         </p>
-                        <p className="text-[11px] text-[#5A5851]">
+                        <p className="text-[11px] text-[#536773]">
                           {formatDate(lastDate, language)}
                           {rel ? ` · ${rel}` : ''}
                         </p>
@@ -943,23 +943,23 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                       <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${className}`} />
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="flex flex-wrap items-baseline gap-x-1.5">
-                          <span className="font-medium text-[#141413] truncate">
+                          <span className="font-medium text-[#102B3F] truncate">
                             {item.displayName || item.email}
                           </span>
                           {item.displayName && item.email && (
-                            <span className="text-[11px] text-[#5A5851] truncate">
+                            <span className="text-[11px] text-[#536773] truncate">
                               ({item.email})
                             </span>
                           )}
                         </div>
-                        <p className="text-[#141413]">
+                        <p className="text-[#18303D]">
                           <span className="font-medium">{getActionLabel(item.action, language)}</span>
                           {item.detail ? (
-                            <span className="text-[#5A5851]"> · {item.detail}</span>
+                            <span className="text-[#536773]"> · {item.detail}</span>
                           ) : null}
                         </p>
                       </div>
-                      <div className="text-[11px] text-[#5A5851] shrink-0 text-right tabular-nums">
+                      <div className="text-[11px] text-[#536773] shrink-0 text-right tabular-nums">
                         <p>{formatDate(item.occurredAt?.toDate() ?? null, language)}</p>
                         {rel && <p className="text-[10px] opacity-80">{rel}</p>}
                       </div>
@@ -974,7 +974,7 @@ export const AccessManagementModal: React.FC<AccessManagementModalProps> = ({
                 type="button"
                 onClick={() => void handleLoadMoreActivity()}
                 disabled={isLoadingMore}
-                className="glass-btn w-full px-4 py-2.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-lg hover:bg-[#E1EFEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                className="glass-btn w-full px-4 py-2.5 text-xs font-medium text-[#167D91] bg-[#E6F4F6] border border-[#BFE0E6] rounded-lg hover:bg-[#D8ECEF] cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {isLoadingMore && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{isKm ? 'ផ្ទុកសកម្មភាពបន្ថែម' : 'Load more activity'}</span>

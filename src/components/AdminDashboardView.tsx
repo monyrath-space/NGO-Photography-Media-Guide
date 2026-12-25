@@ -42,29 +42,29 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-8 sm:py-12 space-y-10">
       {/* Private Owner Welcome */}
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E4E2DC]">
+      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#D4E1E4]">
         <div className="space-y-2 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#0F5C5C]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#167D91]">
             <ShieldCheck className="w-4 h-4 shrink-0" />
-            <span>{isKm ? 'ផ្ទាំងគ្រប់គ្រងឯកជន' : 'Private Administrator Dashboard'}</span>
+            <span>{isKm ? 'ផ្ទាំងគ្រប់គ្រងឯកជន' : 'Administrator Workspace'}</span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#141413]">
+          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#102B3F]">
             {isKm ? `សូមស្វាគមន៍ត្រឡប់មកវិញ, ${ownerName}` : `Welcome back, ${ownerName}`}
           </h1>
-          <p className="text-sm sm:text-base text-[#5A5851] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#536773] leading-relaxed">
             {isKm
-              ? 'គ្រប់គ្រងមាតិកា ការចូលប្រើរបស់អ្នកប្រើ និងការភ្ជាប់ Google Drive ពីកន្លែងតែមួយ។'
-              : 'Manage guide content, user access, and Google Drive sharing from one private workspace.'}
+              ? 'គ្រប់គ្រងកាតរូបភាព សិទ្ធិអ្នកប្រើ និងការភ្ជាប់ Google Drive ពីកន្លែងតែមួយ។'
+              : 'Manage reference cards, user access, and Google Drive folders from one place.'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={onOpenMainGuide}
-          className="glass-btn-primary px-5 py-2.5 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-2 whitespace-nowrap self-start lg:self-auto cursor-pointer"
+          className="glass-btn-primary px-5 py-2.5 text-sm font-medium bg-[#167D91] text-white rounded-lg hover:bg-[#106374] inline-flex items-center gap-2 whitespace-nowrap self-start lg:self-auto cursor-pointer"
         >
           <LayoutGrid className="w-4 h-4" />
-          <span>{isKm ? 'មើលគេហទំព័រមេ' : 'Open Main Guide'}</span>
+          <span>{isKm ? 'មើលគេហទំព័រមេ' : 'View Main Guide'}</span>
         </button>
       </section>
 
@@ -74,35 +74,35 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         aria-label={isKm ? 'សង្ខេបមាតិកា' : 'Content overview'}
       >
         <div>
-          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#141413]">
+          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#102B3F]">
             {projects.length}
           </p>
-          <p className="text-xs sm:text-sm text-[#5A5851] mt-1">
+          <p className="text-xs sm:text-sm text-[#536773] mt-1">
             {isKm ? 'វិចិត្រសាលគម្រោង' : 'Project Galleries'}
           </p>
         </div>
         <div>
-          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#141413]">
+          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#102B3F]">
             {catalogue.length}
           </p>
-          <p className="text-xs sm:text-sm text-[#5A5851] mt-1">
+          <p className="text-xs sm:text-sm text-[#536773] mt-1">
             {isKm ? 'កាតរូបភាពសរុប' : 'Total Reference Cards'}
           </p>
         </div>
         <div>
-          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#141413]">
+          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#102B3F]">
             {customCount}
           </p>
-          <p className="text-xs sm:text-sm text-[#5A5851] mt-1">
+          <p className="text-xs sm:text-sm text-[#536773] mt-1">
             {isKm ? 'កាតបន្ថែមផ្ទាល់ខ្លួន' : 'Custom Cards Added'}
           </p>
         </div>
         <div>
-          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#0F5C5C]">
+          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#167D91]">
             {overall.percent}%
           </p>
-          <p className="text-xs sm:text-sm text-[#5A5851] mt-1">
-            {isKm ? 'ភាគរយបានថតរួច' : 'Field Coverage Progress'}
+          <p className="text-xs sm:text-sm text-[#536773] mt-1">
+            {isKm ? 'ភាគរយបានថតរួច' : 'Shots Completed'}
           </p>
         </div>
       </section>
@@ -115,19 +115,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           className="glass-card text-left rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer group"
         >
           <div className="space-y-3">
-            <Wrench className="w-5 h-5 text-[#0F5C5C]" />
+            <Wrench className="w-5 h-5 text-[#167D91]" />
             <div className="space-y-1.5">
-              <h2 className="font-display text-lg font-semibold text-[#141413] group-hover:text-[#0F5C5C] transition-colors">
-                {isKm ? 'ស្ទូឌីយោគ្រប់គ្រងមាតិកា' : 'Admin Content Studio'}
+              <h2 className="font-display text-lg font-semibold text-[#102B3F] group-hover:text-[#167D91] transition-colors">
+                {isKm ? 'ស្ទូឌីយោគ្រប់គ្រងមាតិកា' : 'Content Studio'}
               </h2>
-              <p className="text-xs sm:text-sm text-[#5A5851] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#536773] leading-relaxed">
                 {isKm
                   ? 'កែប្រែកាតរូបភាព កំណត់មេរៀន FEP ទាំង ១២ បន្ថែមគម្រោងថ្មី និងបម្រុងទុកទិន្នន័យ។'
-                  : 'Edit reference cards, configure the 12 FEP lessons, add projects, and manage JSON backups.'}
+                  : 'Edit reference cards, set the 12 FEP lessons, add projects, and export backups.'}
               </p>
             </div>
           </div>
-          <span className="text-xs font-medium text-[#0F5C5C] inline-flex items-center gap-1.5">
+          <span className="text-xs font-medium text-[#167D91] inline-flex items-center gap-1.5">
             <span>{isKm ? 'បើកស្ទូឌីយោ' : 'Open studio'}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
@@ -139,19 +139,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           className="glass-card text-left rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer group"
         >
           <div className="space-y-3">
-            <UserRoundCheck className="w-5 h-5 text-[#0F5C5C]" />
+            <UserRoundCheck className="w-5 h-5 text-[#167D91]" />
             <div className="space-y-1.5">
-              <h2 className="font-display text-lg font-semibold text-[#141413] group-hover:text-[#0F5C5C] transition-colors">
+              <h2 className="font-display text-lg font-semibold text-[#102B3F] group-hover:text-[#167D91] transition-colors">
                 {isKm ? 'អ្នកប្រើដែលបានចែករំលែក និងសកម្មភាព' : 'Shared Users & Activity'}
               </h2>
-              <p className="text-xs sm:text-sm text-[#5A5851] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#536773] leading-relaxed">
                 {isKm
-                  ? 'អនុញ្ញាត ឬដកសិទ្ធិចូលប្រើ និងពិនិត្យសកម្មភាពថ្មីៗដោយប្រើកម្រិតអានទិន្នន័យទាប។'
-                  : 'Approve or revoke user access and review recent activity using quota-safe cached sync.'}
+                  ? 'អនុញ្ញាត ឬដកសិទ្ធិចូលប្រើ និងពិនិត្យមើលសកម្មភាពចុងក្រោយរបស់សមាជិក។'
+                  : 'Approve requests, manage viewer access, and review recent team activity.'}
               </p>
             </div>
           </div>
-          <span className="text-xs font-medium text-[#0F5C5C] inline-flex items-center gap-1.5">
+          <span className="text-xs font-medium text-[#167D91] inline-flex items-center gap-1.5">
             <span>{isKm ? 'គ្រប់គ្រងការចូលប្រើ' : 'Manage access'}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
@@ -163,19 +163,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           className="glass-card text-left rounded-2xl p-6 flex flex-col justify-between gap-5 cursor-pointer group"
         >
           <div className="space-y-3">
-            <FolderSync className="w-5 h-5 text-[#0F5C5C]" />
+            <FolderSync className="w-5 h-5 text-[#167D91]" />
             <div className="space-y-1.5">
-              <h2 className="font-display text-lg font-semibold text-[#141413] group-hover:text-[#0F5C5C] transition-colors">
+              <h2 className="font-display text-lg font-semibold text-[#102B3F] group-hover:text-[#167D91] transition-colors">
                 {isKm ? 'Google Drive និងការចែករំលែក' : 'Google Drive & Sharing'}
               </h2>
-              <p className="text-xs sm:text-sm text-[#5A5851] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#536773] leading-relaxed">
                 {isKm
-                  ? 'រក្សាទុករូបភាពគំរូទៅក្នុងថត Google Drive តាមគម្រោង និងចែករំលែកសិទ្ធិមើលតែប៉ុណ្ណោះ។'
-                  : 'Organize reference photos into Google Drive folders and share view-only links.'}
+                  ? 'រៀបចំរូបភាពគំរូទៅក្នុងថត Google Drive តាមគម្រោង និងចែករំលែកសិទ្ធិមើលតែប៉ុណ្ណោះ។'
+                  : 'Organize reference photos in Google Drive folders and share view-only links.'}
               </p>
             </div>
           </div>
-          <span className="text-xs font-medium text-[#0F5C5C] inline-flex items-center gap-1.5">
+          <span className="text-xs font-medium text-[#167D91] inline-flex items-center gap-1.5">
             <span>{isKm ? 'បើក Google Drive' : 'Open Drive sync'}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
@@ -185,13 +185,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Quick Jump into Project Galleries */}
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-semibold text-[#141413]">
+          <h2 className="font-display text-xl font-semibold text-[#102B3F]">
             {isKm ? 'ចូលរហ័សទៅកាន់គម្រោង' : 'Quick Access by Project'}
           </h2>
           <button
             type="button"
             onClick={onOpenMainGuide}
-            className="text-xs font-medium text-[#0F5C5C] hover:text-[#0A4646] cursor-pointer"
+            className="text-xs font-medium text-[#167D91] hover:text-[#106374] cursor-pointer"
           >
             {isKm ? 'មើលទាំងអស់' : 'View all'}
           </button>
@@ -208,14 +208,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 className="glass-card text-left rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#141413] truncate">
+                  <p className="text-sm font-semibold text-[#102B3F] truncate">
                     {project.shortName} · {project.name[language]}
                   </p>
-                  <p className="text-xs text-[#5A5851] tabular-nums mt-0.5">
-                    {prog.covered} / {prog.total} {isKm ? 'បានថត' : 'covered'} ({prog.percent}%)
+                  <p className="text-xs text-[#536773] tabular-nums mt-0.5">
+                    {prog.covered} / {prog.total} {isKm ? 'បានថត' : 'completed'} ({prog.percent}%)
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-[#5A5851] shrink-0" />
+                <ArrowRight className="w-4 h-4 text-[#647782] shrink-0" />
               </button>
             );
           })}

@@ -24,10 +24,10 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
     <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-10 sm:py-12 space-y-14">
       {/* Header */}
       <section className="max-w-3xl space-y-3">
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413]">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#102B3F]">
           {copy.ethicsTitle}
         </h1>
-        <p className="text-base text-[#5A5851] leading-relaxed">{copy.ethicsIntro}</p>
+        <p className="text-base text-[#536773] leading-relaxed">{copy.ethicsIntro}</p>
       </section>
 
       {/* Six Principles Grid */}
@@ -38,17 +38,17 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
             className="glass-card rounded-2xl p-6 space-y-3 flex flex-col justify-between"
           >
             <div className="space-y-2.5">
-              <p className="font-mono text-xs tabular-nums text-[#0F5C5C]">
+              <p className="font-mono text-xs tabular-nums text-[#167D91]">
                 {principle.number}
               </p>
-              <h2 className="font-display text-xl font-semibold text-[#141413] leading-snug">
+              <h2 className="font-display text-xl font-semibold text-[#102B3F] leading-snug">
                 {principle.title[language]}
               </h2>
-              <p className="text-sm text-[#5A5851] leading-relaxed">
+              <p className="text-sm text-[#536773] leading-relaxed">
                 {principle.body[language]}
               </p>
             </div>
-            <p className="pt-3 border-t border-[#F2F1EC] text-xs text-[#141413] leading-relaxed">
+            <p className="pt-3 border-t border-[#EAF1F2] text-xs text-[#18303D] leading-relaxed">
               {principle.practice[language]}
             </p>
           </article>
@@ -59,16 +59,16 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
       <section className="glass-panel rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="font-display text-2xl font-semibold text-[#141413]">
+            <h2 className="font-display text-2xl font-semibold text-[#102B3F]">
               {copy.preShootTitle}
             </h2>
-            <p className="text-sm text-[#5A5851]">{copy.preShootIntro}</p>
+            <p className="text-sm text-[#536773]">{copy.preShootIntro}</p>
           </div>
           {canEdit && (
             <button
               type="button"
               onClick={() => window.print()}
-              className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+              className="glass-btn px-4 py-2 text-xs font-medium text-[#102B3F] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>{copy.printGuide}</span>
@@ -76,7 +76,7 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
           )}
         </div>
 
-        <ul className="divide-y divide-[#F2F1EC]">
+        <ul className="divide-y divide-[#EAF1F2]">
           {PRE_SHOOT_CHECKS.map((item) => {
             const checked = consentChecks.has(item.id);
             return (
@@ -85,18 +85,18 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
                   type="button"
                   onClick={() => onToggleConsentCheck(item.id)}
                   aria-pressed={checked}
-                  className="w-full py-3.5 text-left flex items-start gap-3 text-sm text-[#141413] hover:text-[#0F5C5C] transition-colors cursor-pointer"
+                  className="w-full py-3.5 text-left flex items-start gap-3 text-sm text-[#18303D] hover:text-[#167D91] transition-colors cursor-pointer"
                 >
                   <span
                     className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center border shrink-0 transition-colors ${
                       checked
-                        ? 'bg-[#0F5C5C] border-[#0F5C5C] text-white'
-                        : 'bg-white border-[#C8C5BC]'
+                        ? 'bg-[#167D91] border-[#167D91] text-white'
+                        : 'bg-white border-[#B8CBD0]'
                     }`}
                   >
                     {checked && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
                   </span>
-                  <span className={checked ? 'line-through text-[#5A5851]' : ''}>
+                  <span className={checked ? 'line-through text-[#647782]' : ''}>
                     {item.text[language]}
                   </span>
                 </button>
@@ -106,7 +106,7 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
         </ul>
 
         {allChecked && (
-          <p className="text-sm font-medium text-[#0F5C5C]">
+          <p className="text-sm font-medium text-[#167D91]">
             {language === 'en'
               ? 'All 5 pre-shoot consent checks confirmed. Ready to photograph respectfully.'
               : 'បានបញ្ជាក់ជំហានការយល់ព្រមទាំង ៥ រួចរាល់។ អាចថតរូបដោយការគោរពបាន។'}
@@ -115,11 +115,11 @@ export const EthicsView: React.FC<EthicsViewProps> = ({
       </section>
 
       {/* AI Sample Reference Notice */}
-      <section className="glass-panel bg-[#FBF6F0] border-[#EADBC8] rounded-2xl p-6 flex items-start gap-4">
-        <ShieldCheck className="w-5 h-5 text-[#9C5918] shrink-0 mt-0.5" />
+      <section className="glass-panel bg-[#FDF8EC] border-[#EED7A3] rounded-2xl p-6 flex items-start gap-4">
+        <ShieldCheck className="w-5 h-5 text-[#E6B85C] shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <h2 className="text-sm font-semibold text-[#9C5918]">{copy.ethicsNoticeTitle}</h2>
-          <p className="text-sm text-[#5E4730] leading-relaxed">{copy.ethicsNoticeBody}</p>
+          <h2 className="text-sm font-semibold text-[#7D5609]">{copy.ethicsNoticeTitle}</h2>
+          <p className="text-sm text-[#5E4514] leading-relaxed">{copy.ethicsNoticeBody}</p>
         </div>
       </section>
     </div>

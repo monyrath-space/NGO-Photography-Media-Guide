@@ -309,15 +309,15 @@ export const GOOD_POOR_COMPARISONS: GoodPoorComparison[] = [
   {
     id: 'cmp-framing',
     topic: { en: 'Framing', km: 'ការរៀបចំស៊ុម' },
-    goodTitle: { en: 'Clean headroom & full subject', km: 'ចន្លោះក្បាលសមរម្យ និងប្លង់ពេញ' },
+    goodTitle: { en: 'Balanced headroom & full subject', km: 'ចន្លោះក្បាលសមរម្យ និងប្លង់ពេញលេញ' },
     goodNote: {
-      en: 'Leaves comfortable space above heads, shows the hands and water pump clearly, and keeps edges free of distracting half-bodies.',
-      km: 'ទុកចន្លោះសមរម្យពីលើក្បាល បង្ហាញដៃ និងស្នប់ទឹកច្បាស់ និងគ្មានអ្វីបាំងកាត់ពាក់កណ្តាល។',
+      en: 'Leaves comfortable space above heads, shows hands and equipment clearly, and keeps edges free of distracting half-cropped figures.',
+      km: 'ទុកចន្លោះសមរម្យពីលើក្បាល បង្ហាញដៃ និងឧបករណ៍ច្បាស់ ដោយគ្មានការកាត់មនុស្សនៅគែមរូប។',
     },
     poorTitle: { en: 'Cropped heads & cramped edges', km: 'កាត់ក្បាល និងចង្អៀតគែមរូប' },
     poorNote: {
-      en: 'Slices off foreheads or key equipment at the edge of the frame, making the story hard to understand or crop for reports.',
-      km: 'កាត់ថ្ងាស ឬឧបករណ៍សំខាន់នៅគែមរូប ធ្វើឱ្យពិបាកប្រើប្រាស់ក្នុងរបាយការណ៍។',
+      en: 'Slices off foreheads or key tools at the edge of the frame, making the story harder to understand or lay out in reports.',
+      km: 'កាត់ថ្ងាស ឬឧបករណ៍សំខាន់នៅគែមរូប ធ្វើឱ្យពិបាកមើល និងពិបាកប្រើប្រាស់ក្នុងរបាយការណ៍។',
     },
     kind: 'framing',
   },
@@ -326,13 +326,13 @@ export const GOOD_POOR_COMPARISONS: GoodPoorComparison[] = [
     topic: { en: 'Lighting', km: 'ពន្លឺ' },
     goodTitle: { en: 'Soft daylight facing the subject', km: 'ពន្លឺធម្មជាតិទន់ចំមុខ' },
     goodNote: {
-      en: 'Stand with the window, open sky, or morning sun behind or slightly beside you so faces stay warm, natural, and evenly lit.',
-      km: 'ឈរដោយឱ្យពន្លឺបង្អួច ឬពន្លឺព្រះអាទិត្យពេលព្រឹកនៅពីក្រោយ ឬចំហៀងអ្នកថត។',
+      en: 'Stand with the window, open sky, or morning light behind or beside you so faces stay warm, natural, and evenly lit.',
+      km: 'ឈរដោយឱ្យពន្លឺបង្អួច ឬពន្លឺព្រះអាទិត្យពេលព្រឹកនៅពីក្រោយ ឬចំហៀងអ្នកថត ដើម្បីឱ្យផ្ទៃមុខភ្លឺច្បាស់ល្អ។',
     },
-    poorTitle: { en: 'Harsh backlight & dark faces', km: 'ពន្លឺបកពីក្រោយខ្លាំង មុខងងឹត' },
+    poorTitle: { en: 'Harsh backlight & shadowed faces', km: 'ពន្លឺបកពីក្រោយខ្លាំង មុខងងឹត' },
     poorNote: {
-      en: 'Shooting directly into bright doorways or midday sky silhouettes the person and washes out background detail.',
-      km: 'ថតចំទ្វារភ្លឺ ឬមេឃថ្ងៃត្រង់ ធ្វើឱ្យមុខមនុស្សងងឹតខ្មៅ។',
+      en: 'Shooting directly into bright doorways or midday glare silhouettes the person and washes out natural detail.',
+      km: 'ថតចំទ្វារភ្លឺ ឬមេឃថ្ងៃត្រង់ ធ្វើឱ្យមុខមនុស្សងងឹតខ្មៅ និងបាត់ព័ត៌មានលម្អិត។',
     },
     kind: 'lighting',
   },
@@ -341,27 +341,27 @@ export const GOOD_POOR_COMPARISONS: GoodPoorComparison[] = [
     topic: { en: 'Background', km: 'ផ្ទៃខាងក្រោយ' },
     goodTitle: { en: 'Calm, uncluttered setting', km: 'ផ្ទៃខាងក្រោយស្អាត និងសាមញ្ញ' },
     goodNote: {
-      en: 'Shifts one step sideways so foliage, wooden walls, or sky separate the subject cleanly without distracting objects behind their head.',
+      en: 'Step slightly sideways so foliage, timber walls, or open sky separate the person cleanly without distractions behind their head.',
       km: 'ដើរវៀងមួយជំហានដើម្បីឱ្យផ្ទៃខាងក្រោយស្អាត គ្មានបង្គោល ឬខ្សែភ្លើងចាក់ពីក្រោយក្បាល។',
     },
-    poorTitle: { en: 'Poles, clutter & private papers', km: 'បង្គោល ភាពរញ៉េរញ៉ៃ និងឯកសារសម្ងាត់' },
+    poorTitle: { en: 'Poles, clutter & private records', km: 'បង្គោល ភាពរញ៉េរញ៉ៃ និងឯកសារឯកជន' },
     poorNote: {
-      en: 'Poles appear to grow from someone’s head, messy debris steals attention, or visible phone numbers/names compromise privacy.',
-      km: 'បង្គោលមើលទៅដូចដុះពីក្បាល ឬមានលេខទូរស័ព្ទ និងឈ្មោះឯកជនជាប់ក្នុងរូប។',
+      en: 'Posts behind heads, messy clutter, or readable phone numbers and names distract viewers and risk privacy.',
+      km: 'បង្គោលមើលទៅដូចចាក់ចេញពីក្បាល ឬមានលេខទូរស័ព្ទ និងឈ្មោះឯកជនជាប់ក្នុងរូប។',
     },
     kind: 'background',
   },
   {
     id: 'cmp-focus',
     topic: { en: 'Focus & Sharpness', km: 'ការផ្តោត និងភាពច្បាស់' },
-    goodTitle: { en: 'Locked focus & steady posture', km: 'ផ្តោតច្បាស់ និងកាន់កាមេរ៉ាឱ្យនឹង' },
+    goodTitle: { en: 'Locked focus & steady stance', km: 'ផ្តោតច្បាស់ និងកាន់កាមេរ៉ាឱ្យនឹង' },
     goodNote: {
-      en: 'Braces elbows against the body, taps the closest eye or active hand to lock focus, and verifies clarity before moving on.',
+      en: 'Tuck elbows against your sides, tap the nearest eye or working hand to lock focus, and review clarity before walking away.',
       km: 'ទប់កែងដៃជាប់ខ្លួន ចុចផ្តោតលើភ្នែក ឬដៃកំពុងធ្វើការ ហើយពិនិត្យភាពច្បាស់មុនដើរចេញ។',
     },
     poorTitle: { en: 'Motion blur & missed focus', km: 'រូបញ័រ និងផ្តោតខុសទីតាំង' },
     poorNote: {
-      en: 'Walking while shooting or letting auto-focus grab the wall behind leaves faces blurry and unusable in print.',
+      en: 'Shooting while walking or letting autofocus grab the wall behind leaves expressions blurry and unusable.',
       km: 'ដើរពេលថត ឬកាមេរ៉ាផ្តោតលើជញ្ជាំងខាងក្រោយ ធ្វើឱ្យមុខមនុស្សព្រិល។',
     },
     kind: 'focus',
@@ -380,79 +380,79 @@ export const ETHICS_PRINCIPLES: EthicsPrinciple[] = [
   {
     id: 'eth-consent',
     number: '01',
-    title: { en: 'Informed Consent & Child Assent', km: 'ការយល់ព្រមដោយដឹងច្បាស់ និងការព្រមព្រៀងពីកុមារ' },
+    title: { en: 'Informed Consent & Child Assent', km: 'ការយល់ព្រមដោយដឹងច្បាស់ និងការស្ម័គ្រចិត្តរបស់កុមារ' },
     body: {
-      en: 'Explain plainly how the photo may be used (reports, donor updates, website, or social media) and ask before taking the photograph.',
+      en: 'Explain clearly how the photograph may be shared (reports, updates, website, or social media) and ask before lifting the camera.',
       km: 'ពន្យល់ឱ្យច្បាស់ពីគោលបំណងប្រើប្រាស់រូបថត (របាយការណ៍ ម្ចាស់ជំនួយ គេហទំព័រ ឬបណ្តាញសង្គម) ហើយសុំការអនុញ្ញាតមុនថត។',
     },
     practice: {
-      en: 'For anyone under 18, always obtain guardian or school consent AND confirm the child feels comfortable participating.',
-      km: 'សម្រាប់កុមារអាយុក្រោម ១៨ ឆ្នាំ ត្រូវសុំការអនុញ្ញាតពីអាណាព្យាបាល និងការស្ម័គ្រចិត្តរបស់កុមារ។',
+      en: 'For anyone under 18, obtain guardian or school permission AND ensure the child genuinely feels comfortable.',
+      km: 'សម្រាប់កុមារអាយុក្រោម ១៨ ឆ្នាំ ត្រូវសុំការអនុញ្ញាតពីអាណាព្យាបាល និងការស្ម័គ្រចិត្តរបស់កុមារផ្ទាល់។',
     },
   },
   {
     id: 'eth-privacy',
     number: '02',
-    title: { en: 'Protect Vulnerable People & Personal Data', km: 'ការពារជនងាយរងគ្រោះ និងព័ត៌មានផ្ទាល់ខ្លួន' },
+    title: { en: 'Safeguard Personal Data & Privacy', km: 'ការពារព័ត៌មានផ្ទាល់ខ្លួន និងឯកជនភាព' },
     body: {
-      en: 'Never expose names on registration sheets, ID cards, phone numbers, exact home addresses, or health/financial records.',
+      en: 'Never capture readable names on attendance lists, ID cards, phone numbers, home locations, or private health and financial notes.',
       km: 'ហាមបង្ហាញឈ្មោះលើបញ្ជីចុះឈ្មោះ អត្តសញ្ញាណប័ណ្ណ លេខទូរស័ព្ទ អាសយដ្ឋានផ្ទះ ឬទិន្នន័យសុខភាព និងហិរញ្ញវត្ថុ។',
     },
     practice: {
-      en: 'Angle the camera above or beside paperwork, turn clipboards away, and avoid identifying vulnerable individuals.',
-      km: 'បង្វែរមុំកាមេរ៉ា ឬបិទក្រដាសផ្ទាល់ខ្លួនមុនពេលថត។',
+      en: 'Shift camera angle away from paperwork, turn clipboards down, and avoid identifying vulnerable individuals.',
+      km: 'បង្វែរមុំកាមេរ៉ា ឬបិទក្រដាសផ្ទាល់ខ្លួនឱ្យជិតមុនពេលថត។',
     },
   },
   {
     id: 'eth-dignity',
     number: '03',
-    title: { en: 'Respect Dignity & Local Culture', km: 'គោរពសេចក្តីថ្លៃថ្នូរ និងវប្បធម៌មូលដ្ឋាន' },
+    title: { en: 'Honor Dignity & Local Culture', km: 'គោរពសេចក្តីថ្លៃថ្នូរ និងវប្បធម៌មូលដ្ឋាន' },
     body: {
-      en: 'Represent Cambodian communities as capable partners—never helpless, distressed, or unfairly exposed.',
-      km: 'បង្ហាញសហគមន៍កម្ពុជាជាដៃគូមានសមត្ថភាព មិនមែនជាជនគ្មានសង្ឃឹម ឬខ្វះសេចក្តីថ្លៃថ្នូរឡើយ។',
+      en: 'Portray Cambodian communities with strength and agency—never helpless, distressed, or unfairly exposed.',
+      km: 'បង្ហាញសហគមន៍កម្ពុជាជាដៃគូមានសមត្ថភាព ប្រកបដោយភាពកក់ក្តៅ និងសេចក្តីថ្លៃថ្នូរ។',
     },
     practice: {
-      en: 'Dress modestly, remove shoes when entering homes or fellowship halls, and ask permission before photographing prayer.',
+      en: 'Dress modestly, remove shoes before entering homes or fellowship spaces, and ask gently before photographing prayer.',
       km: 'ស្លៀកពាក់សមរម្យ ដោះស្បែកជើងពេលចូលផ្ទះ ឬវិហារ និងសុំអនុញ្ញាតមុនថតពេលអធិស្ឋាន។',
     },
   },
   {
     id: 'eth-voluntary',
     number: '04',
-    title: { en: 'Voluntary Participation & Testimonies', km: 'ការចូលរួម និងសក្ខីកម្មដោយស្ម័គ្រចិត្ត' },
+    title: { en: 'Voluntary Participation & True Words', km: 'ការចូលរួម និងសក្ខីកម្មដោយស្ម័គ្រចិត្ត' },
     body: {
-      en: 'Project support is never tied to agreeing to be photographed or filmed. Respect every “no” warmly and immediately.',
-      km: 'ការទទួលជំនួយពីគម្រោងមិនត្រូវផ្សារភ្ជាប់នឹងការយល់ព្រមថតរូបទេ។ គោរពការបដិសេធដោយកក់ក្តៅ។',
+      en: 'Community support is never tied to agreeing to be photographed. Accept every “no” warmly, politely, and without pressure.',
+      km: 'ការទទួលសេវាពីគម្រោងមិនត្រូវផ្សារភ្ជាប់នឹងការថតរូបទេ។ គោរពការបដិសេធដោយកក់ក្តៅ និងគ្មានការបង្ខិតបង្ខំ។',
     },
     practice: {
-      en: 'Record testimonies accurately in the speaker’s own words without scripting or exaggeration.',
-      km: 'កត់ត្រាសក្ខីកម្មតាមពាក្យពិតរបស់អ្នកនិយាយ ដោយមិនបំផ្លើស។',
+      en: 'Quote community stories faithfully in the speaker’s own words without scripting or exaggeration.',
+      km: 'កត់ត្រាសក្ខីកម្មតាមពាក្យពិតរបស់អ្នកនិយាយ ដោយមិនបំផ្លើសឡើយ។',
     },
   },
   {
     id: 'eth-storage',
     number: '05',
-    title: { en: 'Responsible Storage & Sharing', km: 'ការរក្សាទុក និងចែករំលែកដោយការទទួលខុសត្រូវ' },
+    title: { en: 'Careful Storage & Sharing', km: 'ការរក្សាទុក និងចែករំលែកដោយការទទួលខុសត្រូវ' },
     body: {
-      en: 'Keep approved photos organized inside authorized project folders with date, project code, location level, and consent status.',
+      en: 'File approved images promptly in authorized project folders with the date, project code, general location, and consent note.',
       km: 'រក្សាទុករូបថតដែលបានអនុញ្ញាតក្នុងថតឯកសារគម្រោងដែលមានកាលបរិច្ឆេទ កូដគម្រោង និងស្ថានភាពការយល់ព្រម។',
     },
     practice: {
-      en: 'Avoid keeping beneficiary photos long-term on personal phones or sharing unapproved images in casual group chats.',
-      km: 'ជៀសវាងរក្សារូបអ្នកទទួលផលរយៈពេលយូរលើទូរស័ព្ទផ្ទាល់ខ្លួន។',
+      en: 'Avoid storing beneficiary images long-term on personal phones or sharing unreviewed files in informal chats.',
+      km: 'ជៀសវាងរក្សារូបប្រជាជនរយៈពេលយូរលើទូរស័ព្ទផ្ទាល់ខ្លួន។',
     },
   },
   {
     id: 'eth-ai',
     number: '06',
-    title: { en: 'Clear Reference Labeling', km: 'ការដាក់ស្លាកគំរូឱ្យច្បាស់លាស់' },
+    title: { en: 'Clear Training Reference Labeling', km: 'ការដាក់ស្លាកគំរូឱ្យច្បាស់លាស់' },
     body: {
-      en: 'Any AI-generated sample photograph or SVG framing blueprint is strictly for internal staff training.',
+      en: 'All AI-generated sample photographs and framing diagrams in this library exist strictly for staff training and shot planning.',
       km: 'រូបភាពគំរូ AI និងគំនូរប្លង់ទាំងអស់ គឺសម្រាប់តែការបណ្តុះបណ្តាលបុគ្គលិកផ្ទៃក្នុងប៉ុណ្ណោះ។',
     },
     practice: {
-      en: 'Never download, crop, or republish training samples as real beneficiaries, staff, or completed sites.',
-      km: 'ហាមទាញយក ឬផ្សព្វផ្សាយរូបភាពគំរូថាជាសកម្មភាពពិត។',
+      en: 'Never download, crop, or publish training reference images as real community members, staff, or project sites.',
+      km: 'ហាមទាញយក ឬផ្សព្វផ្សាយរូបភាពគំរូថាជាសកម្មភាពពិតប្រាកដ។',
     },
   },
 ];
@@ -461,36 +461,36 @@ export const PRE_SHOOT_CHECKS: Array<{ id: string; text: BilingualText }> = [
   {
     id: 'psc-1',
     text: {
-      en: 'I explained clearly why I am taking the photo and where it may be shared.',
-      km: 'ខ្ញុំបានពន្យល់យ៉ាងច្បាស់ពីមូលហេតុ និងកន្លែងដែលរូបថតអាចត្រូវផ្សព្វផ្សាយ។',
+      en: 'I explained clearly why the photo is being taken and where it may be shared.',
+      km: 'ខ្ញុំបានពន្យល់យ៉ាងច្បាស់ពីមូលហេតុ និងកន្លែងដែលរូបថតអាចត្រូវបានផ្សព្វផ្សាយ។',
     },
   },
   {
     id: 'psc-2',
     text: {
-      en: 'Informed adult consent (and guardian consent + child assent for under-18s) has been obtained.',
+      en: 'Informed adult consent (and guardian consent + child assent for under-18s) is confirmed.',
       km: 'បានទទួលការយល់ព្រមពីមនុស្សពេញវ័យ (និងអាណាព្យាបាល + កុមារក្រោម ១៨ ឆ្នាំ)។',
     },
   },
   {
     id: 'psc-3',
     text: {
-      en: 'No ID cards, phone numbers, registration details, or private records are readable in the frame.',
+      en: 'No ID cards, phone numbers, attendance sheets, or private details appear in the frame.',
       km: 'គ្មានអត្តសញ្ញាណប័ណ្ណ លេខទូរស័ព្ទ បញ្ជីឈ្មោះ ឬឯកសារឯកជនជាប់ក្នុងរូបឡើយ។',
     },
   },
   {
     id: 'psc-4',
     text: {
-      en: 'Participants look natural, dignified, and comfortable in everyday clothing.',
+      en: 'Everyone looks natural, respected, and comfortable in everyday clothing.',
       km: 'អ្នកចូលរួមមើលទៅធម្មជាតិ ថ្លៃថ្នូរ និងមានអារម្មណ៍ស្រួល។',
     },
   },
   {
     id: 'psc-5',
     text: {
-      en: 'I will transfer the selected photos to authorized project storage and record consent status.',
-      km: 'ខ្ញុំនឹងផ្ទេររូបថតទៅកន្លែងផ្ទុកផ្លូវការរបស់គម្រោង និងកត់ត្រាស្ថានភាពការយល់ព្រម។',
+      en: 'I will file approved photos in authorized project folders with matching consent records.',
+      km: 'ខ្ញុំនឹងរក្សាទុករូបថតក្នុងថតឯកសារផ្លូវការរបស់គម្រោង និងកត់ត្រាស្ថានភាពការយល់ព្រម។',
     },
   },
 ];

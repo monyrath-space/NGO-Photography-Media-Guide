@@ -82,6 +82,15 @@ import {
   resolveInitialTheme,
   toggleTheme,
 } from './utils/theme';
+import { DEFAULT_LIVING_SKY_CONFIG } from './config/livingSkyConfig';
+import {
+  LivingSkyConfig,
+  loadLivingSkyConfig,
+  parseStageQueryOverride,
+  saveLivingSkyConfig,
+} from './utils/livingSky';
+import { LivingSkyBackground } from './components/LivingSkyBackground';
+import { LivingSkySettingsModal } from './components/LivingSkySettingsModal';
 
 const STORAGE_KEY = 'aoc-visual-photo-hub-v1';
 
@@ -108,6 +117,14 @@ function loadInitialState(): HubPersistedState {
 export default function App() {
   const [state, setState] = useState<HubPersistedState>(() => loadInitialState());
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
+  const [skyConfig, setSkyConfig] = useState<LivingSkyConfig>(() =>
+    loadLivingSkyConfig(DEFAULT_LIVING_SKY_CONFIG)
+  );
+  const [skySettingsOpen, setSkySettingsOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? parseStageQueryOverride(window.location.search).openControls
+      : false
+  );
   const [uploadedImages, setUploadedImages] = useState<Record<string, string>>({});
 
   // View & filter state
@@ -580,6 +597,22 @@ export default function App() {
     };
   }, []);
 
+  // Persist developer Living Sky config & expose Alt+Shift+L discreet shortcut
+  useEffect(() => {
+    saveLivingSkyConfig(skyConfig);
+  }, [skyConfig]);
+
+  useEffect(() => {
+    const handleSkyShortcut = (event: KeyboardEvent) => {
+      if (event.altKey && event.shiftKey && event.key.toLowerCase() === 'l') {
+        event.preventDefault();
+        setSkySettingsOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleSkyShortcut);
+    return () => window.removeEventListener('keydown', handleSkyShortcut);
+  }, []);
+
   // Global image anti-download & single-photo print shortcut guard
   useEffect(() => {
     const handleContextMenu = (event: MouseEvent) => {
@@ -824,8 +857,23 @@ export default function App() {
 
   const handleToggleTheme = () => setTheme((prev) => toggleTheme(prev));
 
+  const skySettingsModal = skySettingsOpen ? (
+    <LivingSkySettingsModal
+      language={state.language}
+      config={skyConfig}
+      onChange={setSkyConfig}
+      onClose={() => setSkySettingsOpen(false)}
+    />
+  ) : null;
+
   if (isCheckingAuth) {
-    return <AuthLoadingScreen language={state.language} />;
+    return (
+      <>
+        <LivingSkyBackground config={skyConfig} theme={theme} />
+        <AuthLoadingScreen language={state.language} />
+        {skySettingsModal}
+      </>
+    );
   }
 
   if (needsAuth || !authUser) {
@@ -851,55 +899,64 @@ export default function App() {
         : null;
 
     return (
-      <SignedOutScreen
-        language={state.language}
-        theme={theme}
-        isSigningIn={isSigningIn}
-        notice={authNotice}
-        noticeTone={authNoticeTone}
-        pendingVerificationEmail={pendingVerificationUser?.email ?? null}
-        isResendingVerification={isResendingVerification}
-        accessRequest={accessRequestState}
-        onGoogleSignIn={() => void handleSignIn()}
-        onEmailSignIn={handleEmailSignIn}
-        onResetPassword={handleResetPassword}
-        onResendVerification={handleResendVerification}
-        onClearNotice={() => {
-          setAuthNotice(null);
-          setPendingVerificationUser(null);
-        }}
-        onToggleLanguage={handleToggleLanguage}
-        onToggleTheme={handleToggleTheme}
-      />
+      <>
+        <LivingSkyBackground config={skyConfig} theme={theme} />
+        <SignedOutScreen
+          language={state.language}
+          theme={theme}
+          isSigningIn={isSigningIn}
+          notice={authNotice}
+          noticeTone={authNoticeTone}
+          pendingVerificationEmail={pendingVerificationUser?.email ?? null}
+          isResendingVerification={isResendingVerification}
+          accessRequest={accessRequestState}
+          onGoogleSignIn={() => void handleSignIn()}
+          onEmailSignIn={handleEmailSignIn}
+          onResetPassword={handleResetPassword}
+          onResendVerification={handleResendVerification}
+          onClearNotice={() => {
+            setAuthNotice(null);
+            setPendingVerificationUser(null);
+          }}
+          onToggleLanguage={handleToggleLanguage}
+          onToggleTheme={handleToggleTheme}
+        />
+        {skySettingsModal}
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col ambient-canvas transition-colors duration-200">
-      <Header
-        activeView={activeView}
-        language={state.language}
-        theme={theme}
-        user={{
-          displayName: authUser.displayName,
-          email: authUser.email,
-          photoURL: authUser.photoURL,
-          role: userRole,
-        }}
-        onNavigate={(view) => {
-          setActiveView(view);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onToggleLanguage={handleToggleLanguage}
-        onToggleTheme={handleToggleTheme}
-        onOpenAccess={() => {
-          if (canEdit) setAccessModalOpen(true);
-        }}
-        onOpenDrive={() => {
-          handleOpenDrive();
-        }}
-        onSignOut={() => void handleSignOut()}
-      />
+    <>
+      <LivingSkyBackground config={skyConfig} theme={theme} />
+      <div className="relative z-10 min-h-screen flex flex-col bg-transparent transition-colors duration-200">
+        <Header
+          activeView={activeView}
+          language={state.language}
+          theme={theme}
+          user={{
+            displayName: authUser.displayName,
+            email: authUser.email,
+            photoURL: authUser.photoURL,
+            role: userRole,
+          }}
+          onNavigate={(view) => {
+            setActiveView(view);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onToggleLanguage={handleToggleLanguage}
+          onToggleTheme={handleToggleTheme}
+          onOpenAccess={() => {
+            if (canEdit) setAccessModalOpen(true);
+          }}
+          onOpenDrive={() => {
+            handleOpenDrive();
+          }}
+          onOpenSkySettings={() => {
+            if (canEdit) setSkySettingsOpen(true);
+          }}
+          onSignOut={() => void handleSignOut()}
+        />
 
       <main className="no-print flex-1">
         <div key={activeView} className="animate-fade-in-up">
@@ -997,9 +1054,9 @@ export default function App() {
       </main>
 
       {/* Clean quiet frosted footer */}
-      <footer className="no-print glass-nav border-b-0 border-t border-[#E4E2DC] mt-16">
-        <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#5A5851]">
-          <p className="font-medium text-[#141413]">{copy.footerOrg}</p>
+      <footer className="no-print glass-nav border-b-0 border-t border-[#D4E1E4] mt-16">
+        <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#536773]">
+          <p className="font-medium text-[#102B3F]">{copy.footerOrg}</p>
           <p>{copy.footerMessage}</p>
         </div>
       </footer>
@@ -1020,7 +1077,7 @@ export default function App() {
       {protectionToast && (
         <div
           role="status"
-          className="no-print animate-fade-in-up fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] rounded-xl bg-[#141413]/92 backdrop-blur-md border border-white/15 text-white px-4 py-2.5 text-xs font-medium shadow-2xl max-w-[92vw] text-center"
+          className="no-print animate-fade-in-up fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] rounded-xl bg-[#102B3F]/94 backdrop-blur-md border border-white/15 text-white px-4 py-2.5 text-xs font-medium shadow-2xl max-w-[92vw] text-center"
         >
           {protectionToast}
         </div>
@@ -1110,6 +1167,8 @@ export default function App() {
           onClose={() => setAccessModalOpen(false)}
         />
       )}
-    </div>
+      </div>
+      {skySettingsModal}
+    </>
   );
 }

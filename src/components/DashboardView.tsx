@@ -41,27 +41,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Split-Screen Editorial Hero */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
         <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-          <p className="text-xs font-medium tracking-wide text-[#0F5C5C]">
+          <p className="text-xs font-semibold tracking-wide text-[#167D91]">
             {copy.heroKicker}
           </p>
 
           {language === 'km' ? (
-            <div className="relative overflow-hidden rounded-r-2xl border-y border-r border-[#CFE0E0] border-l-4 border-l-[#0F5C5C] bg-[#EEF5F5] px-5 py-5 sm:px-6 sm:py-6 shadow-[0_8px_24px_rgba(15,92,92,0.08)]">
-              <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#0F5C5C]/10" aria-hidden="true" />
-              <p className="relative mb-3 text-[11px] font-semibold tracking-[0.16em] text-[#0F5C5C]">
-                រឿងរ៉ាវនៃការផ្លាស់ប្តូរ
-              </p>
-              <h1 className="font-khmer-moul text-2xl sm:text-3xl lg:text-[2.45rem] tracking-tight text-[#141413]">
-                {copy.heroTitle}
-              </h1>
-            </div>
+            <h1 className="font-khmer-moul text-2xl sm:text-3xl lg:text-[2.35rem] leading-[1.38] tracking-tight text-[#102B3F]">
+              {copy.heroTitle}
+            </h1>
           ) : (
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.12] tracking-tight text-[#141413]">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.12] tracking-tight text-[#102B3F]">
               {copy.heroTitle}
             </h1>
           )}
 
-          <p className="text-base text-[#5A5851] leading-relaxed max-w-xl">
+          <p className="text-base text-[#536773] leading-relaxed max-w-xl">
             {copy.heroSubtitle}
           </p>
 
@@ -69,7 +63,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenProject('ALL')}
-              className="glass-btn-primary px-6 py-3 text-sm font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+              className="glass-btn-primary px-6 py-3 text-sm font-medium bg-[#167D91] text-white rounded-lg hover:bg-[#106374] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
             >
               <span>{copy.heroPrimaryCta}</span>
               <ArrowRight className="w-4 h-4" />
@@ -78,7 +72,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={onOpenGuide}
-              className="glass-btn px-5 py-3 text-sm font-medium text-[#141413] rounded-lg whitespace-nowrap cursor-pointer"
+              className="glass-btn px-5 py-3 text-sm font-medium text-[#102B3F] rounded-lg whitespace-nowrap cursor-pointer"
             >
               {copy.heroSecondaryCta}
             </button>
@@ -90,7 +84,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           data-protected-image="true"
           onContextMenu={(e) => e.preventDefault()}
           onDragStart={(e) => e.preventDefault()}
-          className="lg:col-span-6 photo-frame relative rounded-2xl overflow-hidden bg-[#E7E4DC] min-h-[300px] lg:min-h-[420px] select-none"
+          className="lg:col-span-6 photo-frame relative rounded-2xl overflow-hidden bg-[#EAF1F2] min-h-[300px] lg:min-h-[420px] select-none"
         >
           {heroImage && !heroImgFailed ? (
             <img
@@ -102,13 +96,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               className="w-full h-full lg:h-full object-cover object-center"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center p-8 text-center text-[#5A5851] bg-[#EDF4F7]">
-              <span className="font-display text-lg">{heroProject?.name[language]}</span>
+            <div className="w-full h-full flex items-center justify-center p-8 text-center text-[#536773] bg-[#EAF1F2]">
+              <span className="font-display text-lg text-[#102B3F]">{heroProject?.name[language]}</span>
             </div>
           )}
           <div aria-hidden="true" className="absolute inset-0 z-[1]" />
-          <div className="absolute inset-x-0 bottom-0 z-[2] h-28 bg-gradient-to-t from-black/75 via-black/35 to-transparent pointer-events-none" />
-          <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4 text-white">
+          <div className="absolute inset-x-0 bottom-0 z-[2] h-28 bg-gradient-to-t from-[#102B3F]/80 via-[#102B3F]/35 to-transparent pointer-events-none" />
+          <div className="absolute bottom-4 left-5 right-5 z-[3] flex items-end justify-between gap-4 text-white">
             <div>
               <p className="text-xs font-medium text-white/90">
                 {copy.referencePhotoBadge} · WAP 23
@@ -129,29 +123,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         aria-label="Library summary"
       >
         <div>
-          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#141413]">
+          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#102B3F]">
             {projects.length}
           </p>
-          <p className="text-xs sm:text-sm text-[#5A5851] mt-1">{copy.statProjects}</p>
+          <p className="text-xs sm:text-sm text-[#536773] mt-1">{copy.statProjects}</p>
         </div>
         <div>
-          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#141413]">
+          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#102B3F]">
             {catalogue.length}
           </p>
-          <p className="text-xs sm:text-sm text-[#5A5851] mt-1">{copy.statReferences}</p>
+          <p className="text-xs sm:text-sm text-[#536773] mt-1">{copy.statReferences}</p>
         </div>
         <div>
-          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#141413]">
+          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#102B3F]">
             12
           </p>
-          <p className="text-xs sm:text-sm text-[#5A5851] mt-1">{copy.statFepLessons}</p>
+          <p className="text-xs sm:text-sm text-[#536773] mt-1">{copy.statFepLessons}</p>
         </div>
         <div>
-          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#0F5C5C]">
+          <p className="font-mono text-2xl sm:text-3xl font-medium tabular-nums text-[#167D91]">
             {overall.covered} / {overall.total}
           </p>
-          <p className="text-xs sm:text-sm text-[#5A5851] mt-1">
-            {language === 'en' ? 'Field shots covered' : 'រូបភាពដែលបានថត'}
+          <p className="text-xs sm:text-sm text-[#536773] mt-1">
+            {language === 'en' ? 'Shots completed' : 'រូបភាពបានថតរួច'}
           </p>
         </div>
       </section>
@@ -162,16 +156,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="space-y-2 max-w-2xl">
             <h2
               id="projects-heading"
-              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413]"
+              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#102B3F]"
             >
               {copy.projectsHeading}
             </h2>
-            <p className="text-sm sm:text-base text-[#5A5851]">{copy.projectsSubheading}</p>
+            <p className="text-sm sm:text-base text-[#536773]">{copy.projectsSubheading}</p>
           </div>
           <button
             type="button"
             onClick={() => onOpenProject('ALL')}
-            className="text-sm font-medium text-[#0F5C5C] hover:text-[#0A4646] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+            className="text-sm font-medium text-[#167D91] hover:text-[#106374] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto cursor-pointer"
           >
             <span>{copy.allProjects}</span>
             <ArrowRight className="w-4 h-4" />
@@ -195,7 +189,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   data-protected-image="true"
                   onContextMenu={(e) => e.preventDefault()}
                   onDragStart={(e) => e.preventDefault()}
-                  className="relative aspect-[4/3] w-full overflow-hidden bg-[#E7E4DC] select-none"
+                  className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAF1F2] select-none"
                 >
                   {project.coverImage && !isFailed ? (
                     <img
@@ -224,8 +218,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
                   )}
                   <div aria-hidden="true" className="absolute inset-0 z-[1]" />
-                  <div className="absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
-                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-white">
+                  <div className="absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-[#102B3F]/80 via-[#102B3F]/35 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-3 left-4 right-4 z-[3] flex items-end justify-between gap-2 text-white">
                     <span className="font-mono text-xs tabular-nums text-white/90">
                       {project.shortName} · {prog.total} {copy.resultsCount}
                     </span>
@@ -239,23 +233,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {/* Minimal 20% written guidance */}
                 <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                   <div>
-                    <h3 className="font-display text-lg font-semibold text-[#141413] leading-snug group-hover:text-[#0F5C5C] transition-colors">
+                    <h3 className="font-display text-lg font-semibold text-[#102B3F] leading-snug group-hover:text-[#167D91] transition-colors">
                       {project.name[language]}
                     </h3>
-                    <p className="text-xs text-[#5A5851] mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#536773] mt-1 line-clamp-2 leading-relaxed">
                       {project.summary[language]}
                     </p>
                   </div>
 
                   {/* Subtle progress bar */}
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs text-[#5A5851] tabular-nums">
+                    <div className="flex items-center justify-between text-xs text-[#536773] tabular-nums">
                       <span>
                         {prog.covered} / {prog.total} {copy.coveredLabel}
                       </span>
                       <span className="font-mono">{prog.percent}%</span>
                     </div>
-                    <div className="h-1.5 w-full bg-[#F2F1EC] rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-[#EAF1F2] rounded-full overflow-hidden">
                       <div
                         className="h-full transition-all duration-300"
                         style={{
@@ -275,12 +269,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Quiet Safeguarding & Reference Notice */}
       <section className="glass-panel rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="flex items-start gap-4 max-w-3xl">
-          <ShieldCheck className="w-5 h-5 text-[#9C5918] shrink-0 mt-0.5" />
+          <ShieldCheck className="w-5 h-5 text-[#E6B85C] shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h2 className="text-sm font-semibold text-[#141413]">
+            <h2 className="text-sm font-semibold text-[#102B3F]">
               {copy.disclaimerTitle}
             </h2>
-            <p className="text-sm text-[#5A5851] leading-relaxed">
+            <p className="text-sm text-[#536773] leading-relaxed">
               {copy.disclaimerBody}
             </p>
           </div>
@@ -288,7 +282,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={onOpenEthics}
-          className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          className="glass-btn px-4 py-2 text-xs font-medium text-[#102B3F] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
           {copy.navEthics}
         </button>

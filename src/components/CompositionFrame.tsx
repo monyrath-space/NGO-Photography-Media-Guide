@@ -612,10 +612,10 @@ export const CompositionFrame: React.FC<CompositionFrameProps> = ({
   compact = false,
 }) => {
   const meta = PROJECT_MAP[projectId] ?? {
-    accentHex: '#0F5C5C',
-    mutedBgHex: '#EDF4F7',
+    accentHex: '#167D91',
+    mutedBgHex: '#EAF1F2',
   };
-  const ink = '#242320';
+  const ink = '#18303D';
   const ratioLabel = orientation === 'portrait' ? '3:4 Portrait' : '3:2 Landscape';
 
   return (
@@ -658,15 +658,15 @@ export const CompositionFrame: React.FC<CompositionFrameProps> = ({
         />
 
         {/* Scene composition illustration */}
-        {renderMotifArt(motif, meta.accentHex, ink, '#E7E4DC', variant, shotCategory)}
+        {renderMotifArt(motif, meta.accentHex, ink, '#DCE8EB', variant, shotCategory)}
       </svg>
 
       {!compact && (
         <>
-          <div className="absolute top-3.5 left-4.5 text-[10px] font-mono tabular-nums tracking-wide text-[#242320]/70">
+          <div className="absolute top-3.5 left-4.5 text-[10px] font-mono tabular-nums tracking-wide text-[#18303D]/70">
             {projectId} {String(order).padStart(2, '0')}
           </div>
-          <div className="absolute top-3.5 right-4.5 text-[10px] font-mono tracking-wide text-[#242320]/65">
+          <div className="absolute top-3.5 right-4.5 text-[10px] font-mono tracking-wide text-[#18303D]/65">
             {ratioLabel}
           </div>
         </>

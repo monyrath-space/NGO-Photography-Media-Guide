@@ -124,12 +124,12 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-8 sm:py-10 space-y-6">
       {/* Header + Workspace Action Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#E4E2DC]">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#D4E1E4]">
         <div className="space-y-1.5">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#102B3F]">
             {activeMeta ? activeMeta.name[language] : copy.allProjects}
           </h1>
-          <p className="text-sm text-[#5A5851] max-w-2xl">
+          <p className="text-sm text-[#536773] max-w-2xl">
             {activeMeta ? activeMeta.summary[language] : copy.projectsSubheading}
           </p>
         </div>
@@ -140,7 +140,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <button
                 type="button"
                 onClick={onPrintGuide}
-                className="glass-btn px-4 py-2 text-xs font-medium text-[#141413] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="glass-btn px-4 py-2 text-xs font-medium text-[#102B3F] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>{copy.printGuide}</span>
@@ -149,7 +149,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenDrive}
-                className="glass-btn px-4 py-2 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border-[#CFE0E0] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="glass-btn px-4 py-2 text-xs font-medium text-[#167D91] bg-[#E6F4F6] border-[#BFE0E6] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <FolderSync className="w-3.5 h-3.5" />
                 <span>Google Drive</span>
@@ -158,19 +158,19 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAdmin(selectedProject === 'FEP' ? 'lessons' : 'edit')}
-                className="glass-btn-primary px-4 py-2 text-xs font-medium text-white bg-[#0F5C5C] rounded-lg hover:bg-[#0A4646] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="glass-btn-primary px-4 py-2 text-xs font-medium text-white bg-[#167D91] rounded-lg hover:bg-[#106374] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Wrench className="w-3.5 h-3.5" />
                 <span>{copy.adminStudio}</span>
               </button>
             </>
           ) : (
-            <span className="glass-panel px-3 py-2 text-xs font-medium text-[#5A5851] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Lock className="w-3.5 h-3.5" />
+            <span className="glass-panel px-3 py-2 text-xs font-medium text-[#536773] rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Lock className="w-3.5 h-3.5 text-[#167D91]" />
               <span>
                 {language === 'km'
-                  ? 'មើលតែប៉ុណ្ណោះ · បោះពុម្ពម្ដងមួយ'
-                  : 'View only · Print one by one'}
+                  ? 'មើលតែប៉ុណ្ណោះ · បោះពុម្ពម្ដងមួយសន្លឹក'
+                  : 'View only · Print one at a time'}
               </span>
             </span>
           )}
@@ -191,8 +191,8 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             onClick={() => onSelectProject('ALL')}
             className={`px-3.5 py-2 text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               selectedProject === 'ALL'
-                ? 'bg-white text-[#141413] shadow-sm'
-                : 'text-[#5A5851] hover:text-[#141413]'
+                ? 'bg-white text-[#102B3F] shadow-sm'
+                : 'text-[#536773] hover:text-[#102B3F]'
             }`}
           >
             {copy.allProjects}
@@ -208,8 +208,8 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
                 onClick={() => onSelectProject(project.id)}
                 className={`px-3.5 py-2 text-xs font-medium rounded-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-white text-[#141413] shadow-sm'
-                    : 'text-[#5A5851] hover:text-[#141413]'
+                    ? 'bg-white text-[#102B3F] shadow-sm'
+                    : 'text-[#536773] hover:text-[#102B3F]'
                 }`}
               >
                 {project.shortName}
@@ -221,17 +221,17 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
 
       {/* Dedicated configurable FEP 12 Lessons prompt (Owner only) */}
       {selectedProject === 'FEP' && canEdit && (
-        <div className="bg-[#EEF4F0] border border-[#D4E2D8] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#EBF7F5] border border-[#C3E6E0] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
-            <h2 className="text-sm font-semibold text-[#141413]">{copy.fepBannerTitle}</h2>
-            <p className="text-xs sm:text-sm text-[#435648] leading-relaxed">
+            <h2 className="text-sm font-semibold text-[#102B3F]">{copy.fepBannerTitle}</h2>
+            <p className="text-xs sm:text-sm text-[#2F524D] leading-relaxed">
               {copy.fepBannerBody}
             </p>
           </div>
           <button
             type="button"
             onClick={() => onOpenAdmin('lessons')}
-            className="px-4 py-2 text-xs font-medium text-white bg-[#3B6348] rounded-md hover:bg-[#2F503A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="glass-btn-primary px-4 py-2 text-xs font-medium text-white bg-[#2C8C7C] rounded-lg hover:bg-[#237265] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copy.configureLessons}
           </button>
@@ -241,14 +241,14 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
       {/* Search + Filters Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
         <div className="relative sm:col-span-2 lg:col-span-5">
-          <Search className="w-4 h-4 text-[#5A5851] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#647782] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={copy.searchPlaceholder}
             aria-label={copy.searchPlaceholder}
-            className="glass-input w-full pl-9 pr-3 py-2.5 text-sm rounded-lg placeholder:text-[#86837A]"
+            className="glass-input w-full pl-9 pr-3 py-2.5 text-sm rounded-lg placeholder:text-[#647782]"
           />
         </div>
 
@@ -300,9 +300,9 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
 
       {/* Coverage progress & count row */}
       <div className="flex flex-wrap items-center justify-between gap-4 py-2">
-        <div className="flex items-center gap-4 text-xs text-[#5A5851] tabular-nums">
+        <div className="flex items-center gap-4 text-xs text-[#536773] tabular-nums">
           <span>
-            <strong className="font-semibold text-[#141413]">{filtered.length}</strong>{' '}
+            <strong className="font-semibold text-[#102B3F]">{filtered.length}</strong>{' '}
             {copy.resultsCount}
           </span>
           <span aria-hidden="true">·</span>
@@ -320,7 +320,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             <button
               type="button"
               onClick={onResetFilters}
-              className="text-xs font-medium text-[#0F5C5C] hover:text-[#0A4646] inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-medium text-[#167D91] hover:text-[#106374] inline-flex items-center gap-1 cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{copy.resetFilters}</span>
@@ -330,7 +330,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
             <button
               type="button"
               onClick={onResetChecklist}
-              className="text-xs font-medium text-[#5A5851] hover:text-[#141413] inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-medium text-[#536773] hover:text-[#102B3F] inline-flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{copy.resetChecklist}</span>
@@ -342,14 +342,14 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
       {/* Photo-dominant responsive grid */}
       {filtered.length === 0 ? (
         <div className="glass-panel rounded-2xl py-16 px-6 text-center space-y-3">
-          <p className="font-display text-xl font-semibold text-[#141413]">
+          <p className="font-display text-xl font-semibold text-[#102B3F]">
             {copy.emptyTitle}
           </p>
-          <p className="text-sm text-[#5A5851] max-w-md mx-auto">{copy.emptyBody}</p>
+          <p className="text-sm text-[#536773] max-w-md mx-auto">{copy.emptyBody}</p>
           <button
             type="button"
             onClick={onResetFilters}
-            className="glass-btn-primary mt-2 px-4 py-2 text-xs font-medium bg-[#0F5C5C] text-white rounded-lg hover:bg-[#0A4646] cursor-pointer"
+            className="glass-btn-primary mt-2 px-4 py-2 text-xs font-medium bg-[#167D91] text-white rounded-lg hover:bg-[#106374] cursor-pointer"
           >
             {copy.resetFilters}
           </button>
@@ -379,7 +379,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({
           <button
             type="button"
             onClick={() => setVisibleCardCount((count) => count + CARDS_PER_PAGE)}
-            className="glass-btn px-5 py-2.5 text-sm font-medium text-[#0F5C5C] bg-[#EEF5F5] border-[#CFE0E0] rounded-lg cursor-pointer"
+            className="glass-btn px-5 py-2.5 text-sm font-medium text-[#167D91] bg-[#E6F4F6] border-[#BFE0E6] rounded-lg hover:bg-[#D8ECEF] cursor-pointer"
           >
             {language === 'km'
               ? `បង្ហាញបន្ថែម (${filtered.length - visibleCards.length})`

@@ -55,10 +55,10 @@ function GuideReferenceModal({
       <div className="animate-modal-panel glass-modal w-full max-w-6xl max-h-[94vh] overflow-y-auto rounded-2xl">
         <div className="sticky top-0 z-10 glass-nav px-5 py-4 flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#0F5C5C]">
+            <p className="text-xs font-semibold text-[#167D91]">
               {isKm ? 'រូបភាពគំរូ AI' : 'AI reference photo'}
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#141413] mt-1">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#102B3F] mt-1">
               {item.title[language]}
             </h2>
           </div>
@@ -66,7 +66,7 @@ function GuideReferenceModal({
             type="button"
             onClick={onClose}
             aria-label={isKm ? 'បិទ' : 'Close'}
-            className="p-2 -mr-2 text-[#5A5851] hover:text-[#141413] hover:bg-[#F2F1EC] rounded-md cursor-pointer"
+            className="p-2 -mr-2 text-[#536773] hover:text-[#102B3F] hover:bg-[#EAF1F2] rounded-md cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -79,7 +79,7 @@ function GuideReferenceModal({
                 data-protected-image="true"
                 onContextMenu={(e) => e.preventDefault()}
                 onDragStart={(e) => e.preventDefault()}
-                className="relative bg-[#141413] rounded-lg overflow-hidden min-h-64 flex items-center justify-center select-none"
+                className="relative bg-[#101C27] rounded-lg overflow-hidden min-h-64 flex items-center justify-center select-none"
               >
                 <img
                   src={resolveReferenceImageUrl(example.image)}
@@ -91,7 +91,7 @@ function GuideReferenceModal({
                 <div aria-hidden="true" className="absolute inset-0 z-[1]" />
               </div>
               <figcaption className="mt-2.5 flex items-center justify-between gap-3">
-                <span className="text-sm font-medium text-[#141413]">
+                <span className="text-sm font-medium text-[#102B3F]">
                   {example.title[language]}
                 </span>
                 {onPrintExample && (
@@ -104,7 +104,7 @@ function GuideReferenceModal({
                         imageUrl: resolveReferenceImageUrl(example.image),
                       })
                     }
-                    className="px-3 py-1.5 text-xs font-medium text-[#0F5C5C] bg-[#EEF5F5] border border-[#CFE0E0] rounded-md hover:bg-[#E1EFEF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-medium text-[#167D91] bg-[#E6F4F6] border border-[#BFE0E6] rounded-md hover:bg-[#D8ECEF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>{isKm ? 'បោះពុម្ព' : 'Print'}</span>
@@ -120,12 +120,12 @@ function GuideReferenceModal({
 }
 
 function FrameDiagram({ kind }: { kind: CompositionGuideItem['frameKind'] }) {
-  const accent = '#0F5C5C';
-  const ink = '#242320';
-  const soft = '#E7E4DC';
+  const accent = '#167D91';
+  const ink = '#18303D';
+  const soft = '#D4E1E4';
 
   return (
-    <svg viewBox="0 0 360 220" className="w-full h-full block bg-[#F2F1EC]" aria-hidden="true">
+    <svg viewBox="0 0 360 220" className="w-full h-full block bg-[#EAF1F2]" aria-hidden="true">
       <g stroke={ink} strokeOpacity="0.1" strokeWidth="1">
         <line x1="120" y1="0" x2="120" y2="220" />
         <line x1="240" y1="0" x2="240" y2="220" />
@@ -275,22 +275,23 @@ function ComparisonDiagram({
   kind: GoodPoorComparison['kind'];
   mode: 'good' | 'poor';
 }) {
-  const accent = mode === 'good' ? '#0F5C5C' : '#9A4A2E';
-  const bg = mode === 'good' ? '#EEF5F4' : '#F8EFEA';
+  const accent = mode === 'good' ? '#167D91' : '#A94438';
+  const bg = mode === 'good' ? '#EBF7F5' : '#FDF1EF';
+  const ink = '#18303D';
 
   return (
     <svg viewBox="0 0 280 180" className="w-full h-full block" style={{ backgroundColor: bg }} aria-hidden="true">
       {kind === 'framing' && (
         mode === 'good' ? (
           <g>
-            <circle cx="140" cy="68" r="20" fill="#242320" opacity="0.86" />
+            <circle cx="140" cy="68" r="20" fill={ink} opacity="0.86" />
             <path d="M108 158 Q112 96 140 96 Q168 96 172 158 Z" fill={accent} opacity="0.85" />
             <rect x="20" y="16" width="240" height="148" fill="none" stroke={accent} strokeWidth="2" strokeDasharray="5 4" />
           </g>
         ) : (
           <g>
             {/* Head awkwardly cropped at top */}
-            <circle cx="140" cy="14" r="28" fill="#242320" opacity="0.82" />
+            <circle cx="140" cy="14" r="28" fill={ink} opacity="0.82" />
             <path d="M98 180 Q102 48 140 48 Q178 48 182 180 Z" fill={accent} opacity="0.72" />
           </g>
         )
@@ -299,17 +300,17 @@ function ComparisonDiagram({
       {kind === 'lighting' && (
         mode === 'good' ? (
           <g>
-            <circle cx="48" cy="48" r="18" fill="#E6B668" opacity="0.75" />
-            <path d="M72 60 L114 78" stroke="#E6B668" strokeWidth="2.5" strokeDasharray="4 4" />
-            <circle cx="152" cy="82" r="22" fill="#FFFFFF" stroke="#242320" strokeWidth="2.2" />
+            <circle cx="48" cy="48" r="18" fill="#E6B85C" opacity="0.82" />
+            <path d="M72 60 L114 78" stroke="#E6B85C" strokeWidth="2.5" strokeDasharray="4 4" />
+            <circle cx="152" cy="82" r="22" fill="#FFFFFF" stroke={ink} strokeWidth="2.2" />
             <path d="M120 162 Q124 112 152 112 Q180 112 184 162 Z" fill={accent} opacity="0.85" />
           </g>
         ) : (
           <g>
             {/* Harsh backlight silhouette */}
             <circle cx="140" cy="72" r="52" fill="#FFFFFF" />
-            <circle cx="140" cy="84" r="22" fill="#181817" />
-            <path d="M108 164 Q112 112 140 112 Q168 112 172 164 Z" fill="#181817" />
+            <circle cx="140" cy="84" r="22" fill="#102B3F" />
+            <path d="M108 164 Q112 112 140 112 Q168 112 172 164 Z" fill="#102B3F" />
           </g>
         )
       )}
@@ -317,18 +318,18 @@ function ComparisonDiagram({
       {kind === 'background' && (
         mode === 'good' ? (
           <g>
-            <path d="M0 132 Q140 118 280 130 L280 180 L0 180 Z" fill="#DDEBE8" />
-            <circle cx="140" cy="76" r="20" fill="#242320" opacity="0.86" />
+            <path d="M0 132 Q140 118 280 130 L280 180 L0 180 Z" fill="#CFE7E3" />
+            <circle cx="140" cy="76" r="20" fill={ink} opacity="0.86" />
             <path d="M110 162 Q114 102 140 102 Q166 102 170 162 Z" fill={accent} opacity="0.85" />
           </g>
         ) : (
           <g>
             {/* Pole sticking straight out of head + clutter */}
-            <line x1="140" y1="0" x2="140" y2="180" stroke="#4D4A44" strokeWidth="8" />
-            <line x1="90" y1="22" x2="190" y2="22" stroke="#4D4A44" strokeWidth="5" />
-            <rect x="200" y="96" width="52" height="68" fill="#B5A69E" opacity="0.7" />
-            <rect x="28" y="108" width="46" height="56" fill="#B5A69E" opacity="0.65" />
-            <circle cx="140" cy="82" r="20" fill="#242320" opacity="0.88" />
+            <line x1="140" y1="0" x2="140" y2="180" stroke="#536773" strokeWidth="8" />
+            <line x1="90" y1="22" x2="190" y2="22" stroke="#536773" strokeWidth="5" />
+            <rect x="200" y="96" width="52" height="68" fill="#C49A93" opacity="0.7" />
+            <rect x="28" y="108" width="46" height="56" fill="#C49A93" opacity="0.65" />
+            <circle cx="140" cy="82" r="20" fill={ink} opacity="0.88" />
             <path d="M110 162 Q114 108 140 108 Q166 108 170 162 Z" fill={accent} opacity="0.8" />
           </g>
         )
@@ -337,16 +338,16 @@ function ComparisonDiagram({
       {kind === 'focus' && (
         mode === 'good' ? (
           <g>
-            <circle cx="140" cy="78" r="22" fill="#242320" opacity="0.9" />
+            <circle cx="140" cy="78" r="22" fill={ink} opacity="0.9" />
             <path d="M108 162 Q112 106 140 106 Q168 106 172 162 Z" fill={accent} opacity="0.88" />
             <rect x="112" y="50" width="56" height="56" fill="none" stroke={accent} strokeWidth="2.2" />
           </g>
         ) : (
           <g>
             {/* Double-image motion blur */}
-            <circle cx="128" cy="78" r="22" fill="#242320" opacity="0.22" />
-            <circle cx="140" cy="78" r="22" fill="#242320" opacity="0.28" />
-            <circle cx="152" cy="78" r="22" fill="#242320" opacity="0.2" />
+            <circle cx="128" cy="78" r="22" fill={ink} opacity="0.22" />
+            <circle cx="140" cy="78" r="22" fill={ink} opacity="0.28" />
+            <circle cx="152" cy="78" r="22" fill={ink} opacity="0.2" />
             <path d="M102 162 Q106 106 134 106 Q162 106 166 162 Z" fill={accent} opacity="0.25" />
             <path d="M118 162 Q122 106 150 106 Q178 106 182 162 Z" fill={accent} opacity="0.22" />
           </g>
@@ -370,10 +371,10 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
     <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 py-10 sm:py-12 space-y-16">
       {/* Intro */}
       <section className="max-w-3xl space-y-3">
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#141413]">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#102B3F]">
           {copy.guideTitle}
         </h1>
-        <p className="text-base text-[#5A5851] leading-relaxed">{copy.guideIntro}</p>
+        <p className="text-base text-[#536773] leading-relaxed">{copy.guideIntro}</p>
       </section>
 
       {/* Interactive Good vs Poor Comparison */}
@@ -382,11 +383,11 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
           <div className="space-y-1.5 max-w-2xl">
             <h2
               id="comparison-heading"
-              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413]"
+              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#102B3F]"
             >
               {copy.comparisonHeading}
             </h2>
-            <p className="text-sm text-[#5A5851]">{copy.comparisonIntro}</p>
+            <p className="text-sm text-[#536773]">{copy.comparisonIntro}</p>
           </div>
 
           <div
@@ -403,8 +404,8 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
                 onClick={() => setActiveCompId(cmp.id)}
                 className={`px-3.5 py-2 text-xs font-medium rounded-md whitespace-nowrap transition-colors cursor-pointer ${
                   cmp.id === activeCompId
-                    ? 'bg-white text-[#141413] shadow-sm'
-                    : 'text-[#5A5851] hover:text-[#141413]'
+                    ? 'bg-white text-[#102B3F] shadow-sm'
+                    : 'text-[#536773] hover:text-[#102B3F]'
                 }`}
               >
                 {cmp.topic[language]}
@@ -415,38 +416,38 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Good Example */}
-          <div className="glass-card rounded-2xl overflow-hidden flex flex-col border-[#D4E4E2]">
+          <div className="glass-card rounded-2xl overflow-hidden flex flex-col border-[#C3E6E0]">
             <div className="h-72 sm:h-80 lg:h-96 2xl:h-[25rem] w-full">
               <ComparisonDiagram kind={selectedComparison.kind} mode="good" />
             </div>
             <div className="p-5 space-y-2">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F5C5C]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#167D91]">
                 <Check className="w-4 h-4" />
                 <span>{copy.goodLabel}</span>
               </p>
-              <h3 className="font-display text-lg font-semibold text-[#141413]">
+              <h3 className="font-display text-lg font-semibold text-[#102B3F]">
                 {selectedComparison.goodTitle[language]}
               </h3>
-              <p className="text-sm text-[#5A5851] leading-relaxed">
+              <p className="text-sm text-[#536773] leading-relaxed">
                 {selectedComparison.goodNote[language]}
               </p>
             </div>
           </div>
 
           {/* Poor Example */}
-          <div className="glass-card rounded-2xl overflow-hidden flex flex-col border-[#EBD5CC]">
+          <div className="glass-card rounded-2xl overflow-hidden flex flex-col border-[#EBC8C2]">
             <div className="h-72 sm:h-80 lg:h-96 2xl:h-[25rem] w-full">
               <ComparisonDiagram kind={selectedComparison.kind} mode="poor" />
             </div>
             <div className="p-5 space-y-2">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A4A2E]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A94438]">
                 <X className="w-4 h-4" />
                 <span>{copy.poorLabel}</span>
               </p>
-              <h3 className="font-display text-lg font-semibold text-[#141413]">
+              <h3 className="font-display text-lg font-semibold text-[#102B3F]">
                 {selectedComparison.poorTitle[language]}
               </h3>
-              <p className="text-sm text-[#5A5851] leading-relaxed">
+              <p className="text-sm text-[#536773] leading-relaxed">
                 {selectedComparison.poorNote[language]}
               </p>
             </div>
@@ -458,7 +459,7 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
       <section className="space-y-6" aria-labelledby="shot-types-heading">
         <h2
           id="shot-types-heading"
-          className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413]"
+          className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#102B3F]"
         >
           {copy.shotTypesHeading}
         </h2>
@@ -477,11 +478,11 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
                     ? `មើលរូបភាពគំរូ AI៖ ${item.title[language]}`
                     : `View AI reference photo: ${item.title[language]}`
                 }
-                className="group relative aspect-[16/10] w-full border-b border-[#E4E2DC] overflow-hidden text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                className="group relative aspect-[16/10] w-full border-b border-[#D4E1E4] overflow-hidden text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
               >
                 <FrameDiagram kind={item.frameKind} />
-                <span className="absolute inset-0 bg-[#0F5C5C]/0 group-hover:bg-[#0F5C5C]/20 group-focus-visible:bg-[#0F5C5C]/20 transition-colors flex items-center justify-center">
-                  <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity inline-flex items-center gap-2 px-3 py-2 rounded-md bg-black/70 text-white text-xs font-medium">
+                <span className="absolute inset-0 bg-[#167D91]/0 group-hover:bg-[#167D91]/20 group-focus-visible:bg-[#167D91]/20 transition-colors flex items-center justify-center">
+                  <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity inline-flex items-center gap-2 px-3 py-2 rounded-md bg-[#102B3F]/85 text-white text-xs font-medium">
                     <Maximize2 className="w-3.5 h-3.5" />
                     {language === 'km' ? 'មើលរូបភាពគំរូ AI' : 'View AI reference'}
                   </span>
@@ -489,25 +490,25 @@ export const CompositionGuideView: React.FC<CompositionGuideViewProps> = ({
               </button>
               <div className="p-5 space-y-3 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-display text-lg font-semibold text-[#141413]">
+                  <h3 className="font-display text-lg font-semibold text-[#102B3F]">
                     {item.title[language]}
                   </h3>
-                  <span className="text-[11px] font-mono text-[#5A5851] shrink-0">
+                  <span className="text-[11px] font-mono text-[#647782] shrink-0">
                     {item.orientation === 'portrait'
                       ? copy.orientationPortrait
                       : copy.orientationLandscape}
                   </span>
                 </div>
-                <p className="text-sm text-[#5A5851] leading-relaxed">
+                <p className="text-sm text-[#536773] leading-relaxed">
                   {item.description[language]}
                 </p>
-                <div className="pt-2 border-t border-[#F2F1EC] space-y-1.5 text-xs">
-                  <p className="text-[#141413]">
-                    <span className="font-semibold text-[#0F5C5C]">{copy.whenToUse}: </span>
+                <div className="pt-2 border-t border-[#EAF1F2] space-y-1.5 text-xs">
+                  <p className="text-[#18303D]">
+                    <span className="font-semibold text-[#167D91]">{copy.whenToUse}: </span>
                     {item.whenToUse[language]}
                   </p>
-                  <p className="text-[#5A5851]">
-                    <span className="font-semibold text-[#141413]">{copy.cameraTip}: </span>
+                  <p className="text-[#536773]">
+                    <span className="font-semibold text-[#102B3F]">{copy.cameraTip}: </span>
                     {item.cameraTip[language]}
                   </p>
                 </div>
