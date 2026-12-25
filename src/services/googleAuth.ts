@@ -2,9 +2,14 @@ import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
   User,
+  createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
+  updateProfile,
 } from 'firebase/auth';
 import {
   getFirestore,
@@ -71,10 +76,7 @@ export async function googleSignIn(): Promise<AuthSession> {
   try {
     const result = await signInWithPopup(auth, provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
-    if (!credential?.accessToken) {
-      throw new Error('Could not obtain Google Drive access token. Please try signing in again.');
-    }
-    cachedAccessToken = credential.accessToken;
+    cachedAccessToken = credential?.accessToken ?? null;
     return {
       user: result.user,
       accessToken: cachedAccessToken,
@@ -82,6 +84,47 @@ export async function googleSignIn(): Promise<AuthSession> {
   } finally {
     isSigningIn = false;
   }
+}
+
+export async function emailSignIn(email: string, password: string): Promise<AuthSession> {
+  isSigningIn = true;
+  try {
+    const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+    cachedAccessToken = null;
+    return {
+      user: result.user,
+      accessToken: null,
+    };
+  } finally {
+    isSigningIn = false;
+  }
+}
+
+export async function emailRegister(
+  fullName: string,
+  email: string,
+  password: string
+): Promise<User> {
+  isSigningIn = true;
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    const trimmedName = fullName.trim().slice(0, 100);
+    if (trimmedName) {
+      await updateProfile(result.user, { displayName: trimmedName });
+    }
+    await sendEmailVerification(result.user);
+    return result.user;
+  } finally {
+    isSigningIn = false;
+  }
+}
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email.trim());
+}
+
+export async function resendVerificationEmail(user: User): Promise<void> {
+  await sendEmailVerification(user);
 }
 
 export function getAccessToken(): string | null {

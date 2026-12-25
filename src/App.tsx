@@ -35,11 +35,22 @@ import {
   saveImageDataUrl,
 } from './utils/imageStore';
 import { resolveAccessRole } from './utils/authAccess';
-import { clearAccessToken, googleSignIn, initAuth, logout } from './services/googleAuth';
+import {
+  clearAccessToken,
+  emailRegister,
+  emailSignIn,
+  googleSignIn,
+  initAuth,
+  logout,
+  resendVerificationEmail,
+  sendPasswordReset,
+} from './services/googleAuth';
+import { getPostAuthView, mapAuthErrorMessage } from './utils/authValidation';
 import { hasSharedAccess, recordActivity } from './services/accessControl';
 import { isFirestoreQuotaError, shouldSkipInitialViewLog } from './utils/firestoreResilience';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
+import { AdminDashboardView } from './components/AdminDashboardView';
 import { GalleryView } from './components/GalleryView';
 import { LightboxModal } from './components/LightboxModal';
 import { CompositionGuideView } from './components/CompositionGuideView';
@@ -82,7 +93,11 @@ export default function App() {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [authNoticeTone, setAuthNoticeTone] = useState<'warning' | 'success' | 'info'>('warning');
+  const [pendingVerificationUser, setPendingVerificationUser] = useState<User | null>(null);
+  const [isResendingVerification, setIsResendingVerification] = useState(false);
   const hasLoggedViewRef = useRef(false);
+  const hasRedirectedAfterAuthRef = useRef(false);
 
   // Modals
   const [lightboxCardId, setLightboxCardId] = useState<string | null>(null);
@@ -111,9 +126,25 @@ export default function App() {
     return [...PROJECTS, ...additions];
   }, [state.customProjects]);
 
-  const establishAccess = async (session: { user: User; accessToken: string | null }) => {
+  const establishAccess = async (
+    session: { user: User; accessToken: string | null },
+    shouldRedirect = false
+  ) => {
     setAuthUser(session.user);
     setAccessToken(session.accessToken);
+    if (!session.user.emailVerified) {
+      setPendingVerificationUser(session.user);
+      setNeedsAuth(true);
+      setAuthNoticeTone('info');
+      setAuthNotice(
+        state.language === 'km'
+          ? 'សូមបញ្ជាក់អ៊ីមែលរបស់អ្នកតាមតំណដែលយើងបានផ្ញើ ដើម្បីចូលប្រើដោយសុវត្ថិភាព។'
+          : 'Please verify your email address using the link we sent to continue securely.'
+      );
+      setIsCheckingAuth(false);
+      return;
+    }
+
     try {
       const approved = await hasSharedAccess(session.user);
       if (!approved) {
@@ -121,32 +152,42 @@ export default function App() {
         clearAccessToken();
         setAuthUser(null);
         setAccessToken(null);
+        setPendingVerificationUser(null);
         setNeedsAuth(true);
+        setAuthNoticeTone('info');
         setAuthNotice(
           state.language === 'km'
-            ? 'គណនី Google នេះមិនទាន់ទទួលបានសិទ្ធិចូលប្រើទេ។ សូមស្នើសុំឱ្យម្ចាស់កម្មវិធីចែករំលែកការចូលប្រើជាមុនសិន។'
-            : 'This Google account has not been given access yet. Ask the hub owner to share access with you.'
+            ? 'គណនីរបស់អ្នកត្រូវបានផ្ទៀងផ្ទាត់រួចហើយ។ សូមរង់ចាំការអនុញ្ញាតចូលប្រើពីក្រុមការងារ។'
+            : 'Your account is verified and awaiting access approval from the guide team.'
         );
         return;
       }
 
+      const resolvedRole = resolveAccessRole(session.user.email, session.user.emailVerified);
+      setPendingVerificationUser(null);
       setNeedsAuth(false);
       setAuthNotice(null);
+      if (shouldRedirect || !hasRedirectedAfterAuthRef.current) {
+        setActiveView(getPostAuthView(resolvedRole));
+        hasRedirectedAfterAuthRef.current = true;
+      }
       void recordActivity(session.user, 'signed_in').catch(() => undefined);
     } catch (error) {
       await logout();
       clearAccessToken();
       setAuthUser(null);
       setAccessToken(null);
+      setPendingVerificationUser(null);
       setNeedsAuth(true);
+      setAuthNoticeTone('warning');
       setAuthNotice(
         isFirestoreQuotaError(error)
           ? state.language === 'km'
-            ? 'សេវាទិន្នន័យកំពុងឈានដល់កម្រិតប្រើប្រាស់។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ ឬប្រើឧបករណ៍ដែលធ្លាប់ចូលប្រើរួច។'
-            : 'The data service has reached its temporary usage limit. Try again later or use a device that has accessed the guide before.'
+            ? 'សេវាទិន្នន័យកំពុងឈានដល់កម្រិតប្រើប្រាស់។ សូមសាកល្បងម្ដងទៀតនៅពេលក្រោយ។'
+            : 'The data service has reached its temporary usage limit. Please try again later.'
           : state.language === 'km'
-            ? 'មិនអាចពិនិត្យសិទ្ធិចូលប្រើបានទេ។ សូមសាកល្បងម្តងទៀត ឬទាក់ទងម្ចាស់កម្មវិធី។'
-            : 'Access could not be verified. Please try again or contact the hub owner.'
+            ? 'មិនអាចពិនិត្យសិទ្ធិចូលប្រើបានទេ។ សូមសាកល្បងម្ដងទៀត។'
+            : 'Access could not be verified right now. Please try again.'
       );
     } finally {
       setIsCheckingAuth(false);
@@ -156,13 +197,14 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = initAuth(
       (session) => {
-        void establishAccess(session);
+        void establishAccess(session, false);
       },
       () => {
         setAuthUser(null);
         setAccessToken(null);
         setNeedsAuth(true);
         setIsCheckingAuth(false);
+        hasRedirectedAfterAuthRef.current = false;
         setAdminState((prev) => ({ ...prev, open: false }));
         setDriveModalOpen(false);
         setDriveModalMinimized(false);
@@ -175,18 +217,90 @@ export default function App() {
   const handleSignIn = async () => {
     setIsSigningIn(true);
     setAuthNotice(null);
+    setPendingVerificationUser(null);
     try {
       const session = await googleSignIn();
-      await establishAccess(session);
+      await establishAccess(session, true);
     } catch (err) {
-      console.error('Google Sign-In failed:', err);
-      setAuthNotice(
-        state.language === 'km'
-          ? 'ការចូលគណនីត្រូវបានបោះបង់ ឬរារាំង។ សូមអនុញ្ញាតផ្ទាំង pop-up ហើយសាកល្បងម្តងទៀត។'
-          : 'Sign-in was cancelled or blocked. Please allow pop-ups and try again.'
-      );
+      setAuthNoticeTone('warning');
+      setAuthNotice(mapAuthErrorMessage(err, state.language, 'google'));
     } finally {
       setIsSigningIn(false);
+    }
+  };
+
+  const handleEmailSignIn = async (email: string, password: string) => {
+    setIsSigningIn(true);
+    setAuthNotice(null);
+    setPendingVerificationUser(null);
+    try {
+      const session = await emailSignIn(email, password);
+      await establishAccess(session, true);
+    } catch (err) {
+      setAuthNoticeTone('warning');
+      setAuthNotice(mapAuthErrorMessage(err, state.language, 'signin'));
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleRegister = async (
+    fullName: string,
+    email: string,
+    password: string
+  ): Promise<boolean> => {
+    setIsSigningIn(true);
+    setAuthNotice(null);
+    try {
+      const createdUser = await emailRegister(fullName, email, password);
+      setPendingVerificationUser(createdUser);
+      setAuthNoticeTone('success');
+      setAuthNotice(
+        state.language === 'km'
+          ? 'បានបង្កើតគណនីរួចរាល់! សូមពិនិត្យអ៊ីមែលរបស់អ្នក ដើម្បីចុចតំណផ្ទៀងផ្ទាត់មុនពេលចូលប្រើ។'
+          : 'Account created! Please check your inbox and verify your email address before signing in.'
+      );
+      return true;
+    } catch (err) {
+      setAuthNoticeTone('warning');
+      setAuthNotice(mapAuthErrorMessage(err, state.language, 'register'));
+      return false;
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleResetPassword = async (email: string): Promise<boolean> => {
+    setIsSigningIn(true);
+    setAuthNotice(null);
+    try {
+      await sendPasswordReset(email);
+      return true;
+    } catch (err) {
+      setAuthNoticeTone('warning');
+      setAuthNotice(mapAuthErrorMessage(err, state.language, 'reset'));
+      return false;
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!pendingVerificationUser || isResendingVerification) return;
+    setIsResendingVerification(true);
+    try {
+      await resendVerificationEmail(pendingVerificationUser);
+      setAuthNoticeTone('success');
+      setAuthNotice(
+        state.language === 'km'
+          ? 'បានផ្ញើអ៊ីមែលផ្ទៀងផ្ទាត់ម្ដងទៀតហើយ។ សូមពិនិត្យប្រអប់សាររបស់អ្នក។'
+          : 'Verification email resent. Please check your inbox and spam folder.'
+      );
+    } catch (err) {
+      setAuthNoticeTone('warning');
+      setAuthNotice(mapAuthErrorMessage(err, state.language, 'reset'));
+    } finally {
+      setIsResendingVerification(false);
     }
   };
 
@@ -195,8 +309,12 @@ export default function App() {
     clearAccessToken();
     setAuthUser(null);
     setAccessToken(null);
+    setPendingVerificationUser(null);
+    setAuthNotice(null);
     setNeedsAuth(true);
+    setActiveView('dashboard');
     hasLoggedViewRef.current = false;
+    hasRedirectedAfterAuthRef.current = false;
     setAdminState((prev) => ({ ...prev, open: false }));
     setDriveModalOpen(false);
     setDriveModalMinimized(false);
@@ -207,9 +325,10 @@ export default function App() {
     clearAccessToken();
     setDriveModalOpen(false);
     setDriveModalMinimized(false);
+    setAuthNoticeTone('info');
     setAuthNotice(
       state.language === 'km'
-        ? 'វគ្គភ្ជាប់ Google Drive បានផុតកំណត់។ សូមចូលម្តងទៀត។'
+        ? 'វគ្គភ្ជាប់ Google Drive បានផុតកំណត់។ សូមចូលម្ដងទៀត។'
         : 'Your Google Drive session expired. Please sign in again.'
     );
     setNeedsAuth(true);
@@ -491,7 +610,18 @@ export default function App() {
         language={state.language}
         isSigningIn={isSigningIn}
         notice={authNotice}
-        onSignIn={() => void handleSignIn()}
+        noticeTone={authNoticeTone}
+        pendingVerificationEmail={pendingVerificationUser?.email ?? null}
+        isResendingVerification={isResendingVerification}
+        onGoogleSignIn={() => void handleSignIn()}
+        onEmailSignIn={handleEmailSignIn}
+        onRegister={handleRegister}
+        onResetPassword={handleResetPassword}
+        onResendVerification={handleResendVerification}
+        onClearNotice={() => {
+          setAuthNotice(null);
+          setPendingVerificationUser(null);
+        }}
         onToggleLanguage={handleToggleLanguage}
       />
     );
@@ -523,6 +653,26 @@ export default function App() {
       />
 
       <main className="no-print flex-1">
+        {canEdit && activeView === 'admin' && (
+          <AdminDashboardView
+            language={state.language}
+            ownerName={authUser.displayName || authUser.email?.split('@')[0] || 'Owner'}
+            projects={projects}
+            catalogue={catalogue}
+            coveredIds={coveredSet}
+            onOpenAdminStudio={(tab = 'edit') =>
+              setAdminState({ open: true, tab, cardId: undefined })
+            }
+            onOpenAccess={() => setAccessModalOpen(true)}
+            onOpenDrive={handleOpenDrive}
+            onOpenMainGuide={() => {
+              setActiveView('dashboard');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenProject={handleOpenProject}
+          />
+        )}
+
         {activeView === 'dashboard' && (
           <DashboardView
             language={state.language}

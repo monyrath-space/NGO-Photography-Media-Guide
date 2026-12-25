@@ -57,7 +57,7 @@ export type SceneMotif =
   | 'document_clipboard'
   | 'before_after';
 
-export type ActiveView = 'dashboard' | 'library' | 'guide' | 'ethics';
+export type ActiveView = 'dashboard' | 'library' | 'guide' | 'ethics' | 'admin';
 
 export type StatusFilter = 'all' | 'covered' | 'remaining' | 'favorites' | 'has_photo' | 'needs_photo';
 

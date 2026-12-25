@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, FolderSync, LogOut, Menu, Shield, UserRoundCheck, X } from 'lucide-react';
+import { ChevronDown, FolderSync, LayoutDashboard, LogOut, Menu, Shield, UserRoundCheck, X } from 'lucide-react';
 import { ActiveView, Language } from '../types/hub';
 import { UI_COPY } from '../data/translations';
 import { AccessRole, getRoleLabel } from '../utils/authAccess';
+import { BrandMark } from './BrandMark';
 
 interface HeaderUser {
   displayName: string | null;
@@ -69,13 +70,14 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="no-print sticky top-0 z-40 bg-[#FAFAF8]/95 backdrop-blur-sm border-b border-[#E4E2DC]">
       {/* Strict 3-zone Top Bar Contract */}
       <div className="w-full px-4 sm:px-6 lg:px-10 2xl:px-12 min-h-16 py-2 flex flex-wrap items-center justify-between gap-4">
-        {/* Zone 1: Single text element wordmark */}
+        {/* Zone 1: Brand mark and wordmark */}
         <button
           type="button"
           onClick={() => handleNav('dashboard')}
-          className="font-display text-lg font-semibold tracking-tight text-[#141413] whitespace-nowrap shrink-0 cursor-pointer hover:text-[#0F5C5C] transition-colors"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-[#141413] whitespace-nowrap shrink-0 cursor-pointer hover:text-[#0F5C5C] transition-colors"
         >
-          {copy.brand}
+          <BrandMark className="w-7 h-7 shrink-0" />
+          <span>{copy.brand}</span>
         </button>
 
         {/* Zone 2: 4 concise single-line text nav links */}
@@ -156,6 +158,20 @@ export const Header: React.FC<HeaderProps> = ({
                     <span>{getRoleLabel(user.role, language)}</span>
                   </div>
                 </div>
+
+                {user.role === 'owner' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      handleNav('admin');
+                    }}
+                    className="w-full px-4 py-2.5 text-left text-xs font-medium text-[#141413] hover:bg-[#F2F1EC] flex items-center gap-2 cursor-pointer"
+                  >
+                    <LayoutDashboard className="w-3.5 h-3.5 text-[#0F5C5C]" />
+                    <span>{isKm ? 'ផ្ទាំងគ្រប់គ្រងឯកជន' : 'Admin Dashboard'}</span>
+                  </button>
+                )}
 
                 {user.role === 'owner' && (
                   <button
